@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>AD 临床前期 SCD 量表输入系统 · 界面原型（阶段二）</title>
+<style>
+:root{
+  --navy:#0E3A5F; --navy2:#12496F; --brand:#1668B3; --brand-d:#0F4E86; --brand-l:#EAF2FB; --brand-line:#BFD9F2;
+  --bg:#F4F6F9; --card:#FFFFFF; --line:#DDE3EC; --line2:#EDF1F6;
+  --t1:#1F2937; --t2:#5B6779; --t3:#98A3B3;
+  --ok:#2E7D32; --ok-bg:#E8F5E9; --warn:#B26A00; --warn-bg:#FFF4E3; --danger:#C62828; --danger-bg:#FDECEC;
+  --r:8px; --shadow:0 1px 2px rgba(16,38,60,.06), 0 2px 8px rgba(16,38,60,.04);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;
+  font-size:13px; color:var(--t1); background:var(--bg); -webkit-font-smoothing:antialiased;
+}
+.app{display:flex; width:1440px; min-height:900px; margin:0 auto; background:var(--bg)}
+/* ---------- sidebar ---------- */
+.sidebar{width:208px; flex:0 0 208px; background:linear-gradient(180deg,#0E3A5F 0%,#123F66 100%); color:#fff; display:flex; flex-direction:column}
+.brand{display:flex; gap:10px; align-items:center; padding:18px 16px 16px}
+.brand .mark{width:34px;height:34px;border-radius:8px;background:#1E7BC4;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;letter-spacing:.5px}
+.brand h1{margin:0;font-size:14px;font-weight:600;line-height:1.3}
+.brand p{margin:2px 0 0;font-size:11px;color:#9DBBD4;letter-spacing:.5px}
+.nav{padding:6px 10px;flex:1}
+.nav-item{display:flex;align-items:center;gap:10px;height:42px;padding:0 12px;border-radius:6px;color:#CBDCEA;font-size:13px;cursor:pointer;margin-bottom:4px;border-left:3px solid transparent}
+.nav-item .ico{width:6px;height:6px;border-radius:50%;background:#6E93B0;display:inline-block;flex:0 0 6px;margin:0 5px 0 6px}
+.nav-item .tag{margin-left:auto;font-size:10px;color:#7FA3BF;border:1px solid #35597A;border-radius:3px;padding:1px 4px}
+.nav-item.active{background:#1B5384;color:#fff;border-left-color:#5FB0F5}
+.nav-item.active .ico{background:#8FC8F5}
+.sb-foot{padding:12px 14px 16px;border-top:1px solid #1D4A70;font-size:11px;color:#9DBBD4;line-height:1.8}
+.dot-ok{display:inline-block;width:7px;height:7px;border-radius:50%;background:#5BD08A;margin-right:6px}
+/* ---------- main ---------- */
+.main{flex:1; display:flex; flex-direction:column; min-width:0}
+.topbar{height:56px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 20px;gap:14px}
+.crumb{font-size:12px;color:var(--t3)}
+.crumb b{color:var(--t2);font-weight:500}
+.topbar .spacer{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;background:var(--brand-l);color:var(--brand-d);font-size:12px;border:1px solid var(--brand-line)}
+.pill.gray{background:#F2F5F9;color:var(--t2);border-color:var(--line)}
+.operator{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--t2)}
+.avatar{width:28px;height:28px;border-radius:50%;background:#1668B3;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px}
+.stage{flex:1;padding:18px 20px 24px;overflow:hidden}
+.page{display:none}
+.page.active{display:block}
+/* ---------- typography ---------- */
+.page-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+.page-head h2{margin:0;font-size:20px;font-weight:600;letter-spacing:.2px}
+.page-head .sub{margin-top:4px;font-size:12px;color:var(--t3)}
+.page-head .actions{margin-left:auto;display:flex;gap:8px}
+h3.sec{margin:0 0 12px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+h3.sec .no{width:20px;height:20px;border-radius:4px;background:var(--brand-l);color:var(--brand-d);font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:600}
+.muted{color:var(--t3)} .t2{color:var(--t2)}
+.mono{font-family:"Cascadia Mono",Consolas,monospace}
+/* ---------- buttons ---------- */
+.btn{height:32px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--t1);font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-family:inherit;white-space:nowrap}
+.btn:hover{border-color:#C4CFDC;background:#FAFBFD}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand-d);border-color:var(--brand-d)}
+.btn.ghost{background:var(--brand-l);border-color:var(--brand-line);color:var(--brand-d)}
+.btn.danger{color:var(--danger);border-color:#E7C0C0;background:#fff}
+.btn.sm{height:26px;padding:0 10px;font-size:12px}
+.btn.link{border:none;background:none;color:var(--brand);padding:0 4px;height:24px}
+.btn.disabled{color:var(--t3);background:#F5F7FA;border-color:var(--line2);cursor:default}
+/* ---------- cards ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 18px}
+.card.tight{padding:0}
+.card-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line2)}
+.card-head h3{margin:0;font-size:14px;font-weight:600}
+.card-head .right{margin-left:auto;display:flex;gap:8px;align-items:center;font-size:12px;color:var(--t3)}
+.grid{display:grid;gap:14px;align-items:start}
+.grid > *{min-width:0}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.g2-62{grid-template-columns:minmax(0,1fr) 336px}
+.g2-58{grid-template-columns:minmax(0,1fr) 300px}
+/* ---------- KPI ---------- */
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow)}
+.kpi .k{font-size:12px;color:var(--t2);display:flex;align-items:center;gap:6px}
+.kpi .v{font-size:26px;font-weight:600;line-height:1.2;margin-top:6px;letter-spacing:.5px}
+.kpi .v small{font-size:12px;font-weight:400;color:var(--t3);margin-left:4px}
+.kpi .d{font-size:11px;color:var(--t3);margin-top:4px}
+/* ---------- table ---------- */
+.tbl-wrap{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#fff}
+table.tbl{width:100%;border-collapse:collapse;font-size:13px}
+table.tbl th{background:#F0F4F9;color:var(--t2);font-weight:600;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);font-size:12px;white-space:nowrap}
+table.tbl td{padding:9px 12px;border-bottom:1px solid var(--line2);vertical-align:middle}
+table.tbl tr:last-child td{border-bottom:none}
+table.tbl tr:hover td{background:#FAFCFF}
+table.tbl td.num,table.tbl th.num{text-align:right}
+.linky{color:var(--brand);text-decoration:none;font-weight:500}
+/* ---------- badges ---------- */
+.badge{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:11px;font-size:11.5px;border:1px solid transparent;white-space:nowrap}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.65}
+.badge.gray{background:#F2F5F9;color:#69778A;border-color:#E3E8EF}
+.badge.orange{background:var(--warn-bg);color:var(--warn);border-color:#F3DDB6}
+.badge.green{background:var(--ok-bg);color:var(--ok);border-color:#CBE7CD}
+.badge.blue{background:var(--brand-l);color:var(--brand-d);border-color:var(--brand-line)}
+.badge.red{background:var(--danger-bg);color:var(--danger);border-color:#F0C9C9}
+.badge.no-dot::before{display:none}
+.who{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:4px;font-size:11px;font-weight:600;margin-right:4px}
+.who.p{background:#E8F1F9;color:#1668B3}
+.who.i{background:#FDF2E3;color:#A3620B}
+.who.d{background:#EAF5EC;color:#2E7D32}
+/* ---------- progress ---------- */
+.prog{height:6px;border-radius:3px;background:#EDF1F6;overflow:hidden;width:76px;display:inline-block;vertical-align:middle}
+.prog i{display:block;height:100%;background:var(--brand);border-radius:3px}
+.prog.orange i{background:#E0A64A}
+.prog.green i{background:#4CAF50}
+.prog-txt{font-size:11px;color:var(--t3);margin-left:6px}
+/* ---------- form ---------- */
+.form-card{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.form-sec{padding:16px 18px;border-bottom:1px solid var(--line2)}
+.form-sec:last-child{border-bottom:none}
+.sec-title{display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:13.5px;font-weight:600;color:var(--t1)}
+.sec-title .bar{width:3px;height:14px;background:var(--brand);border-radius:2px}
+.sec-title .hint{margin-left:6px;font-size:11px;font-weight:400;color:var(--t3)}
+.frow{display:flex;align-items:flex-start;padding:7px 0;min-height:36px}
+.frow.top{align-items:flex-start}
+.flabel{flex:0 0 222px;padding-top:7px;font-size:12.5px;color:var(--t1);display:flex;gap:6px;line-height:1.4}
+.flabel .qno{color:var(--t3);font-size:12px;font-family:"Cascadia Mono",Consolas,monospace;min-width:58px}
+.flabel .req{color:var(--danger);font-weight:600}
+.fctrl{flex:1;min-width:0;font-size:13px}
+.fhint{font-size:11.5px;color:var(--t3);margin-top:4px;line-height:1.5}
+.ferr{font-size:11.5px;color:var(--danger);margin-top:4px;display:flex;align-items:center;gap:5px}
+.inp{height:32px;border:1px solid #CBD5E1;border-radius:5px;padding:0 10px;font-size:13px;color:var(--t1);background:#fff;font-family:inherit;outline:none;width:100%}
+.inp:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(22,104,179,.12)}
+.inp.err{border-color:var(--danger);background:#FFF9F9}
+.inp.unit{width:110px}
+.inp.sm{width:88px}
+.inp.date{width:150px}
+.inp[readonly]{background:#F7F9FC;color:var(--t2)}
+.unit-txt{color:var(--t2);margin-left:8px;font-size:12.5px}
+.row-inline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+/* radio */
+.ropt{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border:1px solid #D8E0EA;border-radius:6px;margin:0 8px 8px 0;cursor:pointer;background:#fff;font-size:13px;min-width:64px}
+.ropt:hover{border-color:var(--brand-line);background:#FBFDFF}
+.ropt.on{border-color:var(--brand);background:var(--brand-l);color:var(--brand-d);font-weight:500}
+.ropt .r{width:14px;height:14px;border-radius:50%;border:1.5px solid #9AA8B8;flex:0 0 14px;position:relative}
+.ropt.on .r{border-color:var(--brand);background:#fff}
+.ropt.on .r::after{content:"";position:absolute;inset:2px;border-radius:50%;background:var(--brand)}
+.ropt .c{width:14px;height:14px;border-radius:3px;border:1.5px solid #9AA8B8;flex:0 0 14px;position:relative;background:#fff}
+.ropt.onm .c{border-color:var(--brand);background:var(--brand)}
+.ropt.onm .c::after{content:"✓";position:absolute;left:0;top:-3px;width:100%;text-align:center;color:#fff;font-size:11px;line-height:16px}
+.ropt.onm{border-color:var(--brand);background:var(--brand-l);color:var(--brand-d)}
+.ropt small{color:var(--t3);font-size:11px;margin-left:2px}
+/* select */
+.sel{height:32px;border:1px solid #CBD5E1;border-radius:5px;padding:0 8px;font-size:13px;background:#fff;color:var(--t1);width:100%;font-family:inherit;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#8593A5 50%),linear-gradient(135deg,#8593A5 50%,transparent 50%);background-position:calc(100% - 14px) 14px,calc(100% - 9px) 14px;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.sel.short{width:200px}
+/* conditional NA strip */
+.na-strip{display:flex;align-items:center;gap:8px;background:#F7F9FC;border:1px dashed #CDD7E3;border-radius:6px;padding:8px 12px;color:var(--t2);font-size:12px}
+.na-strip .tag{background:#fff;border:1px solid var(--line);border-radius:3px;padding:1px 6px;font-size:11px;color:var(--t3)}
+/* chips */
+.chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border:1px solid #D8E0EA;border-radius:16px;margin:0 8px 8px 0;font-size:12.5px;color:var(--t2);background:#fff;cursor:pointer}
+.chip.on{border-color:var(--brand);background:var(--brand-l);color:var(--brand-d);font-weight:500}
+.chip .k{font-size:11px;color:var(--t3)}
+.chip.on .k{color:var(--brand)}
+/* ---------- 3-column entry ---------- */
+.entry-wrap{display:grid;grid-template-columns:190px minmax(0,1fr) 268px;gap:12px;align-items:start}
+.entry-wrap > *{min-width:0}
+.form-card{min-width:0}
+.modnav{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.modnav .h{padding:12px 14px;border-bottom:1px solid var(--line2);font-size:12px;color:var(--t2);display:flex;justify-content:space-between}
+.modnav .h b{color:var(--t1);font-size:13px}
+.mod-item{display:flex;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line2);font-size:12.5px;cursor:pointer;align-items:center}
+.mod-item .st{width:16px;height:16px;border-radius:50%;flex:0 0 16px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;background:#CBD5E1}
+.mod-item.cur{background:var(--brand-l);color:var(--brand-d);font-weight:600;border-left:3px solid var(--brand)}
+.mod-item.cur .st{background:var(--brand)}
+.mod-item.done .st{background:#4CAF50}
+.mod-item .pg{margin-left:auto;font-size:11px;color:var(--t3)}
+.modnav .foot{padding:12px 14px;font-size:11px;color:var(--t3);line-height:1.7}
+.modnav .foot b{display:block;color:var(--t2);font-size:12px;margin-bottom:6px}
+/* right panel */
+.rpanel{display:flex;flex-direction:column;gap:12px}
+.rpanel .card{padding:13px 14px}
+.rpanel h4{margin:0 0 10px;font-size:12px;color:var(--t2);font-weight:600;display:flex;align-items:center;gap:6px}
+.kv{display:flex;justify-content:space-between;font-size:12px;padding:3px 0;color:var(--t2)}
+.kv b{color:var(--t1);font-weight:500}
+.ref-thumb{height:110px;border:1px solid var(--line);border-radius:5px;background:repeating-linear-gradient(0deg,#fff,#fff 21px,#F1F4F8 22px);position:relative;display:flex;align-items:center;justify-content:center;color:var(--t3);font-size:11px}
+.ref-thumb .badge{position:absolute;right:6px;top:6px}
+.tipbox{background:#FBFCFE;border:1px solid var(--line2);border-radius:5px;padding:9px 10px;font-size:11.5px;color:var(--t2);line-height:1.65}
+.tipbox.warn{background:var(--warn-bg);border-color:#F2E0BE;color:#7A4A00}
+.tipbox.err{background:var(--danger-bg);border-color:#F3CFCF;color:#8A2020}
+/* ---------- footer action bar ---------- */
+.actionbar{position:sticky;bottom:0;margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 -1px 6px rgba(16,38,60,.05)}
+.actionbar .meta{font-size:11px;color:var(--t3);display:flex;gap:12px;align-items:center;white-space:nowrap;overflow:hidden}
+.actionbar .spacer{flex:1}
+/* ---------- matrix ---------- */
+.matrix{width:100%;border-collapse:collapse;font-size:12.5px}
+.matrix th{background:#F0F4F9;border-bottom:1px solid var(--line);padding:8px 10px;font-weight:600;color:var(--t2);text-align:center;font-size:12px}
+.matrix th.l{text-align:left}
+.matrix td{border-bottom:1px solid var(--line2);padding:5px 10px;text-align:center;height:40px}
+.matrix td.l{text-align:left;line-height:1.45}
+.matrix tr:hover td{background:#FAFCFF}
+.opt{width:24px;height:24px;border-radius:50%;border:1.5px solid #B9C6D5;display:inline-flex;align-items:center;justify-content:center;color:#8A97A7;font-size:12px;background:#fff}
+.opt.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+.opt.dis{color:#C9D2DC;border-color:#E5EAF0}
+.matrix td.sc{font-weight:600;color:var(--brand-d);font-size:13px}
+/* ---------- timer ---------- */
+.timer-card{border:1px solid var(--line);border-radius:var(--r);background:#fff;padding:13px 14px;box-shadow:var(--shadow)}
+.timer-card h4{margin:0 0 2px;font-size:13px;font-weight:600}
+.timer-card .st{font-size:11px;color:var(--t3);margin-bottom:8px}
+.timer-card .time{font-family:"Cascadia Mono",Consolas,monospace;font-size:26px;font-weight:600;letter-spacing:1px;color:var(--brand-d)}
+.timer-card .time.run{color:#C46A00}
+.timer-card .btns{display:flex;gap:6px;margin-top:9px}
+.timer-card .btns .btn{height:28px;padding:0 10px;font-size:12px}
+.timer-card .rec{font-size:11px;color:var(--t2);margin-top:6px;padding-top:6px;border-top:1px dashed var(--line2);line-height:1.6}
+/* ---------- readonly ---------- */
+.ro-banner{display:flex;align-items:center;gap:10px;background:var(--ok-bg);border:1px solid #CBE7CD;border-radius:6px;padding:9px 12px;font-size:12px;color:#245B27;margin-bottom:12px}
+.ro{background:#F8FAFC;border:1px solid var(--line2);border-radius:5px;height:30px;line-height:30px;padding:0 10px;color:#42505F;font-size:12.5px;display:inline-block;min-width:90px}
+.ro.blank{color:#B6C1CD;font-style:italic}
+.wm{position:relative;overflow:hidden}
+.wm::after{content:"已 提 交 · 只 读";position:absolute;left:52%;top:46%;transform:translate(-50%,-50%) rotate(-16deg);font-size:44px;letter-spacing:8px;color:rgba(22,104,179,.08);font-weight:700;pointer-events:none;white-space:nowrap}
+/* ---------- misc ---------- */
+.breadcrumb{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--t3);margin-bottom:10px}
+.breadcrumb b{color:var(--t2);font-weight:500}
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.toolbar .grow{flex:1}
+.search{height:32px;border:1px solid #CBD5E1;border-radius:5px;padding:0 10px;font-size:12.5px;width:210px;color:var(--t1);outline:none;font-family:inherit}
+.search::placeholder{color:#A9B4C2}
+.filterbar{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.chip2{height:28px;padding:0 12px;border-radius:14px;border:1px solid var(--line);background:#fff;font-size:12px;color:var(--t2);display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.chip2.on{background:var(--brand-l);border-color:var(--brand-line);color:var(--brand-d);font-weight:600}
+.chip2 .c{color:var(--t3);font-size:11px}
+.pager{display:flex;align-items:center;gap:6px;padding:10px 14px;font-size:12px;color:var(--t3);border-top:1px solid var(--line2)}
+.pager .p{width:28px;height:26px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--t2);display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+.pager .p.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.legend{display:flex;gap:14px;font-size:11px;color:var(--t3);margin-top:10px}
+.timeline{position:relative;padding-left:18px}
+.timeline::before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:1px;background:var(--line)}
+.ti{position:relative;padding:0 0 14px}
+.ti::before{content:"";position:absolute;left:-16px;top:4px;width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid var(--brand)}
+.ti.done::before{background:#4CAF50;border-color:#4CAF50}
+.ti.plan::before{border-color:#C6D2DF}
+.ti h5{margin:0;font-size:12.5px;font-weight:600;display:flex;gap:8px;align-items:center}
+.ti p{margin:3px 0 0;font-size:11.5px;color:var(--t3)}
+.tabs{display:flex;gap:18px;border-bottom:1px solid var(--line);padding:0 16px;background:#fff}
+.tab{padding:10px 0;font-size:12.5px;color:var(--t2);border-bottom:2px solid transparent;cursor:pointer}
+.tab.on{color:var(--brand-d);font-weight:600;border-bottom-color:var(--brand)}
+.tabs .cnt{font-size:11px;color:var(--t3)}
+.footer-note{margin-top:10px;font-size:11px;color:var(--t3);display:flex;gap:16px}
+.info-line{font-size:12px;color:var(--t2);display:flex;gap:18px;flex-wrap:wrap}
+.info-line span b{color:var(--t1);font-weight:500}
+.avatar-lg{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#2E88CE,#1668B3);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600}
+.tagline{display:flex;gap:6px;flex-wrap:wrap}
+.note-line{background:#FFFDF5;border:1px solid #F0E4C8;color:#7A5A10;border-radius:6px;padding:7px 12px;font-size:11.5px;display:flex;gap:8px;align-items:center}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ================= Sidebar ================= -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">AD</div>
+      <div>
+        <h1>SCD 量表输入系统</h1>
+        <p>BASELINE · v1.0</p>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="nav-item" data-nav="home" data-go="home"><span class="ico"></span>工作台</div>
+      <div class="nav-item" data-nav="patients" data-go="patients"><span class="ico"></span>患者管理</div>
+      <div class="nav-item" data-nav="catalog" data-go="catalog"><span class="ico"></span>随访管理</div>
+      <div class="nav-item" data-nav="entry" data-go="entry"><span class="ico"></span>量表录入</div>
+      <div class="nav-item" data-nav="query" data-go="query"><span class="ico"></span>查询统计</div>
+      <div class="nav-item"><span class="ico"></span>数据管理<span class="tag">六阶段</span></div>
+      <div class="nav-item"><span class="ico"></span>系统设置<span class="tag">六阶段</span></div>
+    </nav>
+    <div class="sb-foot">
+      <div><span class="dot-ok"></span>离线运行 · 本地数据库</div>
+      <div>宣武医院 · XW01</div>
+      <div>操作员：张医生（研究者）</div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <!-- ================= Topbar ================= -->
+    <header class="topbar">
+      <div class="crumb">宣武医院 <b>›</b> <span id="topCrumb">工作台</span></div>
+      <div class="spacer"></div>
+      <div class="pill gray">演示数据 · 均为虚构</div>
+      <div class="pill">基线期 · 2026-11-25</div>
+      <div class="operator"><div class="avatar">张</div><div>张医生<div style="font-size:10.5px;color:#98A3B3">研究者 · 录入者</div></div></div>
+    </header>
+
+    <main class="stage">
+
+      <!-- ============ P01 工作台 ============ -->
+      <section class="page" id="p-home">
+        <div class="page-head">
+          <div>
+            <h2>工作台</h2>
+            <div class="sub">当前医院：首都医科大学宣武医院（XW01）· 2026-11-25 星期三 · 本地数据库已连接</div>
+          </div>
+          <div class="actions">
+            <button class="btn ghost">导入合并包</button>
+            <button class="btn primary" data-go="newpatient">＋ 新增患者</button>
+          </div>
+        </div>
+
+        <div class="grid g4" style="margin-bottom:14px">
+          <div class="kpi"><div class="k">在管患者</div><div class="v">42<small>人</small></div><div class="d">本院建档 · 全部随访</div></div>
+          <div class="kpi"><div class="k">本月新增</div><div class="v">6<small>人</small></div><div class="d">较上月 +2</div></div>
+          <div class="kpi"><div class="k">草稿待完成</div><div class="v" style="color:#B26A00">5<small>份</small></div><div class="d">其中 2 份超过 7 天未动</div></div>
+          <div class="kpi"><div class="k">已提交量表</div><div class="v" style="color:#2E7D32">31<small>份</small></div><div class="d">本月提交 9 份</div></div>
+        </div>
+
+        <div class="grid g2-62" style="margin-bottom:14px">
+          <div class="card tight">
+            <div class="card-head"><h3>待完成量表</h3><div class="right"><span>按最近保存排序</span></div></div>
+            <table class="tbl">
+              <thead><tr><th>患者</th><th>随访</th><th>量表</th><th>填写者</th><th>状态</th><th>进度</th><th></th></tr></thead>
+              <tbody>
+                <tr><td><a class="linky" data-go="detail">王小明</a><div class="muted" style="font-size:11px">XW-2026-0118</div></td><td>基线 · 11-20</td><td>A 一般资料</td><td><span class="who p">患</span>患者</td><td><span class="badge orange">草稿</span></td><td><span class="prog orange"><i style="width:60%"></i></span><span class="prog-txt">60%</span></td><td><button class="btn sm ghost" data-go="entry">继续填写</button></td></tr>
+                <tr><td><a class="linky" data-go="detail">李秀兰</a><div class="muted" style="font-size:11px">XW-2026-0112</div></td><td>基线 · 11-18</td><td>E 主观认知下降结构性问卷</td><td><span class="who i">知</span>知情者</td><td><span class="badge orange">草稿</span></td><td><span class="prog orange"><i style="width:35%"></i></span><span class="prog-txt">35%</span></td><td><button class="btn sm ghost" data-go="entry">继续填写</button></td></tr>
+                <tr><td><a class="linky" data-go="detail">陈志远</a><div class="muted" style="font-size:11px">XW-2026-0105</div></td><td>基线 · 11-16</td><td>H2 MMSE</td><td><span class="who d">医</span>医务人员</td><td><span class="badge orange">草稿</span></td><td><span class="prog orange"><i style="width:45%"></i></span><span class="prog-txt">45%</span></td><td><button class="btn sm ghost" data-go="entry">继续填写</button></td></tr>
+              </tbody>
+            </table>
+            <div class="pager"><span class="muted">共 5 条 · 草稿会自动保存，可随时退出后继续</span></div>
+          </div>
+
+          <div class="rpanel">
+            <div class="card">
+              <h4>快捷入口</h4>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <button class="btn" data-go="patients">按编号 / 姓名查找患者</button>
+                <button class="btn" data-go="catalog">打开最近一次随访目录</button>
+                <button class="btn" data-go="hamd">继续 HAMD 评分</button>
+                <button class="btn disabled">导出查询结果 CSV（六阶段）</button>
+              </div>
+            </div>
+            <div class="card">
+              <h4>今日提示</h4>
+              <div class="tipbox warn">3 份草稿超过 7 天未保存新内容，建议先完成后再安排新随访。</div>
+              <div class="tipbox" style="margin-top:8px">系统只保存与呈现录入数据，<b>不会自动判断痴呆程度</b>。</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card tight">
+          <div class="card-head"><h3>最近建档患者</h3><div class="right"><button class="btn sm" data-go="patients">全部患者</button></div></div>
+          <table class="tbl">
+            <thead><tr><th>院内编号</th><th>姓名</th><th>性别 / 年龄</th><th>教育（年）</th><th>最近随访</th><th>量表进度</th><th>联系方式（脱敏）</th><th>状态</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">XW-2026-0118</td><td>王小明</td><td>男 / 64</td><td>9</td><td>基线 2026-11-20</td><td><span class="prog"><i style="width:67%"></i></span><span class="prog-txt">8/12</span></td><td class="muted">138****6621</td><td><span class="badge orange">进行中</span></td></tr>
+              <tr><td class="mono">XW-2026-0112</td><td>李秀兰</td><td>女 / 71</td><td>6</td><td>基线 2026-11-18</td><td><span class="prog"><i style="width:50%"></i></span><span class="prog-txt">6/12</span></td><td class="muted">139****3308</td><td><span class="badge orange">进行中</span></td></tr>
+              <tr><td class="mono">XW-2026-0105</td><td>陈志远</td><td>男 / 58</td><td>16</td><td>基线 2026-11-16</td><td><span class="prog green"><i style="width:92%"></i></span><span class="prog-txt">11/12</span></td><td class="muted">136****7752</td><td><span class="badge green">接近完成</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="footer-note"><span>阶段二原型 · 仅用于界面评审</span><span>所有患者信息为虚构演示数据</span></div>
+      </section>
+
+      <!-- ============ P02 患者列表 ============ -->
+      <section class="page" id="p-patients">
+        <div class="page-head">
+          <div>
+            <h2>患者管理</h2>
+            <div class="sub">共 42 名患者 · 按院内编号、姓名、性别、建档日期查询 · 支持键盘 Enter 直接检索</div>
+          </div>
+          <div class="actions">
+            <button class="btn">导出当前结果</button>
+            <button class="btn primary" data-go="newpatient">＋ 新增患者</button>
+          </div>
+        </div>
+
+        <div class="card" style="padding:12px 14px;margin-bottom:12px">
+          <div class="toolbar" style="margin:0">
+            <input class="search" style="width:176px" placeholder="院内编号 / 姓名">
+            <select class="sel" style="width:112px"><option>全部性别</option><option>男</option><option>女</option></select>
+            <select class="sel" style="width:118px"><option>全部状态</option><option>进行中</option><option>已完成基线</option><option>失访</option></select>
+            <span class="muted" style="font-size:12px">建档日期</span>
+            <input class="search" style="width:118px" value="2026-01-01">
+            <span class="muted">—</span>
+            <input class="search" style="width:118px" value="2026-11-25">
+            <button class="btn primary">查询</button>
+            <button class="btn">重置</button>
+            <div class="grow"></div>
+            <button class="btn ghost">高级条件</button>
+          </div>
+        </div>
+
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th style="width:34px"><input type="checkbox"></th>
+                <th>院内编号</th><th>姓名</th><th>性别</th><th>出生日期</th><th class="num">年龄</th><th class="num">教育</th>
+                <th>最近随访</th><th>量表进度</th><th>联系方式</th><th>状态</th><th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><input type="checkbox"></td><td class="mono">XW-2026-0118</td><td><a class="linky" data-go="detail">王小明</a></td><td>男</td><td>1962-03-08</td><td class="num">64</td><td class="num">9</td><td>基线 2026-11-20</td><td><span class="prog"><i style="width:67%"></i></span><span class="prog-txt">8/12</span></td><td class="muted">138****6621</td><td><span class="badge orange">进行中</span></td><td><button class="btn sm" data-go="detail">详情</button> <button class="btn sm" data-go="catalog">随访</button></td></tr>
+              <tr><td><input type="checkbox"></td><td class="mono">XW-2026-0112</td><td><a class="linky" data-go="detail">李秀兰</a></td><td>女</td><td>1955-09-21</td><td class="num">71</td><td class="num">6</td><td>基线 2026-11-18</td><td><span class="prog"><i style="width:50%"></i></span><span class="prog-txt">6/12</span></td><td class="muted">139****3308</td><td><span class="badge orange">进行中</span></td><td><button class="btn sm" data-go="detail">详情</button> <button class="btn sm" data-go="catalog">随访</button></td></tr>
+              <tr><td><input type="checkbox"></td><td class="mono">XW-2026-0105</td><td><a class="linky" data-go="detail">陈志远</a></td><td>男</td><td>1968-05-14</td><td class="num">58</td><td class="num">16</td><td>基线 2026-11-16</td><td><span class="prog green"><i style="width:92%"></i></span><span class="prog-txt">11/12</span></td><td class="muted">136****7752</td><td><span class="badge green">基线完成</span></td><td><button class="btn sm" data-go="detail">详情</button> <button class="btn sm" data-go="catalog">随访</button></td></tr>
+              <tr><td><input type="checkbox"></td><td class="mono">XW-2026-0098</td><td>赵桂英</td><td>女</td><td>1948-12-02</td><td class="num">77</td><td class="num">3</td><td>基线 2026-11-11</td><td><span class="prog orange"><i style="width:25%"></i></span><span class="prog-txt">3/12</span></td><td class="muted">137****9920</td><td><span class="badge gray">未开始</span></td><td><button class="btn sm" data-go="detail">详情</button> <button class="btn sm" data-go="catalog">随访</button></td></tr>
+              <tr><td><input type="checkbox"></td><td class="mono">XW-2026-0091</td><td>周国庆</td><td>男</td><td>1957-10-30</td><td class="num">69</td><td class="num">12</td><td>随访 1 · 2026-11-05</td><td><span class="prog green"><i style="width:100%"></i></span><span class="prog-txt">12/12</span></td><td class="muted">135****4417</td><td><span class="badge green">基线完成</span></td><td><button class="btn sm" data-go="detail">详情</button> <button class="btn sm" data-go="catalog">随访</button></td></tr>
+            </tbody>
+          </table>
+          <div class="pager">
+            <span>共 42 条 · 每页 10 条</span>
+            <div style="margin-left:auto;display:flex;gap:6px;align-items:center">
+              <span class="p">‹</span><span class="p on">1</span><span class="p">2</span><span class="p">3</span><span class="p">4</span><span class="p">5</span><span class="p">›</span>
+            </div>
+          </div>
+        </div>
+        <div class="footer-note"><span>敏感字段脱敏展示（P006），完整身份证 / 手机号仅在患者详情的“敏感信息”区域按需展开</span><span>双击行 = 打开患者详情</span></div>
+      </section>
+
+      <!-- ============ P03 新增患者 ============ -->
+      <section class="page" id="p-newpatient">
+        <div class="breadcrumb">患者管理 <b>›</b> <b>新增患者</b></div>
+        <div class="page-head">
+          <div>
+            <h2>新增患者</h2>
+            <div class="sub">建档时同时生成全局唯一标识（UUID）与院内编号；本页字段与原始表“基线封面”及 A 一般资料对齐</div>
+          </div>
+          <div class="actions"><button class="btn" data-go="patients">返回列表</button></div>
+        </div>
+
+        <div class="grid g2-62">
+          <div>
+            <div class="form-card" style="margin-bottom:14px">
+              <div class="form-sec">
+                <div class="sec-title"><span class="bar"></span>一、基本信息<span class="hint">标 * 为必填，仅本院内可识别</span></div>
+                <div class="frow">
+                  <div class="flabel"><span class="qno">编号</span>院内编号<span class="req">*</span></div>
+                  <div class="fctrl"><div class="row-inline"><input class="inp" style="width:180px" value="XW-2026-0119"><span class="btn sm">重新生成</span></div><div class="fhint">默认按“单位代码-年份-流水号”生成，可与纸质表编号手工对齐，同院唯一。</div></div>
+                </div>
+                <div class="frow">
+                  <div class="flabel"><span class="qno">姓名</span>姓名<span class="req">*</span></div>
+                  <div class="fctrl"><div class="row-inline"><input class="inp" style="width:200px" placeholder="请输入患者姓名"><span class="muted" style="font-size:11.5px">支持拼音首字母检索</span></div></div>
+                </div>
+                <div class="frow">
+                  <div class="flabel"><span class="qno">A1</span>性别<span class="req">*</span></div>
+                  <div class="fctrl"><div class="row-inline"><span class="ropt"><span class="r"></span>男</span><span class="ropt on"><span class="r"></span>女</span></div></div>
+                </div>
+                <div class="frow">
+                  <div class="flabel"><span class="qno">A3</span>出生日期<span class="req">*</span></div>
+                  <div class="fctrl"><div class="row-inline"><input class="inp date" value="1958-04-12"><span class="badge blue no-dot">年龄自动 68 岁</span></div><div class="fhint">日期格式 YYYY-MM-DD；保存后年龄随随访日期自动重算。</div></div>
+                </div>
+                <div class="frow">
+                  <div class="flabel"><span class="qno">证件</span>身份证号</div>
+                  <div class="fctrl">
+                    <div class="row-inline"><input class="inp err" style="width:280px" value="11010119580412 0037" style="letter-spacing:.5px"></div>
+                    <div class="ferr">✕ 校验位不正确：请核对 18 位身份证号（第 18 位校验码）后重新输入</div>
+                  </div>
+                </div>
+                <div class="frow">
+                  <div class="flabel"><span class="qno">联系</span>手机号 1 / 2</div>
+                  <div class="fctrl"><div class="row-inline"><input class="inp" style="width:170px" placeholder="11 位手机号"><input class="inp" style="width:170px" placeholder="备用号码（选填）"></div><div class="fhint">列表与导出默认脱敏显示为 138****6621。</div></div>
+                </div>
+                <div class="frow">
+                  <div class="flabel"><span class="qno">联系</span>微信号 / 地址</div>
+                  <div class="fctrl"><div class="row-inline"><input class="inp" style="width:170px" placeholder="微信号"></div><div class="row-inline" style="margin-top:8px"><input class="inp" placeholder="常住地址（可只填到区/街道）"></div></div>
+                </div>
+                <div class="frow">
+                  <div class="flabel"><span class="qno">A6</span>受教育程度</div>
+                  <div class="fctrl"><div class="row-inline"><input class="inp sm" value="9"><span class="unit-txt">年（含职业教育、函授）</span></div><div class="fhint">用于 MMSE 教育节点判断（文盲 17 / 1–6 年 20 / &gt;6 年 24），不参与诊断。</div></div>
+                </div>
+                <div class="frow top">
+                  <div class="flabel"><span class="qno">A7</span>职业 / 工作性质</div>
+                  <div class="fctrl">
+                    <div class="row-inline"><span class="ropt"><span class="r"></span>干部</span><span class="ropt on"><span class="r"></span>工人</span><span class="ropt"><span class="r"></span>农民</span><span class="ropt"><span class="r"></span>个体商业</span><span class="ropt"><span class="r"></span>其他</span></div>
+                    <div class="row-inline" style="margin-top:2px"><span class="ropt"><span class="r"></span>脑力劳动</span><span class="ropt on"><span class="r"></span>体力劳动</span><span class="ropt"><span class="r"></span>脑力+体力</span><span class="ropt"><span class="r"></span>其他</span></div>
+                  </div>
+                </div>
+                <div class="frow">
+                  <div class="flabel"><span class="qno">A8</span>婚姻状况</div>
+                  <div class="fctrl"><select class="sel short"><option>已婚（配偶健在）</option><option>未婚</option><option>离异</option><option>丧偶</option><option>再婚</option></select></div>
+                </div>
+                <div class="frow">
+                  <div class="flabel"><span class="qno">A10</span>病例来源</div>
+                  <div class="fctrl"><div class="row-inline"><span class="ropt on"><span class="r"></span>社区</span><span class="ropt"><span class="r"></span>医院</span></div></div>
+                </div>
+              </div>
+              <div class="form-sec">
+                <div class="sec-title"><span class="bar"></span>二、研究信息<span class="hint">随单位与操作员自动带入，一般无需修改</span></div>
+                <div class="frow"><div class="flabel"><span class="qno">单位</span>所属医院</div><div class="fctrl"><div class="row-inline"><span class="ro">首都医科大学宣武医院</span><span class="badge gray no-dot">XW01</span></div></div></div>
+                <div class="frow"><div class="flabel"><span class="qno">人员</span>建档研究者</div><div class="fctrl"><div class="row-inline"><span class="ro">张医生</span><span class="muted" style="font-size:11.5px">取当前登录操作员，可切换</span></div></div></div>
+                <div class="frow"><div class="flabel"><span class="qno">日期</span>建档日期</div><div class="fctrl"><div class="row-inline"><input class="inp date" value="2026-11-25"></div></div></div>
+                <div class="frow top"><div class="flabel"><span class="qno">备注</span>备注</div><div class="fctrl"><textarea class="inp" style="height:64px;padding:8px 10px" placeholder="其他需要说明的信息（选填）"></textarea></div></div>
+              </div>
+            </div>
+            <div class="actionbar">
+              <span class="meta"><span>建档前请核对姓名与出生日期</span></span>
+              <div class="spacer"></div>
+              <button class="btn" data-go="patients">取消</button>
+              <button class="btn primary">保存并建档</button>
+            </div>
+          </div>
+
+          <div class="rpanel">
+            <div class="card">
+              <h4>字段说明</h4>
+              <div class="tipbox">出生日期用于自动计算每次随访时的年龄，请勿改成“当前年龄”，避免随访时过期。</div>
+              <div class="tipbox" style="margin-top:8px">身份证号、手机号属敏感字段：列表脱敏，导出时默认不包含，需在导出选项中显式勾选。</div>
+              <div class="tipbox warn" style="margin-top:8px">同名患者<b>不会</b>自动合并；如需确认是否重复建档，请按“姓名 + 出生日期 + 手机号后四位”人工核对。</div>
+            </div>
+            <div class="card">
+              <h4>校验规则</h4>
+              <div class="kv"><span>姓名</span><b>2–20 字符</b></div>
+              <div class="kv"><span>身份证</span><b>18 位 · 校验位</b></div>
+              <div class="kv"><span>手机号</span><b>11 位 · 1 开头</b></div>
+              <div class="kv"><span>教育年限</span><b>0–25 整数</b></div>
+              <div class="kv"><span>出生日期</span><b>≤ 今天 · ≥1900</b></div>
+              <div class="fhint" style="margin-top:8px">校验失败：字段红框 + 下方写明原因，保存时定位到第一个错误项。</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ P04 患者详情 ============ -->
+      <section class="page" id="p-detail">
+        <div class="breadcrumb">患者管理 <b>›</b> <b>王小明</b></div>
+        <div class="card" style="display:flex;align-items:center;gap:16px;margin-bottom:14px">
+          <div class="avatar-lg">王</div>
+          <div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:19px;font-weight:600">王小明</span>
+              <span class="t2">男 · 64 岁</span>
+              <span class="badge blue">基线进行中</span>
+            </div>
+            <div class="info-line" style="margin-top:6px">
+              <span>院内编号 <b class="mono">XW-2026-0118</b></span>
+              <span>教育 <b>9 年</b></span>
+              <span>建档 <b>2026-11-20</b></span>
+              <span>来源 <b>社区</b></span>
+              <span>研究者 <b>张医生</b></span>
+            </div>
+          </div>
+          <div style="margin-left:auto;display:flex;gap:8px">
+            <button class="btn">编辑资料</button>
+            <button class="btn">新建随访</button>
+            <button class="btn primary" data-go="catalog">进入量表目录</button>
+          </div>
+        </div>
+
+        <div class="grid g2-62">
+          <div class="card tight">
+            <div class="tabs">
+              <div class="tab on">随访记录 <span class="cnt">3</span></div>
+              <div class="tab">量表记录 <span class="cnt">5</span></div>
+              <div class="tab">备注 <span class="cnt">1</span></div>
+            </div>
+            <div style="padding:16px 18px">
+              <div class="timeline">
+                <div class="ti done">
+                  <h5>基线随访 <span class="badge green">进行中</span></h5>
+                  <p>随访日期 2026-11-20 · 预计下次 2027-11-20 · 完成 8/12 项</p>
+                  <div style="margin-top:8px;display:flex;gap:8px;align-items:center">
+                    <span class="prog"><i style="width:67%"></i></span><span class="prog-txt">已提交 3 · 草稿 2 · 未开始 7</span>
+                    <button class="btn sm ghost" style="margin-left:auto" data-go="catalog">查看目录</button>
+                  </div>
+                </div>
+                <div class="ti plan">
+                  <h5>随访 1 <span class="badge gray">未开始</span></h5>
+                  <p>预计随访日期 2027-11-20 · 可在到期前 1 个月新建</p>
+                </div>
+                <div class="ti plan">
+                  <h5>随访 2 <span class="badge gray">计划中</span></h5>
+                  <p>预计随访日期 2028-11-20</p>
+                </div>
+              </div>
+
+              <div style="margin-top:6px;border-top:1px solid var(--line2);padding-top:14px">
+                <h3 class="sec">最近填写的量表</h3>
+                <table class="tbl">
+                  <thead><tr><th>量表</th><th>填写者</th><th>录入者</th><th>状态</th><th>时间</th><th></th></tr></thead>
+                  <tbody>
+                    <tr><td>A 一般资料</td><td><span class="who p">患</span>患者（代录）</td><td>张医生</td><td><span class="badge orange">草稿</span></td><td class="muted">11-20 15:22</td><td><button class="btn sm" data-go="entry">继续</button></td></tr>
+                    <tr><td>B 既往史</td><td><span class="who p">患</span>患者</td><td>张医生</td><td><span class="badge green">已提交</span></td><td class="muted">11-20 15:40</td><td><button class="btn sm" data-go="readonly">查看</button></td></tr>
+                    <tr><td>D SCD-Q9</td><td><span class="who p">患</span>患者</td><td>张医生</td><td><span class="badge green">已提交</span></td><td class="muted">11-20 15:48</td><td><button class="btn sm" data-go="readonly">查看</button></td></tr>
+                    <tr><td>H2 MMSE</td><td><span class="who d">医</span>医务人员</td><td>张医生</td><td><span class="badge green">已提交</span></td><td class="muted">11-20 15:32</td><td><button class="btn sm" data-go="readonly">查看</button></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="rpanel">
+            <div class="card">
+              <h4>基本信息</h4>
+              <div class="kv"><span>出生日期</span><b>1962-03-08</b></div>
+              <div class="kv"><span>身份证</span><b>1101**********1234</b></div>
+              <div class="kv"><span>手机号</span><b>138****6621</b></div>
+              <div class="kv"><span>职业</span><b>工人 / 体力</b></div>
+              <div class="kv"><span>婚姻</span><b>已婚</b></div>
+              <div class="kv"><span>住址</span><b>北京市西城区</b></div>
+              <button class="btn sm" style="margin-top:10px;width:100%">展开敏感信息</button>
+            </div>
+            <div class="card">
+              <h4>完成度概览</h4>
+              <div class="kv"><span>本次随访量表</span><b>12 项</b></div>
+              <div class="kv"><span>已提交</span><b style="color:#2E7D32">3 项</b></div>
+              <div class="kv"><span>草稿</span><b style="color:#B26A00">2 项</b></div>
+              <div class="kv"><span>未开始</span><b>7 项</b></div>
+              <div class="prog" style="width:100%;margin-top:10px"><i style="width:67%"></i></div>
+              <div class="fhint" style="margin-top:6px">完成度 = 已提交 / 本次随访适用量表数</div>
+            </div>
+            <div class="card">
+              <h4>随访提醒</h4>
+              <div class="tipbox">预计下次随访距今 12 个月，可在到期前 1 个月新建随访；患者主档信息会自动带入。</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ P05 随访量表目录 ============ -->
+      <section class="page" id="p-catalog">
+        <div class="breadcrumb">患者管理 <b>›</b> 王小明 <b>›</b> <b>基线随访</b></div>
+        <div class="page-head">
+          <div>
+            <h2>基线随访 · 量表目录</h2>
+            <div class="sub">随访日期 2026-11-20 · 预计随访 2027-11-20 · 操作员 张医生 · 本目录共 12 项适用量表</div>
+          </div>
+          <div class="actions">
+            <button class="btn">打印目录</button>
+            <button class="btn">新建后续随访</button>
+            <button class="btn primary" data-go="entry">继续未完成量表</button>
+          </div>
+        </div>
+
+        <div class="card" style="padding:12px 14px;margin-bottom:12px;display:flex;align-items:center;gap:20px">
+          <div class="filterbar" style="margin:0">
+            <span class="chip2 on">全部 <span class="c">12</span></span>
+            <span class="chip2">未开始 <span class="c">7</span></span>
+            <span class="chip2">草稿 <span class="c">2</span></span>
+            <span class="chip2">已提交 <span class="c">3</span></span>
+          </div>
+          <div style="width:1px;height:22px;background:var(--line)"></div>
+          <div class="filterbar" style="margin:0">
+            <span class="muted" style="font-size:12px">填写者</span>
+            <span class="chip2 on">全部</span><span class="chip2"><span class="who p">患</span>患者</span><span class="chip2"><span class="who i">知</span>知情者</span><span class="chip2"><span class="who d">医</span>医务人员</span>
+          </div>
+          <div style="margin-left:auto;display:flex;align-items:center;gap:8px">
+            <span class="muted" style="font-size:11.5px">本次随访完成度</span>
+            <span class="prog green" style="width:120px"><i style="width:42%"></i></span>
+            <b style="font-size:13px">5/12</b>
+          </div>
+        </div>
+
+        <div class="card tight" style="margin-bottom:12px">
+          <div class="card-head">
+            <h3>临床资料与背景</h3>
+            <div class="right"><span class="who d">医</span><span>主要填写者：医务人员</span><span class="badge gray no-dot">9 项</span></div>
+          </div>
+          <table class="tbl">
+            <thead><tr><th style="width:74px">代码</th><th>量表 / 表格</th><th style="width:196px">填写者</th><th style="width:126px">页面 / 分页</th><th style="width:146px">状态</th><th style="width:132px">进度 / 提交</th><th style="width:112px"></th></tr></thead>
+            <tbody>
+              <tr><td class="mono muted">A</td><td>A 一般资料</td><td><span class="who p">患</span>患者 / 医务人员代录</td><td class="muted">3 页</td><td><span class="badge orange">草稿</span></td><td><span class="prog orange"><i style="width:60%"></i></span><span class="prog-txt">60%</span></td><td><button class="btn sm ghost" data-go="entry">继续填写</button></td></tr>
+              <tr><td class="mono muted">B</td><td>B 既往史</td><td><span class="who p">患</span>患者</td><td class="muted">2 页 · 13 组</td><td><span class="badge green">已提交</span></td><td class="muted">11-20 15:40</td><td><button class="btn sm" data-go="readonly">查看</button></td></tr>
+              <tr><td class="mono muted">C</td><td>C 个人史</td><td><span class="who p">患</span>患者</td><td class="muted">1 页</td><td><span class="badge gray">未开始</span></td><td class="muted">—</td><td><button class="btn sm">开始填写</button></td></tr>
+              <tr><td class="mono muted">F</td><td>F 现病史</td><td><span class="who d">医</span>医务人员</td><td class="muted">1 页</td><td><span class="badge gray">未开始</span></td><td class="muted">—</td><td><button class="btn sm">开始填写</button></td></tr>
+              <tr><td class="mono muted">G</td><td>G 化验检查（近 1 年）</td><td><span class="who d">医</span>医务人员</td><td class="muted">1 页 · 三态</td><td><span class="badge gray">未开始</span></td><td class="muted">—</td><td><button class="btn sm">开始填写</button></td></tr>
+              <tr><td class="mono muted">I</td><td>I 生物标记物</td><td><span class="who d">医</span>医务人员</td><td class="muted">1 页 · 条件子项</td><td><span class="badge gray">未开始</span></td><td class="muted">—</td><td><button class="btn sm">开始填写</button></td></tr>
+              <tr><td class="mono muted">J / K</td><td>J 诊断 · K 预计随访时间</td><td><span class="who d">医</span>医务人员</td><td class="muted">1 页</td><td><span class="badge gray">未开始</span></td><td class="muted">—</td><td><button class="btn sm">开始填写</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid g2">
+          <div class="card tight">
+            <div class="card-head"><h3>主观认知与情绪量表</h3><div class="right"><span class="badge gray no-dot">5 项</span></div></div>
+            <table class="tbl">
+              <thead><tr><th style="width:62px">代码</th><th>量表</th><th style="width:112px">填写者</th><th>状态</th><th style="width:76px"></th></tr></thead>
+              <tbody>
+                <tr><td class="mono muted">D</td><td>D SCD-Q9（9 题自评）</td><td><span class="who p">患</span>患者</td><td><span class="badge green">已提交</span></td><td><button class="btn sm" data-go="readonly">查看</button></td></tr>
+                <tr><td class="mono muted">E</td><td>E 主观认知下降结构性问卷</td><td><span class="who p">患</span><span class="who i">知</span>患者 + 知情者</td><td><span class="badge orange">草稿</span></td><td><button class="btn sm ghost">继续</button></td></tr>
+                <tr><td class="mono muted">H16</td><td>H16 情景选择题</td><td><span class="who p">患</span>患者</td><td><span class="badge gray">未开始</span></td><td><button class="btn sm">开始</button></td></tr>
+                <tr><td class="mono muted">F9</td><td>F9 HAMD（17 项）</td><td><span class="who d">医</span>医务人员 ×2</td><td><span class="badge green">已提交</span></td><td><button class="btn sm" data-go="readonly">查看</button></td></tr>
+                <tr><td class="mono muted">F10</td><td>F10 HAMA（14 项）</td><td><span class="who d">医</span>医务人员</td><td><span class="badge gray">未开始</span></td><td><button class="btn sm" data-go="hamd">开始</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card tight">
+            <div class="card-head"><h3>神经心理量表</h3><div class="right"><span class="badge gray no-dot">8 项</span><span class="muted">按施测顺序排列</span></div></div>
+            <table class="tbl">
+              <thead><tr><th style="width:62px">代码</th><th>量表</th><th style="width:142px">录入方式</th><th>状态</th><th style="width:76px"></th></tr></thead>
+              <tbody>
+                <tr><td class="mono muted">H1</td><td>H1 爱丁堡利手量表</td><td class="muted">左手/右手矩阵</td><td><span class="badge gray">未开始</span></td><td><button class="btn sm">开始</button></td></tr>
+                <tr><td class="mono muted">H2</td><td>H2 MMSE（30 题）</td><td class="muted">分模块 1/0</td><td><span class="badge green">已提交</span></td><td><button class="btn sm" data-go="readonly">查看</button></td></tr>
+                <tr><td class="mono muted">H3</td><td>H3 AVLT（N1–N5 + 再认）</td><td class="muted">12 行 × 7 列矩阵</td><td><span class="badge gray">未开始</span></td><td><button class="btn sm">开始</button></td></tr>
+                <tr><td class="mono muted">H4</td><td>H4 词语流畅性（VFT）</td><td class="muted">4 段计时</td><td><span class="badge gray">未开始</span></td><td><button class="btn sm">开始</button></td></tr>
+                <tr><td class="mono muted">H5</td><td>H5 波士顿命名（BNT）</td><td class="muted">图片刺激 · 三列</td><td><span class="badge gray">未开始</span></td><td><button class="btn sm">开始</button></td></tr>
+                <tr><td class="mono muted">H6</td><td>H6 形状连线测验（STT）</td><td class="muted">4 段计时</td><td><span class="badge gray">未开始</span></td><td><button class="btn sm" data-go="timer">开始</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card tight" style="margin-top:12px">
+          <div class="card-head">
+            <h3>功能、睡眠与行为量表</h3>
+            <div class="right"><span class="who i">知</span><span>主要填写者：家属 / 知情者</span><span class="badge gray no-dot">6 项</span></div>
+          </div>
+          <table class="tbl">
+            <thead><tr><th style="width:70px">代码</th><th>量表</th><th style="width:260px">题型要点</th><th style="width:150px">状态</th><th style="width:120px"></th></tr></thead>
+            <tbody>
+              <tr><td class="mono muted">H9</td><td>H9 FAQ 功能活动问卷</td><td class="muted">10 项 · 0–3 + NA · 需知情者</td><td><span class="badge gray">未开始</span></td><td><button class="btn sm">开始</button></td></tr>
+              <tr><td class="mono muted">H10</td><td>H10 NPI 神经精神量表</td><td class="muted">12 症状 × 5 列（含 A×B 计算）</td><td><span class="badge gray">未开始</span></td><td><button class="btn sm">开始</button></td></tr>
+              <tr><td class="mono muted">H11</td><td>H11 Ecog 日常认知</td><td class="muted">12 项 · 1–4 + NA</td><td><span class="badge gray">未开始</span></td><td><button class="btn sm">开始</button></td></tr>
+              <tr><td class="mono muted">H12+</td><td>H12 PSQI · H13 RBDSQ · H14 ESS</td><td class="muted">睡眠: 填空 + 频率 + 同伴观察</td><td><span class="badge gray">未开始</span></td><td><button class="btn sm">开始</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note-line" style="margin-top:10px">目录中的状态变化即时保存：未开始 → 草稿（保存过内容）→ 已提交（通过必填与格式校验）。点击“查看”进入只读回看。</div>
+      </section>
+
+      <!-- ============ P06 量表录入 A 一般资料 ============ -->
+      <section class="page" id="p-entry">
+        <div class="breadcrumb">王小明 <b>›</b> 基线随访 2026-11-20 <b>›</b> <b>A 一般资料</b></div>
+        <div class="page-head" style="margin-bottom:10px">
+          <div>
+            <h2>A 一般资料</h2>
+            <div class="sub">模块 2 / 3 · 社会支持 · 本表共 18 题 · 已答 8 题 · 必填 6 项</div>
+          </div>
+          <div class="actions">
+            <span class="badge blue no-dot">患者自答 · 张医生代录</span>
+            <span class="badge orange">草稿 · 15:22 自动保存</span>
+          </div>
+        </div>
+
+        <div class="entry-wrap">
+          <div class="modnav">
+            <div class="h"><b>分页导航</b><span>3 页</span></div>
+            <div class="mod-item done"><span class="st">✓</span>1 基本信息<span class="pg">A1–A8</span></div>
+            <div class="mod-item cur"><span class="st">2</span>2 社会支持<span class="pg">A9</span></div>
+            <div class="mod-item"><span class="st">3</span>3 联系方式<span class="pg">A9 末</span></div>
+            <div class="foot">
+              <b>填写进度 60%</b>
+              <div class="prog" style="width:100%"><i style="width:60%"></i></div>
+              <div style="margin-top:8px">条件题 3 组 · 当前展开 2 组</div>
+              <div style="margin-top:4px">快捷键：Tab 下一题 · Enter 确认</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="form-card">
+              <div class="form-sec">
+                <div class="sec-title"><span class="bar"></span>二、社会支持<span class="hint">A9 组，按原表顺序排列</span></div>
+
+                <div class="frow top">
+                  <div class="flabel"><span class="qno">A9.1</span>近一年来您和谁住在一起<span class="req">*</span></div>
+                  <div class="fctrl"><div class="row-inline"><span class="ropt"><span class="r"></span>一个人住</span><span class="ropt on"><span class="r"></span>和家人一起住</span></div></div>
+                </div>
+
+                <div class="frow top">
+                  <div class="flabel"><span class="qno">A9.2</span>和您一起居住的有以下哪些人（可多选）</div>
+                  <div class="fctrl">
+                    <div class="row-inline">
+                      <span class="chip on">配偶</span><span class="chip on">子女</span><span class="chip">孙子女</span><span class="chip">父母</span><span class="chip">其他</span><span class="chip">NA</span>
+                    </div>
+                    <div class="fhint">选择“NA”时其余选项自动取消；取消“和家人一起住”后本题置灰为不适用。</div>
+                  </div>
+                </div>
+
+                <div class="frow top">
+                  <div class="flabel"><span class="qno">A9.3</span>您有健在的兄弟姐妹吗</div>
+                  <div class="fctrl"><div class="row-inline"><span class="ropt on"><span class="r"></span>无</span><span class="ropt"><span class="r"></span>有</span></div></div>
+                </div>
+
+                <div class="frow top">
+                  <div class="flabel"><span class="qno">A9.4</span>关系密切、可以得到支持和帮助的朋友</div>
+                  <div class="fctrl"><select class="sel short" style="width:280px"><option>① 一个也没有</option><option>② 1–2 个</option><option>③ 3–5 个</option><option>④ 6 个或 6 个以上</option></select></div>
+                </div>
+
+                <div class="frow top">
+                  <div class="flabel"><span class="qno">A9.5</span>您与邻居</div>
+                  <div class="fctrl"><select class="sel"><option>① 相互之间从不关心，只是点头之交</option><option>② 遇到困难可能稍微关心</option><option>③ 有些邻居很关心您</option><option>④ 大多数邻居都很关心</option></select></div>
+                </div>
+              </div>
+
+              <div class="form-sec">
+                <div class="sec-title"><span class="bar"></span>三、联系方式<span class="hint">与患者主档同步，改动会提示</span></div>
+                <div class="frow">
+                  <div class="flabel"><span class="qno">手机1</span>手机号码 1</div>
+                  <div class="fctrl"><div class="row-inline"><input class="inp" style="width:190px" value="138 0013 6621"><span class="badge blue no-dot">与主档一致</span></div></div>
+                </div>
+                <div class="frow">
+                  <div class="flabel"><span class="qno">手机2</span>手机号码 2</div>
+                  <div class="fctrl"><div class="row-inline"><input class="inp" style="width:190px" placeholder="选填"></div></div>
+                </div>
+                <div class="frow">
+                  <div class="flabel"><span class="qno">微信</span>微信号</div>
+                  <div class="fctrl"><div class="row-inline"><input class="inp" style="width:190px" placeholder="选填"></div></div>
+                </div>
+                <div class="frow">
+                  <div class="flabel"><span class="qno">A4</span>身高<span class="req">*</span></div>
+                  <div class="fctrl">
+                    <div class="row-inline"><input class="inp unit err" value="2172"><span class="unit-txt">cm</span><span class="muted" style="font-size:11px">参考范围 100–220</span></div>
+                    <div class="ferr">✕ 超出允许范围：请输入 100–220 之间的整数（当前 2172）</div>
+                  </div>
+                </div>
+                <div class="frow">
+                  <div class="flabel"><span class="qno">A5</span>体重</div>
+                  <div class="fctrl"><div class="row-inline"><input class="inp unit" value="70"><span class="unit-txt">kg</span><span class="muted" style="font-size:11px">参考范围 25–200</span></div></div>
+                </div>
+              </div>
+
+              <div class="form-sec" style="background:#FBFCFE">
+                <div class="sec-title"><span class="bar" style="background:#C6D2DF"></span>条件题示例<span class="hint">父题不成立时，子项整块置灰，但不写入 0、不参与提交校验</span></div>
+                <div class="na-strip" style="margin-bottom:8px"><span class="tag">不适用</span>B1.1–B1.5 因 B1 选择“否”而隐藏 · 已保留之前填写的内容 <button class="btn sm">展开修改</button></div>
+                <div class="na-strip"><span class="tag">不适用</span>E3 的 A–E 子问因主问题答“否”而未展开 · 提交时不计入必填</div>
+              </div>
+            </div>
+
+            <div class="actionbar">
+              <span class="meta"><span>患者口头回答 · 张医生代录 · 本页必填缺 1 项</span></span>
+              <div class="spacer"></div>
+              <button class="btn">上一页</button>
+              <button class="btn">保存草稿</button>
+              <button class="btn ghost">校验本页</button>
+              <button class="btn primary">提交量表</button>
+            </div>
+          </div>
+
+          <div class="rpanel">
+            <div class="card">
+              <h4>填写人与身份</h4>
+              <div class="kv"><span>答案提供者</span><b>患者</b></div>
+              <div class="kv"><span>实际录入者</span><b>张医生</b></div>
+              <div class="kv"><span>评定者</span><b class="muted">不适用</b></div>
+              <div class="kv"><span>开始时间</span><b>15:02</b></div>
+              <button class="btn sm" style="width:100%;margin-top:8px">切换答案提供者</button>
+              <div class="fhint">代录不会把答案标记为医生评定，来源始终保留为“患者”。</div>
+            </div>
+            <div class="card">
+              <h4>原表对照</h4>
+              <div class="ref-thumb">A 一般资料 · 原表 P3<span class="badge blue no-dot">PDF</span></div>
+              <div style="display:flex;gap:6px;margin-top:8px"><button class="btn sm" style="flex:1">打开原表</button><button class="btn sm" style="flex:1">对照模式</button></div>
+            </div>
+            <div class="card">
+              <h4>校验与错误定位</h4>
+              <div class="tipbox err"><b>1 项需修正</b><br>A4 身高 2172 超出 100–220 范围</div>
+              <div class="tipbox" style="margin-top:8px">必填 6 项，已答 5 项；<b>A9.1</b> 未填。</div>
+              <button class="btn sm" style="width:100%;margin-top:8px">定位到第一个错误</button>
+            </div>
+            <div class="card">
+              <h4>辅助输入</h4>
+              <div class="tipbox">键盘：Tab / Shift+Tab 移动，Enter 确认，↑↓ 切换选项。<br>触摸屏：所有选项点击区 ≥ 44×44。<br>语音与外部按键为后续扩展，本页已预留统一事件接口。</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ P07 HAMD 评分矩阵 ============ -->
+      <section class="page" id="p-hamd">
+        <div class="breadcrumb">王小明 <b>›</b> 基线随访 <b>›</b> <b>F9 HAMD</b></div>
+        <div class="page-head" style="margin-bottom:10px">
+          <div>
+            <h2>F9 汉密尔顿抑郁量表（HAMD · 17 项）</h2>
+            <div class="sub">评定者独立评分 · 建议问诊顺序：先睡眠条目（F9.4–F9.6），再情绪与躯体条目</div>
+          </div>
+          <div class="actions">
+            <div class="row-inline" style="gap:0">
+              <span class="ropt on" style="margin-right:0;border-radius:6px 0 0 6px"><span class="r"></span>评定者 A · 张医生</span>
+              <span class="ropt" style="margin-right:0;border-radius:0 6px 6px 0;border-left:none"><span class="r"></span>评定者 B · 李医生</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="entry-wrap">
+          <div class="modnav">
+            <div class="h"><b>分页导航</b><span>3 页</span></div>
+            <div class="mod-item done"><span class="st">✓</span>1 睡眠与情绪<span class="pg">1–4</span></div>
+            <div class="mod-item cur"><span class="st">2</span>2 精神与躯体<span class="pg">5–12</span></div>
+            <div class="mod-item"><span class="st">3</span>3 症状与总分<span class="pg">13–17</span></div>
+            <div class="foot">
+              <b>填写进度 47%</b>
+              <div class="prog" style="width:100%"><i style="width:47%"></i></div>
+              <div style="margin-top:8px">已评 8 / 17 项</div>
+              <div style="margin-top:4px">两名评定者独立保存，可对比查看</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="form-card">
+              <div class="card-head" style="border-bottom:1px solid var(--line2)">
+                <h3>评分表</h3>
+                <div class="right"><span>F9.1–F9.17 · 行内单选</span><span class="badge blue no-dot">键盘 ↑↓←→ 可整行移动</span></div>
+              </div>
+              <table class="matrix">
+                <thead>
+                  <tr><th class="l" style="width:46%">内容</th><th>0 无</th><th>1 轻</th><th>2 中</th><th>3 重</th><th>4 极重</th><th style="width:64px">得分</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td class="l"><b class="mono muted">F9.1</b> 忧郁情绪</td><td><span class="opt">0</span></td><td><span class="opt">1</span></td><td><span class="opt on">2</span></td><td><span class="opt">3</span></td><td><span class="opt">4</span></td><td class="sc">2</td></tr>
+                  <tr><td class="l"><b class="mono muted">F9.2</b> 有罪感</td><td><span class="opt on">0</span></td><td><span class="opt">1</span></td><td><span class="opt">2</span></td><td><span class="opt">3</span></td><td><span class="opt">4</span></td><td class="sc">0</td></tr>
+                  <tr><td class="l"><b class="mono muted">F9.3</b> 自杀</td><td><span class="opt on">0</span></td><td><span class="opt">1</span></td><td><span class="opt">2</span></td><td><span class="opt">3</span></td><td><span class="opt">4</span></td><td class="sc">0</td></tr>
+                  <tr><td class="l"><b class="mono muted">F9.4</b> 入睡困难<span class="muted" style="font-size:11px">（0–2 三级评定）</span></td><td><span class="opt on">0</span></td><td><span class="opt">1</span></td><td><span class="opt">2</span></td><td><span class="opt dis">—</span></td><td><span class="opt dis">—</span></td><td class="sc">0</td></tr>
+                  <tr><td class="l"><b class="mono muted">F9.5</b> 睡眠不深<span class="muted" style="font-size:11px">（0–2）</span></td><td><span class="opt">0</span></td><td><span class="opt on">1</span></td><td><span class="opt">2</span></td><td><span class="opt dis">—</span></td><td><span class="opt dis">—</span></td><td class="sc">1</td></tr>
+                  <tr><td class="l"><b class="mono muted">F9.6</b> 早醒<span class="muted" style="font-size:11px">（0–2）</span></td><td><span class="opt">0</span></td><td><span class="opt">1</span></td><td><span class="opt on">2</span></td><td><span class="opt dis">—</span></td><td><span class="opt dis">—</span></td><td class="sc">2</td></tr>
+                  <tr><td class="l"><b class="mono muted">F9.7</b> 工作和兴趣</td><td><span class="opt">0</span></td><td><span class="opt">1</span></td><td><span class="opt on">2</span></td><td><span class="opt">3</span></td><td><span class="opt">4</span></td><td class="sc">2</td></tr>
+                  <tr><td class="l"><b class="mono muted">F9.8</b> 阻滞（缓慢）</td><td><span class="opt">0</span></td><td><span class="opt on">1</span></td><td><span class="opt">2</span></td><td><span class="opt">3</span></td><td><span class="opt">4</span></td><td class="sc">1</td></tr>
+                  <tr><td class="l"><b class="mono muted">F9.9</b> 激越</td><td><span class="opt on">0</span></td><td><span class="opt">1</span></td><td><span class="opt">2</span></td><td><span class="opt">3</span></td><td><span class="opt">4</span></td><td class="sc">0</td></tr>
+                  <tr><td class="l"><b class="mono muted">F9.10</b> 精神性焦虑</td><td><span class="opt">0</span></td><td><span class="opt">1</span></td><td><span class="opt on">2</span></td><td><span class="opt">3</span></td><td><span class="opt">4</span></td><td class="sc">2</td></tr>
+                </tbody>
+              </table>
+              <div style="padding:10px 16px;border-top:1px solid var(--line2);display:flex;align-items:center;gap:12px">
+                <span class="muted" style="font-size:12px">向下滚动查看 F9.11–F9.17（共 17 项）</span>
+                <div style="margin-left:auto;display:flex;align-items:center;gap:10px">
+                  <span class="t2">本次已评 8 项 · 合计</span>
+                  <b style="font-size:18px;color:var(--brand-d)">10</b><span class="t2">分</span>
+                </div>
+              </div>
+              <div style="padding:0 16px 14px">
+                <div class="note-line">参考值：&lt;7 正常；≥7 可能有抑郁；≥17 肯定有抑郁；≥24 严重抑郁。<b>仅作提示，系统不给出结论。</b></div>
+              </div>
+            </div>
+
+            <div class="actionbar">
+              <span class="meta"><span>评定者 A：张医生</span><span>已评 8/17</span><span>草稿已保存 15:31</span></span>
+              <div class="spacer"></div>
+              <button class="btn">保存草稿</button>
+              <button class="btn ghost">切换评定者</button>
+              <button class="btn primary">提交本评定者评分</button>
+            </div>
+          </div>
+
+          <div class="rpanel">
+            <div class="card">
+              <h4>评定说明</h4>
+              <div class="tipbox">询问患者本人，评定近 2 周表现；须结合交谈与观察，受试者不配合时更应依据评定者观察。</div>
+              <div class="tipbox" style="margin-top:8px">F9.4–F9.6 为 0–2 分三级评定，超出列显示“—”，不可选。</div>
+            </div>
+            <div class="card">
+              <h4>两名评定者</h4>
+              <div class="kv"><span>A · 张医生</span><b>已评 8 项</b></div>
+              <div class="kv"><span>B · 李医生</span><b class="muted">未开始</b></div>
+              <div class="fhint" style="margin-top:6px">按操作说明，两名评定者独立评分、各自保存；系统仅并列展示，不做差值判定。</div>
+            </div>
+            <div class="card">
+              <h4>行内操作</h4>
+              <div class="kv"><span>← →</span><b>同项选项移动</b></div>
+              <div class="kv"><span>↑ ↓</span><b>上下项切换</b></div>
+              <div class="kv"><span>空格</span><b>选中当前项</b></div>
+              <div class="kv"><span>一键跳过</span><b>标记“暂不评”</b></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ P08 STT 计时与分段 ============ -->
+      <section class="page" id="p-timer">
+        <div class="breadcrumb">王小明 <b>›</b> 基线随访 <b>›</b> <b>H6 STT</b></div>
+        <div class="page-head" style="margin-bottom:10px">
+          <div>
+            <h2>H6 形状连线测试（STT）· 计时与分步记录</h2>
+            <div class="sub">四段分别计时；每段“记录”后立即写入草稿，避免中途退出丢失</div>
+          </div>
+          <div class="actions">
+            <span class="badge blue no-dot">医务人员施测</span>
+            <span class="badge green no-dot">已记录 2 / 4 段</span>
+          </div>
+        </div>
+
+        <div class="grid g4" style="margin-bottom:12px">
+          <div class="timer-card">
+            <h4>STT-A 练习题</h4><div class="st">不参与评分 · 可重复</div>
+            <div class="time">00:23.4</div>
+            <div class="btns"><button class="btn">重新计时</button><button class="btn ghost">已记录</button></div>
+            <div class="rec">记录值 23.4 s · 15:18</div>
+          </div>
+          <div class="timer-card" style="border-color:#F0D3A8;background:#FFFDF8">
+            <h4>STT-A 测验题 <span class="badge orange no-dot" style="margin-left:4px">计时中</span></h4><div class="st">A 部分 · 顺序连数字</div>
+            <div class="time run">01:07.2</div>
+            <div class="btns"><button class="btn primary">暂停</button><button class="btn">记录并停止</button></div>
+            <div class="rec">快捷键 F6 暂停 / F7 记录 · 需二次确认</div>
+          </div>
+          <div class="timer-card">
+            <h4>STT-B 练习题</h4><div class="st">不参与评分 · 形状交替</div>
+            <div class="time" style="color:#98A3B3">00:00.0</div>
+            <div class="btns"><button class="btn ghost">开始</button><button class="btn disabled">记录</button></div>
+            <div class="rec">未开始</div>
+          </div>
+          <div class="timer-card">
+            <h4>STT-B 测验题</h4><div class="st">B 部分 · 数字 + 形状交替</div>
+            <div class="time" style="color:#98A3B3">00:00.0</div>
+            <div class="btns"><button class="btn ghost">开始</button><button class="btn disabled">记录</button></div>
+            <div class="rec">未开始</div>
+          </div>
+        </div>
+
+        <div class="grid g2-62">
+          <div class="form-card">
+            <div class="form-sec">
+              <div class="sec-title"><span class="bar"></span>计时结果与过程记录</div>
+              <div class="frow">
+                <div class="flabel"><span class="qno">H6.1</span>STT-A 练习（秒）</div>
+                <div class="fctrl"><div class="row-inline"><input class="inp unit" value="23.4"><span class="unit-txt">秒</span><span class="badge gray no-dot">来自计时器</span></div></div>
+              </div>
+              <div class="frow">
+                <div class="flabel"><span class="qno">H6.2</span>STT-A 测验（秒）</div>
+                <div class="fctrl"><div class="row-inline"><input class="inp unit" placeholder="计时中，结束后自动填入"><span class="unit-txt">秒</span></div><div class="fhint">若采用纸笔施测并手工计时，可直接键入数值，系统仅校验范围 1–600 秒。</div></div>
+              </div>
+              <div class="frow">
+                <div class="flabel"><span class="qno">过程</span>提示次数 / 错误次数</div>
+                <div class="fctrl"><div class="row-inline"><input class="inp sm" value="2"><span class="unit-txt">次提示</span><input class="inp sm" value="1" style="margin-left:18px"><span class="unit-txt">次错误</span></div><div class="fhint">按操作说明：提示不计入错误分，但需记录提示次数。</div></div>
+              </div>
+              <div class="frow top">
+                <div class="flabel"><span class="qno">备注</span>施测备注</div>
+                <div class="fctrl"><textarea class="inp" style="height:56px;padding:8px 10px" placeholder="如：受试者中途停顿、笔尖离开纸面等">受试者第 2 段中途停顿约 5 秒，笔尖未离开纸面。</textarea></div>
+              </div>
+            </div>
+
+            <div class="form-sec">
+              <div class="sec-title"><span class="bar"></span>H8 MES 分步记录（同页引用示例）<span class="hint">与计时器共用“分段 + 得分”结构</span></div>
+              <table class="tbl">
+                <thead><tr><th>项目</th><th style="width:96px">得分</th><th style="width:120px">耗时 / 次数</th><th>说明</th></tr></thead>
+                <tbody>
+                  <tr><td>1 三次复述（10 要点）</td><td><input class="inp sm" value="7"></td><td><input class="inp sm" value="—"></td><td class="muted">N1–N3 各 10 分</td></tr>
+                  <tr><td>2 流畅性（30 秒列举）</td><td><input class="inp sm" value="8"></td><td><span class="badge orange no-dot">计时 30s</span></td><td class="muted">厨房里的东西，全部记录</td></tr>
+                  <tr><td>3 扣指（矛盾刺激）</td><td><input class="inp sm" value="9"></td><td><input class="inp sm" value="00:42"></td><td class="muted">错一个扣一分，扣完为止</td></tr>
+                  <tr><td>5 手指结构（左右手）</td><td><input class="inp sm" value="14"></td><td class="muted">5 组 × 2 手</td><td class="muted">2 分 / 1 分 / 0 分</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="rpanel">
+            <div class="card">
+              <h4>计时规则</h4>
+              <div class="tipbox">“开始”口令后计时；做错时评定者指出，患者从前一个正确图形继续，<b>计时不中断</b>。</div>
+              <div class="tipbox" style="margin-top:8px">找不到下一个数字可等待约 10 秒后指认，计为提示、不计错误，但记录提示次数。</div>
+            </div>
+            <div class="card">
+              <h4>防误触设计</h4>
+              <div class="kv"><span>记录</span><b>二次确认</b></div>
+              <div class="kv"><span>重置</span><b>需长按 1 秒</b></div>
+              <div class="kv"><span>快捷键</span><b>F6 / F7</b></div>
+              <div class="fhint" style="margin-top:6px">记录后仍可“撤销记录”，但会保留操作时间与操作人。</div>
+            </div>
+            <div class="card">
+              <h4>纸笔兼容</h4>
+              <div class="tipbox">一期允许使用原纸质连线图施测，仅录入结果与耗时；系统不替代原始刺激材料。</div>
+            </div>
+          </div>
+        </div>
+        <div class="actionbar">
+          <span class="meta"><span>施测者：张医生</span><span>开始 15:12</span><span>草稿已保存</span></span>
+          <div class="spacer"></div>
+          <button class="btn">保存草稿</button>
+          <button class="btn primary">提交本量表</button>
+        </div>
+      </section>
+
+      <!-- ============ P09 已提交回看 ============ -->
+      <section class="page" id="p-readonly">
+        <div class="breadcrumb">王小明 <b>›</b> 基线随访 <b>›</b> <b>H2 MMSE（已提交）</b></div>
+        <div class="page-head" style="margin-bottom:10px">
+          <div>
+            <h2>H2 简明精神状态检查（MMSE）</h2>
+            <div class="sub">记录 ID：SCL-H2-20261120-0118-A · 版本 v1 · 页面只读</div>
+          </div>
+          <div class="actions">
+            <button class="btn" data-go="catalog">返回量表目录</button>
+            <button class="btn">打印</button>
+            <button class="btn disabled">导出 PDF（阶段五）</button>
+          </div>
+        </div>
+
+        <div class="ro-banner">
+          <span class="badge green no-dot">已提交</span>
+          <span>提交时间 2026-11-20 15:32</span><span>·</span><span>提交人 张医生</span><span>·</span><span>答案提供者 患者（施测：张医生）</span>
+          <div style="margin-left:auto" class="muted">一期默认只读；修改需项目组统一策略后由管理员开启</div>
+        </div>
+
+        <div class="entry-wrap">
+          <div class="modnav">
+            <div class="h"><b>分页导航</b><span>4 页</span></div>
+            <div class="mod-item done"><span class="st">✓</span>1 定向与记忆<span class="pg">1–13</span></div>
+            <div class="mod-item done"><span class="st">✓</span>2 注意与回忆<span class="pg">14–21</span></div>
+            <div class="mod-item cur"><span class="st">3</span>3 语言与操作<span class="pg">22–28</span></div>
+            <div class="mod-item done"><span class="st">✓</span>4 书写与视空间<span class="pg">29–30</span></div>
+            <div class="foot"><b>提交时已答 30 / 30</b><div class="prog green" style="width:100%"><i style="width:100%"></i></div></div>
+          </div>
+
+          <div class="wm">
+            <div class="form-card">
+              <div class="form-sec">
+                <div class="sec-title"><span class="bar" style="background:#4CAF50"></span>三、语言与操作<span class="hint">只读展示 · 判分结果不可修改</span></div>
+                <div class="frow"><div class="flabel"><span class="qno">2.22</span>（出示手表）这叫什么</div><div class="fctrl"><span class="ro">手表 · 正确（1 分）</span></div></div>
+                <div class="frow"><div class="flabel"><span class="qno">2.23</span>（出示铅笔）这叫什么</div><div class="fctrl"><span class="ro">铅笔 · 正确（1 分）</span></div></div>
+                <div class="frow"><div class="flabel"><span class="qno">2.24</span>复述“大家齐心协力拉紧绳”</div><div class="fctrl"><span class="ro">正确（1 分）</span></div></div>
+                <div class="frow"><div class="flabel"><span class="qno">2.25</span>念句子并按意思做（闭眼）</div><div class="fctrl"><span class="ro">念对且有闭眼动作（1 分）</span></div></div>
+                <div class="frow top"><div class="flabel"><span class="qno">2.26–2.28</span>三步指令</div><div class="fctrl"><span class="ro">右手拿纸（1）</span> <span class="ro">双手对折（1）</span> <span class="ro blank">放到左腿上 未完成（0）</span></div></div>
+                <div class="frow top"><div class="flabel"><span class="qno">2.29</span>写一个完整句子</div><div class="fctrl"><span class="ro" style="height:auto;line-height:1.6;padding:6px 10px;width:100%">“今天天气很好。” · 有主谓、有意义（1 分）</span></div></div>
+                <div class="frow top"><div class="flabel"><span class="qno">2.30</span>照画两个五边形</div><div class="fctrl"><div class="row-inline"><span class="ro">已画 10 角、交叉成四边形（1 分）</span><span class="badge gray no-dot">原始纸笔图像未上传</span></div></div></div>
+              </div>
+              <div class="form-sec" style="background:#FBFDFC">
+                <div style="display:flex;align-items:center;gap:18px">
+                  <div><div class="muted" style="font-size:11.5px">总分</div><div style="font-size:30px;font-weight:600;color:#245B27">27<span style="font-size:13px;color:#98A3B3;font-weight:400"> / 30</span></div></div>
+                  <div style="width:1px;height:52px;background:var(--line)"></div>
+                  <div class="t2" style="font-size:12px;line-height:1.9">教育程度 9 年 → 节点 20 分（&gt;6 年）<br>系统仅记录总分与教育节点，不输出诊断结论</div>
+                  <div style="margin-left:auto"><span class="badge green no-dot">与分项合计一致</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rpanel">
+            <div class="card">
+              <h4>提交信息</h4>
+              <div class="kv"><span>记录 ID</span><b class="mono" style="font-size:11px">SCL-H2-…-0118-A</b></div>
+              <div class="kv"><span>创建</span><b>11-20 15:05</b></div>
+              <div class="kv"><span>提交</span><b>11-20 15:32</b></div>
+              <div class="kv"><span>填写者</span><b>医务人员</b></div>
+              <div class="kv"><span>评定者</span><b>张医生</b></div>
+            </div>
+            <div class="card">
+              <h4>只读规则</h4>
+              <div class="tipbox">已提交记录默认只读，避免评分被无意改动；如需更正，应由管理员开启“修改申请”，保留修改前后值与理由。</div>
+              <button class="btn sm" style="width:100%;margin-top:8px">申请修改（当前关闭）</button>
+            </div>
+            <div class="card">
+              <h4>相关记录</h4>
+              <div class="kv"><span>同一随访</span><b>已提交 3 项</b></div>
+              <div class="kv"><span>历史随访</span><b>无</b></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ P10 查询统计（占位） ============ -->
+      <section class="page" id="p-query">
+        <div class="page-head">
+          <div>
+            <h2>查询与统计</h2>
+            <div class="sub">按患者、随访、量表、填写者、状态与日期查询；结果可直接导出 CSV（阶段六交付完整实现，本页为界面预留）</div>
+          </div>
+          <div class="actions">
+            <button class="btn">重置</button>
+            <button class="btn">导出 CSV</button>
+            <button class="btn primary">查询</button>
+          </div>
+        </div>
+
+        <div class="card" style="padding:12px 14px;margin-bottom:12px">
+          <div class="toolbar" style="margin:0">
+            <select class="sel" style="width:168px"><option>全部医院（XW01）</option><option>宣武医院 XW01</option><option>协作单位 XW02</option></select>
+            <select class="sel" style="width:150px"><option>全部量表</option><option>A 一般资料</option><option>D SCD-Q9</option><option>H2 MMSE</option></select>
+            <select class="sel" style="width:142px"><option>全部填写者</option><option>患者</option><option>知情者</option><option>医务人员</option></select>
+            <select class="sel" style="width:126px"><option>全部状态</option><option>草稿</option><option>已提交</option></select>
+            <input class="search" style="width:190px" placeholder="患者姓名 / 院内编号">
+            <div class="grow"></div>
+            <span class="muted" style="font-size:12px">随访日期</span>
+            <input class="search" style="width:122px" value="2026-01-01"><span class="muted">—</span><input class="search" style="width:122px" value="2026-11-25">
+          </div>
+        </div>
+
+        <div class="grid g4" style="margin-bottom:12px">
+          <div class="kpi"><div class="k">患者</div><div class="v">42<small>人</small></div><div class="d">XW01</div></div>
+          <div class="kpi"><div class="k">随访</div><div class="v">46<small>次</small></div><div class="d">基线 42 · 后续 4</div></div>
+          <div class="kpi"><div class="k">量表记录</div><div class="v">231<small>份</small></div><div class="d">已提交 196 · 草稿 35</div></div>
+          <div class="kpi"><div class="k">完成率</div><div class="v">85<small>%</small></div><div class="d">已提交 / 全部记录</div></div>
+        </div>
+
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>患者</th><th>随访</th><th>量表</th><th>填写者</th><th>录入者</th><th>状态</th><th>提交时间</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr><td>王小明 <span class="muted mono" style="font-size:11px">XW-0118</span></td><td>基线 11-20</td><td>A 一般资料</td><td><span class="who p">患</span>患者</td><td>张医生</td><td><span class="badge orange">草稿</span></td><td class="muted">—</td><td><button class="btn sm" data-go="entry">继续</button></td></tr>
+              <tr><td>王小明 <span class="muted mono" style="font-size:11px">XW-0118</span></td><td>基线 11-20</td><td>D SCD-Q9</td><td><span class="who p">患</span>患者</td><td>张医生</td><td><span class="badge green">已提交</span></td><td class="muted">11-20 15:48</td><td><button class="btn sm" data-go="readonly">查看</button></td></tr>
+              <tr><td>李秀兰 <span class="muted mono" style="font-size:11px">XW-0112</span></td><td>基线 11-18</td><td>E 结构性问卷</td><td><span class="who i">知</span>知情者</td><td>张医生</td><td><span class="badge orange">草稿</span></td><td class="muted">—</td><td><button class="btn sm">继续</button></td></tr>
+              <tr><td>陈志远 <span class="muted mono" style="font-size:11px">XW-0105</span></td><td>基线 11-16</td><td>H2 MMSE</td><td><span class="who d">医</span>医务人员</td><td>张医生</td><td><span class="badge green">已提交</span></td><td class="muted">11-16 10:22</td><td><button class="btn sm" data-go="readonly">查看</button></td></tr>
+            </tbody>
+          </table>
+          <div class="pager"><span>共 231 条 · 显示前 4 条（原型示例）</span><div style="margin-left:auto" class="muted">统计口径：按记录状态计数，不按患者去重</div></div>
+        </div>
+        <div class="footer-note"><span>阶段六将补充：多条件组合查询、CSV 导出、备份恢复与多医院合并</span></div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  var params = new URLSearchParams(location.search);
+  var fromQuery = params.get('p');
+  var fromHash = (location.hash || '').replace('#','');
+  var target = fromQuery || fromHash || 'home';
+  var crumbMap = {home:'工作台',patients:'患者管理',newpatient:'患者管理 › 新增患者',detail:'患者管理 › 王小明',catalog:'随访管理 › 基线随访',entry:'量表录入 › A 一般资料',hamd:'量表录入 › F9 HAMD',timer:'量表录入 › H6 STT',readonly:'量表录入 › 已提交记录',query:'查询统计'};
+  function show(id){
+    if(!document.getElementById('p-'+id)){ id='home'; }
+    var pages = document.querySelectorAll('.page');
+    for(var i=0;i<pages.length;i++){ pages[i].classList.toggle('active', pages[i].id === 'p-'+id); }
+    var navKey = id;
+    if(id==='newpatient'||id==='detail'){ navKey='patients'; }
+    if(id==='catalog'){ navKey='catalog'; }
+    if(id==='hamd'||id==='timer'||id==='readonly'){ navKey='entry'; }
+    var items = document.querySelectorAll('.nav-item');
+    for(var j=0;j<items.length;j++){ items[j].classList.toggle('active', items[j].getAttribute('data-nav') === navKey); }
+    var c = document.getElementById('topCrumb'); if(c) c.textContent = crumbMap[id] || '工作台';
+  }
+  document.addEventListener('click', function(e){
+    var el = e.target.closest('[data-go]');
+    if(el){ e.preventDefault(); show(el.getAttribute('data-go')); }
+  });
+  show(target);
+})();
+</script>
+</body>
+</html>
