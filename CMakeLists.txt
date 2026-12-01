@@ -14,7 +14,25 @@ qt_add_executable(ADScaleSystem
     src/app/mainwindow.cpp
     src/app/mainwindow.h
     src/app/mainwindow.ui
+    src/ui/theme/Theme.cpp
+    src/ui/theme/Theme.h
 )
+
+qt_add_resources(ADScaleSystem "app_resources"
+    PREFIX "/"
+    BASE resources
+    FILES
+        resources/styles/app.qss
+)
+
+target_include_directories(ADScaleSystem PRIVATE
+    src
+    src/app
+)
+
+if(MSVC)
+    target_compile_options(ADScaleSystem PRIVATE /utf-8)
+endif()
 
 target_link_libraries(ADScaleSystem
     PRIVATE
