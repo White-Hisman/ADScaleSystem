@@ -1,0 +1,237 @@
+{
+  "schema": "generalinfo-cases/1",
+  "target": "src/scales/clinical/generalinfo/GeneralInfoPage",
+  "owner": "D",
+  "description": "第三阶段交付物 3：一般资料页面测试数据。7 个用例覆盖正常档案、条件子项清理、最小必填与 0 值、格式错误、条件必填、必填缺失。字段编码与落点见 docs/system-design/D-临床字段映射表.md；由 GeneralInfoSelfTest 目标自动执行。",
+  "notes": [
+    "fields 是输入（等价于第二阶段字段字典的 字段编码→值），expect 是期望结果。",
+    "日期统一 YYYY-MM-DD 字符串；多选为逗号分隔字符串；单选为整数编码。",
+    "年龄不写死：expect.ageFromBirth 为 true 时，由 birthDate 独立推算后与页面结果比对，避免用例随运行日期失效。",
+    "saved 里的值会在提交后从数据源重新读出并逐项比对；absent 里的编码在提交后必须不存在。"
+  ],
+  "cases": [
+    {
+      "id": "GI-01",
+      "title": "典型完整档案：与家人同住、勾选其他并填写说明",
+      "covers": [
+        "封面 7 项 + 知情同意 5 项全填",
+        "A9.1=2 触发 A9.2，A9.2 含 5 触发其他说明",
+        "身份证末位为 X",
+        "身高带小数（158.5 cm）",
+        "教育年限 6 年被正常保存"
+      ],
+      "fields": {
+        "GENERAL_NAME": "王秀兰",
+        "GENERAL_ID_CARD": "31010419470312123X",
+        "GENERAL_ADDRESS": "上海市徐汇区漕溪北路100弄5号302室",
+        "GENERAL_RESEARCHER": "李医生",
+        "GENERAL_START_DATE": "2026-11-20",
+        "GENERAL_DIAGNOSIS": "轻度认知障碍",
+        "GENERAL_REMARK": "首次基线评估",
+        "CONSENT_SIGNED": 1,
+        "CONSENT_SUBJECT_SIGN": "王秀兰",
+        "CONSENT_SUBJECT_DATE": "2026-11-20",
+        "CONSENT_INVESTIGATOR_SIGN": "李医生",
+        "CONSENT_INVESTIGATOR_DATE": "2026-11-20",
+        "GENERAL_A1_GENDER": 2,
+        "GENERAL_A3_BIRTH_DATE": "1947-03-12",
+        "GENERAL_A4_HEIGHT": 158.5,
+        "GENERAL_A5_WEIGHT": 52,
+        "GENERAL_A6_EDUCATION_YEARS": 6,
+        "GENERAL_A7_OCCUPATION": 2,
+        "GENERAL_A7_1_OCCUPATION_TYPE": 2,
+        "GENERAL_A8_MARITAL": 1,
+        "GENERAL_A9_1_LIVING": 2,
+        "GENERAL_A9_2_CORESIDENTS": "2,3,5",
+        "GENERAL_A9_2_OTHER": "保姆",
+        "GENERAL_A9_3_SIBLINGS": 2,
+        "GENERAL_A9_4_FRIENDS": 3,
+        "GENERAL_A9_5_NEIGHBORS": 4,
+        "GENERAL_PHONE1": "13800138000",
+        "GENERAL_WECHAT": "wx_xiulan1947",
+        "GENERAL_A10_CASE_SOURCE": 1
+      },
+      "expect": {
+        "submitOk": true,
+        "errorCount": 0,
+        "ageFromBirth": true,
+        "saved": {
+          "GENERAL_NAME": "王秀兰",
+          "GENERAL_ID_CARD": "31010419470312123X",
+          "GENERAL_START_DATE": "2026-11-20",
+          "GENERAL_A1_GENDER": 2,
+          "GENERAL_A3_BIRTH_DATE": "1947-03-12",
+          "GENERAL_A4_HEIGHT": 158.5,
+          "GENERAL_A5_WEIGHT": 52,
+          "GENERAL_A6_EDUCATION_YEARS": 6,
+          "GENERAL_A9_1_LIVING": 2,
+          "GENERAL_A9_2_CORESIDENTS": "2,3,5",
+          "GENERAL_A9_2_OTHER": "保姆",
+          "CONSENT_SIGNED": 1,
+          "GENERAL_PHONE1": "13800138000"
+        }
+      }
+    },
+    {
+      "id": "GI-02",
+      "title": "独居：上游带来的 A9.2 残留必须被清空",
+      "covers": [
+        "A9.1=1 时 A9.2 与其他说明不成立",
+        "输入故意带 \"2,5\" 与说明文本，提交后两者都不得落库",
+        "其余字段合法，不产生格式错误"
+      ],
+      "fields": {
+        "GENERAL_NAME": "陈国强",
+        "GENERAL_A1_GENDER": 1,
+        "GENERAL_A3_BIRTH_DATE": "1950-08-01",
+        "GENERAL_A6_EDUCATION_YEARS": 9,
+        "GENERAL_A9_1_LIVING": 1,
+        "GENERAL_A9_2_CORESIDENTS": "2,5",
+        "GENERAL_A9_2_OTHER": "残留说明（上游数据）",
+        "GENERAL_START_DATE": "2026-11-25",
+        "GENERAL_PHONE1": "13900139000"
+      },
+      "expect": {
+        "submitOk": true,
+        "errorCount": 0,
+        "ageFromBirth": true,
+        "saved": {
+          "GENERAL_A9_1_LIVING": 1,
+          "GENERAL_A6_EDUCATION_YEARS": 9
+        },
+        "absent": [
+          "GENERAL_A9_2_CORESIDENTS",
+          "GENERAL_A9_2_OTHER"
+        ]
+      }
+    },
+    {
+      "id": "GI-03",
+      "title": "最小必填：只填姓名、性别、居住安排，受教育年限为 0 年",
+      "covers": [
+        "必填只有 3 项（姓名、A1、A9.1），其余留空即可提交",
+        "受教育年限 0 是有效值，必须落库为 0 而不是“未填写”",
+        "无出生日期时不得出现派生年龄 A2",
+        "身高体重留空时不得写入答案"
+      ],
+      "fields": {
+        "GENERAL_NAME": "赵敏",
+        "GENERAL_A1_GENDER": 1,
+        "GENERAL_A9_1_LIVING": 1,
+        "GENERAL_A6_EDUCATION_YEARS": 0
+      },
+      "expect": {
+        "submitOk": true,
+        "errorCount": 0,
+        "saved": {
+          "GENERAL_NAME": "赵敏",
+          "GENERAL_A6_EDUCATION_YEARS": 0
+        },
+        "absent": [
+          "GENERAL_A2_AGE",
+          "GENERAL_A4_HEIGHT",
+          "GENERAL_A5_WEIGHT",
+          "GENERAL_A3_BIRTH_DATE",
+          "CONSENT_SIGNED",
+          "CONSENT_SUBJECT_SIGN"
+        ]
+      }
+    },
+    {
+      "id": "GI-04",
+      "title": "格式错误：身份证、出生日期、身高、手机号四处越界",
+      "covers": [
+        "身份证不足 18 位",
+        "出生日期晚于今天（用 2999-01-01 表示，不随运行日期失效）",
+        "身高 999 被控件截到 300 cm，仍超出 50–250 允许区间",
+        "手机号非 11 位 1 开头",
+        "四项错误应同时报出，且提交被拒绝"
+      ],
+      "fields": {
+        "GENERAL_NAME": "李伟",
+        "GENERAL_ID_CARD": "123",
+        "GENERAL_A1_GENDER": 1,
+        "GENERAL_A3_BIRTH_DATE": "2999-01-01",
+        "GENERAL_A4_HEIGHT": 999,
+        "GENERAL_A9_1_LIVING": 1,
+        "GENERAL_PHONE1": "12345"
+      },
+      "expect": {
+        "submitOk": false,
+        "errorCount": 4,
+        "errorContains": [
+          "身份证号码",
+          "出生日期不能晚于今天",
+          "身高应在",
+          "手机号码 1"
+        ]
+      }
+    },
+    {
+      "id": "GI-05",
+      "title": "条件必填：勾选已签署知情同意但明细全空",
+      "covers": [
+        "CONSENT_SIGNED=1 时四个签署明细转为必填",
+        "四个缺失应各报一条，共 4 条"
+      ],
+      "fields": {
+        "GENERAL_NAME": "孙丽",
+        "GENERAL_A1_GENDER": 2,
+        "GENERAL_A9_1_LIVING": 1,
+        "CONSENT_SIGNED": 1
+      },
+      "expect": {
+        "submitOk": false,
+        "errorCount": 4,
+        "errorContains": [
+          "受访者签名",
+          "受访者签署日期",
+          "主试签名",
+          "主试签署日期"
+        ]
+      }
+    },
+    {
+      "id": "GI-06",
+      "title": "必填缺失：姓名、性别、居住安排三项未填",
+      "covers": [
+        "提交态必填校验（草稿态不拦）",
+        "三项缺失各报一条，共 3 条",
+        "已填的出生日期合法，不产生额外错误"
+      ],
+      "fields": {
+        "GENERAL_A3_BIRTH_DATE": "1960-01-01"
+      },
+      "expect": {
+        "submitOk": false,
+        "errorCount": 3,
+        "errorContains": [
+          "患者姓名必填",
+          "性别必选",
+          "居住安排必选"
+        ]
+      }
+    },
+    {
+      "id": "GI-07",
+      "title": "条件子项缺失：与家人同住、同住人员选了其他但没写说明",
+      "covers": [
+        "A9.1=2 且 A9.2 非空时不再报“至少选择一项”",
+        "A9.2 含 5 时其他说明为必填，缺说明只报 1 条"
+      ],
+      "fields": {
+        "GENERAL_NAME": "周洋",
+        "GENERAL_A1_GENDER": 1,
+        "GENERAL_A9_1_LIVING": 2,
+        "GENERAL_A9_2_CORESIDENTS": "5"
+      },
+      "expect": {
+        "submitOk": false,
+        "errorCount": 1,
+        "errorContains": [
+          "请填写其他同住人员说明"
+        ]
+      }
+    }
+  ]
+}
