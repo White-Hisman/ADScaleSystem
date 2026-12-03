@@ -37,8 +37,8 @@
 | GENERAL_A9_3_SIBLINGS | 是否有健在兄弟姐妹 | INTEGER | 1无，2有 | 可选 | A9.3/p.3 |
 | GENERAL_A9_4_FRIENDS | 可获支持的密切朋友数 | INTEGER | 1无，2为1–2人，3为3–5人，4为≥6人 | 可选 | A9.4/p.3 |
 | GENERAL_A9_5_NEIGHBORS | 与邻居关系 | INTEGER | 1点头之交，2遇困难稍关心，3有些邻居关心，4大多数关心 | 可选 | A9.5/p.3 |
-| GENERAL_PHONE1 | 手机号码1 | TEXT | 电话号码（保留前导零） | 可选；患者主表 `phone1` | p.3 |
-| GENERAL_PHONE2 | 手机号码2 | TEXT | 电话号码 | 可选；患者主表 `phone2` | p.3 |
+| GENERAL_PHONE1 | 手机号码1 | TEXT | 11 位大陆手机号（1 开头，如 13812345678）；只收手机号，不收录座机 | 可选；患者主表 `phone1` | p.3 |
+| GENERAL_PHONE2 | 手机号码2 | TEXT | 同手机号码1：11 位大陆手机号（1 开头）；只收手机号 | 可选；患者主表 `phone2` | p.3 |
 | GENERAL_WECHAT | 微信号 | TEXT | 文本 | 可选；患者主表 `wechat` | p.3 |
 | GENERAL_A10_CASE_SOURCE | 病例来源 | INTEGER | 1社区，2医院 | 可选；患者主表 `case_source` | A10/p.3 |
 | PAST_B1_CVD | 脑血管病史 | INTEGER | 1是，2否 | 提交既往史必填建议 | B1/p.4 |
@@ -278,8 +278,8 @@
 | 一般资料 | A9.3/p.3 | 是否有健在兄弟姐妹 | `GENERAL_A9_3_SIBLINGS` | 1无，2有 |
 | 一般资料 | A9.4/p.3 | 可获支持的密切朋友数 | `GENERAL_A9_4_FRIENDS` | 1无，2为1–2人，3为3–5人，4为≥6人 |
 | 一般资料 | A9.5/p.3 | 与邻居关系 | `GENERAL_A9_5_NEIGHBORS` | 1点头之交，2遇困难稍关心，3有些邻居关心，4大多数关心 |
-| 一般资料 | p.3 | 手机号码1 | `GENERAL_PHONE1` | 电话号码（保留前导零） |
-| 一般资料 | p.3 | 手机号码2 | `GENERAL_PHONE2` | 电话号码 |
+| 一般资料 | p.3 | 手机号码1 | `GENERAL_PHONE1` | 11 位大陆手机号（1 开头）；只收手机号，不收录座机 |
+| 一般资料 | p.3 | 手机号码2 | `GENERAL_PHONE2` | 11 位大陆手机号（1 开头）；只收手机号 |
 | 一般资料 | p.3 | 微信号 | `GENERAL_WECHAT` | 文本 |
 | 一般资料 | A10/p.3 | 病例来源 | `GENERAL_A10_CASE_SOURCE` | 1社区，2医院 |
 | 既往史 | B1/p.4 | 脑血管病史 | `PAST_B1_CVD` | 1是，2否 |
