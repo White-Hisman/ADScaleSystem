@@ -1,7 +1,8 @@
 // 一般资料页面的独立自测入口（D · 第三阶段）。
 //
-// 目的：在 A 的主窗口导航与 C 的数据访问层合入之前，页面也能单独编译运行。
-// 合入正式工程后，本文件不参与发布目标，仅保留作本模块的自测程序。
+// 目的：脱离主窗口单独调试页面本身（布局、条件显示、校验），不启动 A 的框架。
+// 正式程序已通过 src/scales/clinical/ClinicalModule.cpp 接入导航；
+// 本文件只参与 GeneralInfoDemo 目标，不参与发布目标。
 #include "GeneralInfoPage.h"
 #include "MockGeneralInfoRepository.h"
 

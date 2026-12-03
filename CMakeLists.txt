@@ -52,6 +52,21 @@ set(APP_SOURCES
     src/app/mainwindow.ui
 )
 
+# D 负责的临床资料与量表模块：IModule 适配层 + 一般资料页面初版。
+set(CLINICAL_SOURCES
+    src/scales/clinical/ClinicalModule.h
+    src/scales/clinical/ClinicalModule.cpp
+    src/scales/clinical/ClinicalModulePage.h
+    src/scales/clinical/ClinicalModulePage.cpp
+    src/scales/clinical/generalinfo/GeneralInfoData.h
+    src/scales/clinical/generalinfo/GeneralInfoData.cpp
+    src/scales/clinical/generalinfo/IGeneralInfoRepository.h
+    src/scales/clinical/generalinfo/MockGeneralInfoRepository.h
+    src/scales/clinical/generalinfo/MockGeneralInfoRepository.cpp
+    src/scales/clinical/generalinfo/GeneralInfoPage.h
+    src/scales/clinical/generalinfo/GeneralInfoPage.cpp
+)
+
 qt_add_executable(ADScaleSystem
     WIN32
     MACOSX_BUNDLE
@@ -61,6 +76,7 @@ qt_add_executable(ADScaleSystem
     ${DOMAIN_SOURCES}
     ${SERVICE_SOURCES}
     ${APP_SOURCES}
+    ${CLINICAL_SOURCES}
 )
 
 target_include_directories(ADScaleSystem
@@ -108,6 +124,7 @@ source_group("Common" FILES ${COMMON_SOURCES})
 source_group("Domain" FILES ${DOMAIN_SOURCES})
 source_group("Services" FILES ${SERVICE_SOURCES})
 source_group("App" FILES ${APP_SOURCES})
+source_group("Scales/Clinical (D)" FILES ${CLINICAL_SOURCES})
 
 # ---------------------------------------------------------------------------
 # D 模块（临床资料与临床量表）独立自测目标

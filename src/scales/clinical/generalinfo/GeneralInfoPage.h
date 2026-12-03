@@ -29,9 +29,11 @@ class IGeneralInfoRepository;
  *
  * 设计约束：
  *  - 只依赖 Qt Widgets 与 IGeneralInfoRepository，不引用主窗口、导航、数据库 DAO；
- *    因此 A 的框架和 C 的数据访问层未合入时也能独立编译、独立运行（见 demo_main.cpp）。
+ *    因此即使 A 的框架或 C 的数据访问层有变动，本页面也能独立编译、独立运行
+ *    （独立调试入口见 demo_main.cpp）。
  *  - 对框架只暴露 setContext/load/saveAsDraft/submit 与 3 个信号；
- *    A 定义模块接口后，用一个 adapter 转接即可，页面本身不改。
+ *    已由 src/scales/clinical/ClinicalModulePage.cpp 转接进主窗口导航，
+ *    接入代码不侵入本页面。
  *  - 数据落地全部经过 IGeneralInfoRepository；当前使用内存 Mock，
  *    C 的 DAO 合入后换成 SqlGeneralInfoRepository 即可。
  *
