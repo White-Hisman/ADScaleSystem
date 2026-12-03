@@ -1,19 +1,72 @@
 cmake_minimum_required(VERSION 3.19)
 
-project(ADScaleSystem LANGUAGES CXX)
+project(ADScaleSystem
+    VERSION 0.3.0
+    LANGUAGES CXX
+)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTOUIC ON)
 
 find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets)
 
 qt_standard_project_setup()
+
+# 分组仅用于 IDE 中展示，便于团队协作定位文件。
+set(COMMON_SOURCES
+    src/common/appconstants.h
+    src/common/apptypes.h
+    src/common/apptypes.cpp
+    src/common/appsettings.h
+    src/common/appsettings.cpp
+)
+
+set(DOMAIN_SOURCES
+    src/domain/domainmodels.h
+)
+
+set(SERVICE_SOURCES
+    src/services/servicecontracts.h
+    src/services/demoservices.h
+    src/services/demoservices.cpp
+)
+
+set(APP_SOURCES
+    src/app/imodule.h
+    src/app/modulecontext.h
+    src/app/modulecontext.cpp
+    src/app/moduleregistry.h
+    src/app/moduleregistry.cpp
+    src/app/placeholdermodule.h
+    src/app/placeholdermodule.cpp
+    src/app/placeholderpage.h
+    src/app/placeholderpage.cpp
+    src/app/homepage.h
+    src/app/homepage.cpp
+    src/app/builtinmodules.h
+    src/app/builtinmodules.cpp
+    src/app/mainwindow.h
+    src/app/mainwindow.cpp
+    src/app/mainwindow.ui
+)
 
 qt_add_executable(ADScaleSystem
     WIN32
     MACOSX_BUNDLE
 
     src/main.cpp
-    src/app/mainwindow.cpp
-    src/app/mainwindow.h
-    src/app/mainwindow.ui
+    ${COMMON_SOURCES}
+    ${DOMAIN_SOURCES}
+    ${SERVICE_SOURCES}
+    ${APP_SOURCES}
+)
+
+target_include_directories(ADScaleSystem
+    PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/src
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/app
 )
 
 target_link_libraries(ADScaleSystem
@@ -21,6 +74,40 @@ target_link_libraries(ADScaleSystem
         Qt::Core
         Qt::Widgets
 )
+
+# Windows 下构建后自动把 Qt 与编译器运行库复制到 exe 同目录。
+# 这样团队成员可以直接从 build 目录双击运行，无需在 PATH 中配置 Qt/MinGW。
+# 否则会出现“找不到 libgcc_s_seh-1.dll / Qt6Core.dll”等系统错误。
+if(WIN32)
+    get_target_property(_qt_qmake_executable Qt6::qmake IMPORTED_LOCATION)
+    get_filename_component(_qt_bin_dir "${_qt_qmake_executable}" DIRECTORY)
+    find_program(WINDEPLOYQT_EXECUTABLE
+        NAMES windeployqt
+        HINTS "${_qt_bin_dir}"
+    )
+    if(WINDEPLOYQT_EXECUTABLE)
+        add_custom_command(TARGET ADScaleSystem POST_BUILD
+            COMMAND "${CMAKE_COMMAND}" -E env
+                    "PATH=${_qt_bin_dir};$ENV{PATH}"
+                    "${WINDEPLOYQT_EXECUTABLE}"
+                    --compiler-runtime
+                    --no-translations
+                    --no-opengl-sw
+                    "$<TARGET_FILE:ADScaleSystem>"
+            COMMENT "Deploying Qt and compiler runtime libraries next to the executable..."
+            VERBATIM
+        )
+    else()
+        message(WARNING
+            "windeployqt not found. The built exe may fail to start from Explorer "
+            "with a missing-DLL error. Run windeployqt --compiler-runtime manually.")
+    endif()
+endif()
+
+source_group("Common" FILES ${COMMON_SOURCES})
+source_group("Domain" FILES ${DOMAIN_SOURCES})
+source_group("Services" FILES ${SERVICE_SOURCES})
+source_group("App" FILES ${APP_SOURCES})
 
 include(GNUInstallDirs)
 
