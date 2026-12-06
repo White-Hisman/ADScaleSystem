@@ -173,6 +173,36 @@ target_compile_definitions(GeneralInfoSelfTest
         GENERALINFO_CASES="${CMAKE_CURRENT_SOURCE_DIR}/tests/data/general_info_cases.json"
 )
 
+# ---------------------------------------------------------------------------
+# D 模块第四阶段骨架：数据驱动的量表渲染器 + SCD-Q9 定义
+# 说明：当前只以独立目标运行，尚未接入 ClinicalModulePage；
+#       接入时把 ScaleFormWidget 放进模块宿主页即可，渲染器本身不用改。
+# ---------------------------------------------------------------------------
+set(SCALEFORM_SOURCES
+    src/scales/clinical/scaleform/ScaleDefinition.h
+    src/scales/clinical/scaleform/ScaleDefinition.cpp
+    src/scales/clinical/scaleform/ScaleFormWidget.h
+    src/scales/clinical/scaleform/ScaleFormWidget.cpp
+    src/scales/clinical/scaleform/ScaleLibrary.h
+    src/scales/clinical/scaleform/ScaleLibrary.cpp
+    src/scales/clinical/scaleform/IScaleAnswerStore.h
+    src/scales/clinical/scaleform/MockScaleAnswerStore.h
+    src/scales/clinical/scaleform/MockScaleAnswerStore.cpp
+)
+
+qt_add_executable(ScaleFormDemo
+    src/scales/clinical/scaleform/demo_main.cpp
+    ${SCALEFORM_SOURCES}
+)
+
+target_link_libraries(ScaleFormDemo
+    PRIVATE
+        Qt::Core
+        Qt::Widgets
+)
+
+source_group("Scales/Clinical/ScaleForm (D)" FILES ${SCALEFORM_SOURCES})
+
 include(GNUInstallDirs)
 
 install(TARGETS ADScaleSystem
