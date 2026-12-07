@@ -34,13 +34,6 @@ void registerModules(ads::ModuleRegistry *registry)
 
     // ---- 占位模块（未实现，明确标注负责人与计划阶段）----
     registry->registerModule(new ads::PlaceholderModule(
-        QStringLiteral("patient"), QStringLiteral("患者管理"), ads::ModuleCategory::Patient,
-        QStringLiteral("B"), QStringLiteral("第三阶段~第四阶段"),
-        QStringLiteral("患者列表、新增、编辑、详情与查询。")));
-        QStringLiteral("scale-clinical"), QStringLiteral("临床资料与量表"), ads::ModuleCategory::Scale,
-        QStringLiteral("D"), QStringLiteral("第四阶段~第五阶段"),
-        QStringLiteral("一般资料、既往史、SCD、HAMD、HAMA、GDS 等临床量表录入。")));
-    registry->registerModule(new ads::PlaceholderModule(
         QStringLiteral("scale-neuro"), QStringLiteral("神经心理量表"), ads::ModuleCategory::Scale,
         QStringLiteral("E"), QStringLiteral("第五阶段"),
         QStringLiteral("MMSE、AVLT、MoCA-B、CDR、ADAS-Cog 等量表及计时评分录入。")));
