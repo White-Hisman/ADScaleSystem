@@ -64,7 +64,13 @@ struct GeneralInfoData
     std::optional<int> caseSource;        // A10 1 社区 2 医院
 
     // A2 年龄由出生日期计算，不落库（见字段映射表），仅用于显示与导出。
+    //! 按系统当天推算；出生日期无效或晚于今天时返回 std::nullopt。
     std::optional<int> age() const;
+    /*!
+     * 按指定日期推算年龄，口径与 age() 相同。
+     * 供固定日期的回归测试使用，避免用例随运行日期失效。
+     */
+    std::optional<int> age(const QDate &today) const;
 
     /*!
      * 清理条件不成立时残留的答案：

@@ -72,16 +72,29 @@ void insertDate(QVariantMap *map, const char *code, const QDate &date)
 
 std::optional<int> GeneralInfoData::age() const
 {
-    if (!birthDate.isValid())
-        return std::nullopt;
+    return age(QDate::currentDate());
+}
 
-    const QDate today = QDate::currentDate();
+/*!
+ * 2 月 29 日出生者在平年没有对应日期：满岁日取“当年当月的最后一天”，
+ * 与 QDate::addYears() 的口径一致——平年 2 月 28 日算已满岁，2 月 27 日尚未。
+ *
+ * 旧实现直接构造 QDate(today.year(), 2, 29)，平年得到无效日期，
+ * 因 isValid() 为 false 而跳过减 1，导致每年 1 月 1 日至 2 月 27 日之间年龄偏大 1 岁。
+ */
+std::optional<int> GeneralInfoData::age(const QDate &today) const
+{
+    if (!birthDate.isValid() || !today.isValid())
+        return std::nullopt;
     if (birthDate > today)
         return std::nullopt;
 
     int years = today.year() - birthDate.year();
-    const QDate birthdayThisYear(today.year(), birthDate.month(), birthDate.day());
-    if (birthdayThisYear.isValid() && birthdayThisYear > today)
+    const int lastDayOfBirthMonth = QDate(today.year(), birthDate.month(), 1).daysInMonth();
+    const int anniversaryDay = birthDate.day() < lastDayOfBirthMonth ? birthDate.day()
+                                                                    : lastDayOfBirthMonth;
+    const QDate anniversary(today.year(), birthDate.month(), anniversaryDay);
+    if (anniversary > today)
         --years;
     return years;
 }

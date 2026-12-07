@@ -7,7 +7,8 @@
  *   3. 调 validationMessages(true) 核对错误条数与关键字；
  *   4. 调 submit() 核对是否放行；
  *   5. 放行时从数据源重读，核对每个期望落库值与不应出现的编码；
- *   6. ageFromBirth 为 true 时，用独立算法由出生日期推算年龄，与页面结果比对。
+ *   6. ageFromBirth 为 true 时，用独立算法由出生日期推算年龄，与页面结果比对；
+ *   7. 跑一组固定日期的年龄边界断言（含 2 月 29 日生日），不依赖运行日期。
  *
  * 用法：GeneralInfoSelfTest [用例文件路径] [--utf8 | --local]
  *   --utf8   强制 UTF-8 输出（在 Git Bash 里管道转发时用）
@@ -157,6 +158,77 @@ int ageByAddingYears(const QDate &birth, const QDate &today)
         age = i;
     }
     return age;
+}
+
+/*!
+ * 年龄边界固定用例（含闰日回归）。
+ *
+ * 这里把“今天”写死，所以结果不随运行日期变化。闰日生日的问题只在
+ * 每年 1 月 1 日至 2 月 27 日之间暴露，靠 JSON 用例按当天推算抓不到，
+ * 因此单列一组固定日期断言。
+ */
+void runAgeBoundaries(int *passed, int *failed)
+{
+    struct Row
+    {
+        const char *id;
+        QDate birth;
+        QDate today;
+        std::optional<int> expected;
+        QString title;
+    };
+
+    const QList<Row> rows = {
+        {"AGE-01", QDate(1952, 2, 29), QDate(2026, 2, 1), 73,
+         QStringLiteral("闰日生日：平年生日之前（旧实现误算为 74）")},
+        {"AGE-02", QDate(1952, 2, 29), QDate(2026, 2, 27), 73,
+         QStringLiteral("闰日生日：平年满岁日前一天")},
+        {"AGE-03", QDate(1952, 2, 29), QDate(2026, 2, 28), 74,
+         QStringLiteral("闰日生日：平年按 2 月 28 日满岁（与 QDate::addYears 一致）")},
+        {"AGE-04", QDate(1952, 2, 29), QDate(2026, 3, 1), 74,
+         QStringLiteral("闰日生日：平年 3 月 1 日")},
+        {"AGE-05", QDate(1952, 2, 29), QDate(2024, 2, 28), 71,
+         QStringLiteral("闰日生日：闰年生日前一天")},
+        {"AGE-06", QDate(1952, 2, 29), QDate(2024, 2, 29), 72,
+         QStringLiteral("闰日生日：闰年生日当天满岁")},
+        {"AGE-07", QDate(2000, 2, 29), QDate(2025, 2, 28), 25,
+         QStringLiteral("世纪闰日生日：平年满岁日")},
+        {"AGE-08", QDate(1990, 6, 15), QDate(2026, 6, 14), 35,
+         QStringLiteral("普通生日：生日前一天")},
+        {"AGE-09", QDate(1990, 6, 15), QDate(2026, 6, 15), 36,
+         QStringLiteral("普通生日：生日当天满岁")},
+        {"AGE-10", QDate(2026, 12, 7), QDate(2026, 12, 7), 0,
+         QStringLiteral("出生当天，年龄 0")},
+        {"AGE-11", QDate(2026, 12, 8), QDate(2026, 12, 7), std::nullopt,
+         QStringLiteral("出生日期晚于基准日期，应不计算")},
+        {"AGE-12", QDate(), QDate(2026, 12, 7), std::nullopt,
+         QStringLiteral("出生日期未填，应不计算")},
+    };
+
+    out() << "年龄边界（固定日期，不随运行日期变化）\n";
+    for (const Row &row : rows) {
+        GeneralInfoData data;
+        data.birthDate = row.birth;
+        const std::optional<int> actual = data.age(row.today);
+        const QString expectedText = row.expected.has_value() ? QString::number(*row.expected)
+                                                             : QStringLiteral("<未计算>");
+        const QString actualText = actual.has_value() ? QString::number(*actual)
+                                                      : QStringLiteral("<未计算>");
+        const QString birthText = row.birth.isValid() ? row.birth.toString(Qt::ISODate)
+                                                      : QStringLiteral("<未填>");
+
+        out() << "[" << row.id << "] " << row.title << "\n"
+              << "       出生 " << birthText << "，基准 " << row.today.toString(Qt::ISODate)
+              << "，期望 " << expectedText << "，实际 " << actualText << "\n";
+        if (actual == row.expected) {
+            out() << "       通过\n";
+            ++*passed;
+        } else {
+            out() << "       失败 1 项\n";
+            ++*failed;
+        }
+    }
+    out().flush();
 }
 
 class CaseRunner
@@ -371,9 +443,17 @@ int main(int argc, char *argv[])
     }
 
     out() << "\n";
-    out() << "合计 " << cases.size() << " 例：通过 " << (cases.size() - failed) << " 例，失败 " << failed
-          << " 例\n";
+
+    int agePassed = 0;
+    int ageFailed = 0;
+    runAgeBoundaries(&agePassed, &ageFailed);
+
+    const int totalPassed = (cases.size() - failed) + agePassed;
+    const int totalFailed = failed + ageFailed;
+    out() << "\n";
+    out() << "合计 " << cases.size() << " 例页面用例 + " << (agePassed + ageFailed)
+          << " 项年龄边界：通过 " << totalPassed << "，失败 " << totalFailed << "\n";
     out().flush();
 
-    return failed == 0 ? 0 : 1;
+    return totalFailed == 0 ? 0 : 1;
 }

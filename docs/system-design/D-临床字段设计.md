@@ -264,7 +264,7 @@
 | 一般资料 | 封面p.1 | 诊断 | `GENERAL_DIAGNOSIS` | 文本 |
 | 一般资料 | 封面p.1 | 备注 | `GENERAL_REMARK` | 文本 |
 | 一般资料 | A1/p.3；C `t_patient.gender` | 性别 | `GENERAL_A1_GENDER` | 1男，2女 |
-| 一般资料 | A2/p.3 | 年龄 | `GENERAL_A2_AGE` | 岁，非负整数 |
+| 一般资料 | A2/p.3 | 年龄 | `GENERAL_A2_AGE` | 岁，非负整数；由 A3 实时推算，不落库。2 月 29 日出生者在平年按 2 月 28 日满岁（与 `QDate::addYears` 一致），闰年按 2 月 29 日满岁 |
 | 一般资料 | A3/p.3 | 出生日期 | `GENERAL_A3_BIRTH_DATE` | YYYY-MM-DD |
 | 一般资料 | A4/p.3 | 身高 | `GENERAL_A4_HEIGHT` | cm |
 | 一般资料 | A5/p.3 | 体重 | `GENERAL_A5_WEIGHT` | kg |
