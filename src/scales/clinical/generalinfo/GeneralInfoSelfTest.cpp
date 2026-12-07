@@ -148,16 +148,20 @@ bool valueMatches(const QVariant &actual, const QJsonValue &expected)
     return actual.toString() == expected.toString();
 }
 
-//! 与页面实现相互独立的年龄推算：逐年累加生日，直到超过今天。
-int ageByAddingYears(const QDate &birth, const QDate &today)
+/*!
+ * 与页面实现相互独立的年龄推算：把生日的“月/日”折算成 MMDD 整数后比较。
+ *
+ * 口径与页面一致：当年生日未到就减 1，且 2 月 29 日出生者在平年按 3 月 1 日满岁。
+ * 这里刻意不用 QDate::addYears()——它会把 2 月 29 日折算成 2 月 28 日，
+ * 与页面口径差一天，用它做参照会在闰日用例上给出错误期望。
+ */
+int ageByMonthDay(const QDate &birth, const QDate &today)
 {
-    int age = -1;
-    for (int i = 0; i <= 150; ++i) {
-        if (birth.addYears(i) > today)
-            break;
-        age = i;
-    }
-    return age;
+    if (!birth.isValid() || !today.isValid() || birth > today)
+        return -1;
+    const int birthKey = birth.month() * 100 + birth.day();
+    const int todayKey = today.month() * 100 + today.day();
+    return today.year() - birth.year() - (todayKey < birthKey ? 1 : 0);
 }
 
 /*!
@@ -183,16 +187,16 @@ void runAgeBoundaries(int *passed, int *failed)
          QStringLiteral("闰日生日：平年生日之前（旧实现误算为 74）")},
         {"AGE-02", QDate(1952, 2, 29), QDate(2026, 2, 27), 73,
          QStringLiteral("闰日生日：平年满岁日前一天")},
-        {"AGE-03", QDate(1952, 2, 29), QDate(2026, 2, 28), 74,
-         QStringLiteral("闰日生日：平年按 2 月 28 日满岁（与 QDate::addYears 一致）")},
+        {"AGE-03", QDate(1952, 2, 29), QDate(2026, 2, 28), 73,
+         QStringLiteral("闰日生日：平年 2 月 28 日仍未满岁（与患者列表口径一致）")},
         {"AGE-04", QDate(1952, 2, 29), QDate(2026, 3, 1), 74,
-         QStringLiteral("闰日生日：平年 3 月 1 日")},
+         QStringLiteral("闰日生日：平年 3 月 1 日满岁")},
         {"AGE-05", QDate(1952, 2, 29), QDate(2024, 2, 28), 71,
          QStringLiteral("闰日生日：闰年生日前一天")},
         {"AGE-06", QDate(1952, 2, 29), QDate(2024, 2, 29), 72,
          QStringLiteral("闰日生日：闰年生日当天满岁")},
-        {"AGE-07", QDate(2000, 2, 29), QDate(2025, 2, 28), 25,
-         QStringLiteral("世纪闰日生日：平年满岁日")},
+        {"AGE-07", QDate(2000, 2, 29), QDate(2025, 2, 28), 24,
+         QStringLiteral("世纪闰日生日：平年 2 月 28 日仍未满岁")},
         {"AGE-08", QDate(1990, 6, 15), QDate(2026, 6, 14), 35,
          QStringLiteral("普通生日：生日前一天")},
         {"AGE-09", QDate(1990, 6, 15), QDate(2026, 6, 15), 36,
@@ -203,6 +207,8 @@ void runAgeBoundaries(int *passed, int *failed)
          QStringLiteral("出生日期晚于基准日期，应不计算")},
         {"AGE-12", QDate(), QDate(2026, 12, 7), std::nullopt,
          QStringLiteral("出生日期未填，应不计算")},
+        {"AGE-13", QDate(2000, 2, 29), QDate(2025, 3, 1), 25,
+         QStringLiteral("世纪闰日生日：平年 3 月 1 日满岁")},
     };
 
     out() << "年龄边界（固定日期，不随运行日期变化）\n";
@@ -347,7 +353,7 @@ private:
             const QDate birth = after.birthDate;
             check(birth.isValid(), QStringLiteral("ageFromBirth 用例必须提供有效的出生日期"));
             if (birth.isValid()) {
-                const int expectedAge = ageByAddingYears(birth, QDate::currentDate());
+                const int expectedAge = ageByMonthDay(birth, QDate::currentDate());
                 const std::optional<int> actualAge = page.data().age();
                 check(actualAge == std::optional<int>(expectedAge),
                       QStringLiteral("A2 年龄 期望 %1（由 %2 推算），实际 %3")
