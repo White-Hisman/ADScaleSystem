@@ -57,6 +57,19 @@ set(APP_SOURCES
     src/app/mainwindow.ui
 )
 
+# D 负责的临床资料与量表模块：IModule 适配层 + 一般资料页面初版。
+set(CLINICAL_SOURCES
+    src/scales/clinical/ClinicalModule.h
+    src/scales/clinical/ClinicalModule.cpp
+    src/scales/clinical/ClinicalModulePage.h
+    src/scales/clinical/ClinicalModulePage.cpp
+    src/scales/clinical/generalinfo/GeneralInfoData.h
+    src/scales/clinical/generalinfo/GeneralInfoData.cpp
+    src/scales/clinical/generalinfo/IGeneralInfoRepository.h
+    src/scales/clinical/generalinfo/MockGeneralInfoRepository.h
+    src/scales/clinical/generalinfo/MockGeneralInfoRepository.cpp
+    src/scales/clinical/generalinfo/GeneralInfoPage.h
+    src/scales/clinical/generalinfo/GeneralInfoPage.cpp
 # 患者管理模块（B）：主题、通用控件、四个页面与查询界面。
 # PatientModule 是接入主窗口的适配层，PatientModuleWindow 是可独立运行的演示壳。
 set(PATIENT_UI_SOURCES
@@ -93,6 +106,7 @@ qt_add_executable(ADScaleSystem
     ${DOMAIN_SOURCES}
     ${SERVICE_SOURCES}
     ${APP_SOURCES}
+    ${CLINICAL_SOURCES}
     ${PATIENT_UI_SOURCES}
 )
 
@@ -147,6 +161,29 @@ source_group("Common" FILES ${COMMON_SOURCES})
 source_group("Domain" FILES ${DOMAIN_SOURCES})
 source_group("Services" FILES ${SERVICE_SOURCES})
 source_group("App" FILES ${APP_SOURCES})
+source_group("Scales/Clinical (D)" FILES ${CLINICAL_SOURCES})
+
+# ---------------------------------------------------------------------------
+# D 模块（临床资料与临床量表）独立自测目标
+# 说明：ADScaleSystem 已通过 ClinicalModule 接入导航；本目标保留用于
+#       页面单独调试（不启动主窗口），合入正式程序后仍可作为回归工具。
+# ---------------------------------------------------------------------------
+set(GENERALINFO_SOURCES
+    src/scales/clinical/generalinfo/GeneralInfoData.cpp
+    src/scales/clinical/generalinfo/GeneralInfoData.h
+    src/scales/clinical/generalinfo/IGeneralInfoRepository.h
+    src/scales/clinical/generalinfo/MockGeneralInfoRepository.cpp
+    src/scales/clinical/generalinfo/MockGeneralInfoRepository.h
+    src/scales/clinical/generalinfo/GeneralInfoPage.cpp
+    src/scales/clinical/generalinfo/GeneralInfoPage.h
+)
+
+qt_add_executable(GeneralInfoDemo
+    src/scales/clinical/generalinfo/demo_main.cpp
+    ${GENERALINFO_SOURCES}
+)
+
+target_link_libraries(GeneralInfoDemo
 source_group("Ui" FILES ${PATIENT_UI_SOURCES})
 
 # 患者模块独立演示程序：不依赖主窗口，便于单独验收界面，支持 --shots 批量导出截图。
@@ -172,6 +209,25 @@ target_link_libraries(ADScalePatientDemo
         Qt::Widgets
 )
 
+# ---------------------------------------------------------------------------
+# D 模块第三阶段交付物 3：测试数据执行器
+# 读取 tests/data/general_info_cases.json，逐例核对加载、校验、提交与落库值；
+# 退出码 0 表示全部通过，可直接用于验收与回归。
+# ---------------------------------------------------------------------------
+qt_add_executable(GeneralInfoSelfTest
+    src/scales/clinical/generalinfo/GeneralInfoSelfTest.cpp
+    ${GENERALINFO_SOURCES}
+)
+
+target_link_libraries(GeneralInfoSelfTest
+    PRIVATE
+        Qt::Core
+        Qt::Widgets
+)
+
+target_compile_definitions(GeneralInfoSelfTest
+    PRIVATE
+        GENERALINFO_CASES="${CMAKE_CURRENT_SOURCE_DIR}/tests/data/general_info_cases.json"
 # 校验规则单元测试：纯控制台，不加载界面。
 qt_add_executable(ADScaleRulesTest
     src/ui/patient/rules_test.cpp

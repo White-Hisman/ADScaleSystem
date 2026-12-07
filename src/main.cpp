@@ -5,6 +5,7 @@
 #include "app/placeholdermodule.h"
 #include "common/appconstants.h"
 #include "common/appsettings.h"
+#include "scales/clinical/ClinicalModule.h"
 #include "services/demoservices.h"
 #include "ui/patient/PatientModule.h"
 
@@ -27,8 +28,15 @@ void registerModules(ads::ModuleRegistry *registry)
     registry->registerModule(new ads::SettingsModule());
     registry->registerModule(new ads::PatientModule());
 
+    // D：临床资料与量表。用相同 id 覆盖占位模块，主窗口导航无需改动。
+    // 第三阶段只交付一般资料页面初版，其余量表在第四、五阶段补齐。
+    registry->registerModule(new ads::ClinicalModule());
+
     // ---- 占位模块（未实现，明确标注负责人与计划阶段）----
     registry->registerModule(new ads::PlaceholderModule(
+        QStringLiteral("patient"), QStringLiteral("患者管理"), ads::ModuleCategory::Patient,
+        QStringLiteral("B"), QStringLiteral("第三阶段~第四阶段"),
+        QStringLiteral("患者列表、新增、编辑、详情与查询。")));
         QStringLiteral("scale-clinical"), QStringLiteral("临床资料与量表"), ads::ModuleCategory::Scale,
         QStringLiteral("D"), QStringLiteral("第四阶段~第五阶段"),
         QStringLiteral("一般资料、既往史、SCD、HAMD、HAMA、GDS 等临床量表录入。")));
