@@ -7,6 +7,7 @@
 #include "common/appsettings.h"
 #include "scales/clinical/ClinicalModule.h"
 #include "services/demoservices.h"
+#include "ui/patient/PatientModule.h"
 
 #include <QApplication>
 #include <QDir>
@@ -16,8 +17,8 @@
 namespace {
 
 // 注册第三阶段所有模块入口。
-// 已实现模块：概览、医院管理、随访管理、系统设置（A）。
-// 占位模块：由 B/C/D/E 在后续阶段实现，届时在自己的分支调用
+// 已实现模块：概览、医院管理、随访管理、系统设置（A），患者管理（B）。
+// 占位模块：由 C/D/E 在后续阶段实现，届时在自己的分支调用
 //           registry->registerModule(new 真实模块) 覆盖相同 id 即可。
 void registerModules(ads::ModuleRegistry *registry)
 {
@@ -25,6 +26,7 @@ void registerModules(ads::ModuleRegistry *registry)
     registry->registerModule(new ads::HospitalModule());
     registry->registerModule(new ads::VisitModule());
     registry->registerModule(new ads::SettingsModule());
+    registry->registerModule(new ads::PatientModule());
 
     // D：临床资料与量表。用相同 id 覆盖占位模块，主窗口导航无需改动。
     // 第三阶段只交付一般资料页面初版，其余量表在第四、五阶段补齐。
@@ -35,6 +37,9 @@ void registerModules(ads::ModuleRegistry *registry)
         QStringLiteral("patient"), QStringLiteral("患者管理"), ads::ModuleCategory::Patient,
         QStringLiteral("B"), QStringLiteral("第三阶段~第四阶段"),
         QStringLiteral("患者列表、新增、编辑、详情与查询。")));
+        QStringLiteral("scale-clinical"), QStringLiteral("临床资料与量表"), ads::ModuleCategory::Scale,
+        QStringLiteral("D"), QStringLiteral("第四阶段~第五阶段"),
+        QStringLiteral("一般资料、既往史、SCD、HAMD、HAMA、GDS 等临床量表录入。")));
     registry->registerModule(new ads::PlaceholderModule(
         QStringLiteral("scale-neuro"), QStringLiteral("神经心理量表"), ads::ModuleCategory::Scale,
         QStringLiteral("E"), QStringLiteral("第五阶段"),
