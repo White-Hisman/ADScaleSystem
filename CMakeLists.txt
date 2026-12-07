@@ -10,9 +10,14 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTOUIC ON)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets Test)
 
 qt_standard_project_setup()
+
+# 源码统一为 UTF-8（无 BOM），MSVC 需显式指定，否则中文串按本地代码页解析会乱码。
+if(MSVC)
+    add_compile_options(/utf-8)
+endif()
 
 # 分组仅用于 IDE 中展示，便于团队协作定位文件。
 set(COMMON_SOURCES
@@ -65,6 +70,31 @@ set(CLINICAL_SOURCES
     src/scales/clinical/generalinfo/MockGeneralInfoRepository.cpp
     src/scales/clinical/generalinfo/GeneralInfoPage.h
     src/scales/clinical/generalinfo/GeneralInfoPage.cpp
+# 患者管理模块（B）：主题、通用控件、四个页面与查询界面。
+# PatientModule 是接入主窗口的适配层，PatientModuleWindow 是可独立运行的演示壳。
+set(PATIENT_UI_SOURCES
+    src/ui/theme/Theme.h
+    src/ui/theme/Theme.cpp
+    src/ui/widgets/CommonWidgets.h
+    src/ui/widgets/CommonWidgets.cpp
+    src/ui/patient/Patient.h
+    src/ui/patient/Patient.cpp
+    src/ui/patient/PatientRules.h
+    src/ui/patient/PatientRules.cpp
+    src/ui/patient/PatientStore.h
+    src/ui/patient/PatientStore.cpp
+    src/ui/patient/PatientListPage.h
+    src/ui/patient/PatientListPage.cpp
+    src/ui/patient/PatientFormPage.h
+    src/ui/patient/PatientFormPage.cpp
+    src/ui/patient/PatientDetailPage.h
+    src/ui/patient/PatientDetailPage.cpp
+    src/ui/patient/PatientQueryPage.h
+    src/ui/patient/PatientQueryPage.cpp
+    src/ui/patient/PatientModuleWindow.h
+    src/ui/patient/PatientModuleWindow.cpp
+    src/ui/patient/PatientModule.h
+    src/ui/patient/PatientModule.cpp
 )
 
 qt_add_executable(ADScaleSystem
@@ -77,6 +107,13 @@ qt_add_executable(ADScaleSystem
     ${SERVICE_SOURCES}
     ${APP_SOURCES}
     ${CLINICAL_SOURCES}
+    ${PATIENT_UI_SOURCES}
+)
+
+qt_add_resources(ADScaleSystem "app_resources"
+    PREFIX "/"
+    BASE resources
+    FILES resources/styles/app.qss
 )
 
 target_include_directories(ADScaleSystem
@@ -147,6 +184,26 @@ qt_add_executable(GeneralInfoDemo
 )
 
 target_link_libraries(GeneralInfoDemo
+source_group("Ui" FILES ${PATIENT_UI_SOURCES})
+
+# 患者模块独立演示程序：不依赖主窗口，便于单独验收界面，支持 --shots 批量导出截图。
+qt_add_executable(ADScalePatientDemo
+    WIN32
+    MACOSX_BUNDLE
+
+    src/ui/patient/demo_main.cpp
+    ${PATIENT_UI_SOURCES}
+)
+
+qt_add_resources(ADScalePatientDemo "patient_demo_resources"
+    PREFIX "/"
+    BASE resources
+    FILES resources/styles/app.qss
+)
+
+target_include_directories(ADScalePatientDemo PRIVATE src)
+
+target_link_libraries(ADScalePatientDemo
     PRIVATE
         Qt::Core
         Qt::Widgets
@@ -171,6 +228,40 @@ target_link_libraries(GeneralInfoSelfTest
 target_compile_definitions(GeneralInfoSelfTest
     PRIVATE
         GENERALINFO_CASES="${CMAKE_CURRENT_SOURCE_DIR}/tests/data/general_info_cases.json"
+# 校验规则单元测试：纯控制台，不加载界面。
+qt_add_executable(ADScaleRulesTest
+    src/ui/patient/rules_test.cpp
+    src/ui/patient/Patient.h
+    src/ui/patient/Patient.cpp
+    src/ui/patient/PatientRules.h
+    src/ui/patient/PatientRules.cpp
+    src/ui/patient/PatientStore.h
+    src/ui/patient/PatientStore.cpp
+)
+
+target_include_directories(ADScaleRulesTest PRIVATE src)
+
+target_link_libraries(ADScaleRulesTest PRIVATE Qt::Core)
+
+# 界面交互测试：向真实控件注入鼠标事件。
+qt_add_executable(ADScaleUiTest
+    src/ui/patient/ui_test.cpp
+    ${PATIENT_UI_SOURCES}
+)
+
+qt_add_resources(ADScaleUiTest "ui_test_resources"
+    PREFIX "/"
+    BASE resources
+    FILES resources/styles/app.qss
+)
+
+target_include_directories(ADScaleUiTest PRIVATE src)
+
+target_link_libraries(ADScaleUiTest
+    PRIVATE
+        Qt::Core
+        Qt::Widgets
+        Qt::Test
 )
 
 include(GNUInstallDirs)
