@@ -19,3 +19,6 @@ out/
 .DS_Store
 Thumbs.db
 *.log
+
+# Qt 安装工具缓存
+.aqt/
