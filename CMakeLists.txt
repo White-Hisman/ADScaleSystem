@@ -70,6 +70,8 @@ set(CLINICAL_SOURCES
     src/scales/clinical/generalinfo/MockGeneralInfoRepository.cpp
     src/scales/clinical/generalinfo/GeneralInfoPage.h
     src/scales/clinical/generalinfo/GeneralInfoPage.cpp
+)
+
 # 患者管理模块（B）：主题、通用控件、四个页面与查询界面。
 # PatientModule 是接入主窗口的适配层，PatientModuleWindow 是可独立运行的演示壳。
 set(PATIENT_UI_SOURCES
@@ -184,6 +186,11 @@ qt_add_executable(GeneralInfoDemo
 )
 
 target_link_libraries(GeneralInfoDemo
+    PRIVATE
+        Qt::Core
+        Qt::Widgets
+)
+
 source_group("Ui" FILES ${PATIENT_UI_SOURCES})
 
 # 患者模块独立演示程序：不依赖主窗口，便于单独验收界面，支持 --shots 批量导出截图。
@@ -228,6 +235,8 @@ target_link_libraries(GeneralInfoSelfTest
 target_compile_definitions(GeneralInfoSelfTest
     PRIVATE
         GENERALINFO_CASES="${CMAKE_CURRENT_SOURCE_DIR}/tests/data/general_info_cases.json"
+)
+
 # 校验规则单元测试：纯控制台，不加载界面。
 qt_add_executable(ADScaleRulesTest
     src/ui/patient/rules_test.cpp
