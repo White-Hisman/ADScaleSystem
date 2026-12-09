@@ -8,6 +8,7 @@
 #include "scales/clinical/ClinicalModule.h"
 #include "services/demoservices.h"
 #include "ui/patient/PatientModule.h"
+#include "scales/neuropsych/e_neuropsych_module.h"
 
 #include <QApplication>
 #include <QDir>
@@ -31,6 +32,7 @@ void registerModules(ads::ModuleRegistry *registry)
     // D：临床资料与量表。用相同 id 覆盖占位模块，主窗口导航无需改动。
     // 第三阶段只交付一般资料页面初版，其余量表在第四、五阶段补齐。
     registry->registerModule(new ads::ClinicalModule());
+    registry->registerModule(new ads::ENeuropsychModule());
 
     // ---- 占位模块（未实现，明确标注负责人与计划阶段）----
     registry->registerModule(new ads::PlaceholderModule(
@@ -40,10 +42,10 @@ void registerModules(ads::ModuleRegistry *registry)
         QStringLiteral("scale-clinical"), QStringLiteral("临床资料与量表"), ads::ModuleCategory::Scale,
         QStringLiteral("D"), QStringLiteral("第四阶段~第五阶段"),
         QStringLiteral("一般资料、既往史、SCD、HAMD、HAMA、GDS 等临床量表录入。")));
-    registry->registerModule(new ads::PlaceholderModule(
-        QStringLiteral("scale-neuro"), QStringLiteral("神经心理量表"), ads::ModuleCategory::Scale,
-        QStringLiteral("E"), QStringLiteral("第五阶段"),
-        QStringLiteral("MMSE、AVLT、MoCA-B、CDR、ADAS-Cog 等量表及计时评分录入。")));
+    //registry->registerModule(new ads::PlaceholderModule(
+        //QStringLiteral("scale-neuro"), QStringLiteral("神经心理量表"), ads::ModuleCategory::Scale,
+        //QStringLiteral("E"), QStringLiteral("第五阶段"),
+        //QStringLiteral("MMSE、AVLT、MoCA-B、CDR、ADAS-Cog 等量表及计时评分录入。")));
     registry->registerModule(new ads::PlaceholderModule(
         QStringLiteral("query"), QStringLiteral("查询统计"), ads::ModuleCategory::Query,
         QStringLiteral("C"), QStringLiteral("第六阶段"),

@@ -63,4 +63,20 @@ public:
 
 } // namespace ads
 
+// 神经心理量表模块（E 负责）
+class NeuropsychModule : public IModule
+{
+public:
+    QString id() const override { return QStringLiteral("e_neuropsych"); }
+    QString title() const override { return QStringLiteral("神经心理量表"); }
+    ModuleCategory category() const override { return ModuleCategory::Scale; }
+    ModuleStatus status() const override { return ModuleStatus::InProgress; }
+    QString owner() const override { return QStringLiteral("E"); }
+    QString plannedPhase() const override { return QStringLiteral("第三阶段开发中"); }
+    QString description() const override { return QStringLiteral("MMSE、CDR、ADAS-Cog 等神经心理量表录入。"); }
+    QWidget* createWidget(ModuleContext* context, QWidget* parent = nullptr) override;
+};
+
+} // namespace ads
+
 #endif // ADS_BUILTINMODULES_H

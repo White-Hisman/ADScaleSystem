@@ -7,6 +7,7 @@
 #include "common/apptypes.h"
 #include "services/demoservices.h"
 #include "services/servicecontracts.h"
+#include "app/placeholderpage.h"
 
 #include <QComboBox>
 #include <QDateEdit>
@@ -314,6 +315,11 @@ QWidget *VisitModule::createWidget(ModuleContext *context, QWidget *parent)
 QWidget *SettingsModule::createWidget(ModuleContext *context, QWidget *parent)
 {
     return createSettingsPage(context, parent);
+}
+
+QWidget* NeuropsychModule::createWidget(ModuleContext *context, QWidget *parent)
+{
+    return new PlaceholderPage(context, this);
 }
 
 } // namespace ads
