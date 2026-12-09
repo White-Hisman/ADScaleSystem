@@ -10,7 +10,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTOUIC ON)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets Test)
+# Sql：C 的数据层使用 QSqlDatabase / QSqlQuery（SQLite 驱动随 Qt 提供）。
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets Test Sql)
 
 qt_standard_project_setup()
 
@@ -36,6 +37,16 @@ set(SERVICE_SOURCES
     src/services/servicecontracts.h
     src/services/demoservices.h
     src/services/demoservices.cpp
+)
+
+# C 负责的数据层：SQLite 连接、建库脚本、医院/患者/随访数据访问与跨模块服务实现。
+# schema.sql 通过 Qt 资源编译进可执行文件（见下方 qt_add_resources），
+# 因此首次启动即可建库，不依赖当前工作目录。
+set(DATA_SOURCES
+    src/data/DbConnection.h
+    src/data/DbConnection.cpp
+    src/data/Dao.h
+    src/data/Dao.cpp
 )
 
 set(APP_SOURCES
@@ -108,6 +119,7 @@ qt_add_executable(ADScaleSystem
     ${DOMAIN_SOURCES}
     ${SERVICE_SOURCES}
     ${APP_SOURCES}
+    ${DATA_SOURCES}
     ${CLINICAL_SOURCES}
     ${PATIENT_UI_SOURCES}
 )
@@ -116,6 +128,13 @@ qt_add_resources(ADScaleSystem "app_resources"
     PREFIX "/"
     BASE resources
     FILES resources/styles/app.qss
+)
+
+# 建库脚本随程序打包，运行期以 ":/db/schema.sql" 读取。
+qt_add_resources(ADScaleSystem "data_resources"
+    PREFIX "/db"
+    BASE src/data
+    FILES src/data/schema.sql
 )
 
 target_include_directories(ADScaleSystem
@@ -128,6 +147,7 @@ target_link_libraries(ADScaleSystem
     PRIVATE
         Qt::Core
         Qt::Widgets
+        Qt::Sql
 )
 
 # Windows 下构建后自动把 Qt 与编译器运行库复制到 exe 同目录。
@@ -163,6 +183,7 @@ source_group("Common" FILES ${COMMON_SOURCES})
 source_group("Domain" FILES ${DOMAIN_SOURCES})
 source_group("Services" FILES ${SERVICE_SOURCES})
 source_group("App" FILES ${APP_SOURCES})
+source_group("Data (C)" FILES ${DATA_SOURCES})
 source_group("Scales/Clinical (D)" FILES ${CLINICAL_SOURCES})
 
 # ---------------------------------------------------------------------------
@@ -271,6 +292,30 @@ target_link_libraries(ADScaleUiTest
         Qt::Core
         Qt::Widgets
         Qt::Test
+)
+
+# ---------------------------------------------------------------------------
+# C 模块第三阶段交付物 3：数据层自测执行器
+# 在临时目录真实建库并跑一遍增删改查、幂等重启与服务契约往返；
+# 退出码 0 表示全部通过，可直接用于阶段验收与回归。
+# ---------------------------------------------------------------------------
+qt_add_executable(DbSelfTest
+    src/data/db_selftest.cpp
+    ${DATA_SOURCES}
+)
+
+qt_add_resources(DbSelfTest "db_test_resources"
+    PREFIX "/db"
+    BASE src/data
+    FILES src/data/schema.sql
+)
+
+target_include_directories(DbSelfTest PRIVATE src)
+
+target_link_libraries(DbSelfTest
+    PRIVATE
+        Qt::Core
+        Qt::Sql
 )
 
 include(GNUInstallDirs)

@@ -26,6 +26,11 @@ void registerModules(ads::ModuleRegistry *registry)
     registry->registerModule(new ads::HospitalModule());
     registry->registerModule(new ads::VisitModule());
     registry->registerModule(new ads::SettingsModule());
+    registry->registerModule(new ads::PatientModule());
+
+    // D：临床资料与量表。用相同 id 覆盖占位模块，主窗口导航无需改动。
+    // 第三阶段只交付一般资料页面初版，其余量表在第四、五阶段补齐。
+    registry->registerModule(new ads::ClinicalModule());
 
     // ---- 占位模块（未实现，明确标注负责人与计划阶段）----
     registry->registerModule(new ads::PlaceholderModule(
@@ -48,12 +53,6 @@ void registerModules(ads::ModuleRegistry *registry)
         QStringLiteral("data-exchange"), QStringLiteral("导入导出与备份"), ads::ModuleCategory::DataManagement,
         QStringLiteral("C"), QStringLiteral("第六阶段"),
         QStringLiteral("CSV 导出、备份恢复、多医院按全局 ID 合并。")));
-
-    // 真实模块在占位模块之后注册：同 id 覆盖占位，导航顺序保持不变。
-    // B：患者管理（界面完成，待接入数据库）。
-    registry->registerModule(new ads::PatientModule());
-    // D：临床资料与量表（第三阶段交付一般资料页面初版）。
-    registry->registerModule(new ads::ClinicalModule());
 }
 
 // 注册演示服务。C 的真实数据访问实现注册同名接口后会自动覆盖这些演示服务。
