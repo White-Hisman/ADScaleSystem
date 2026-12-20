@@ -49,7 +49,8 @@ struct GeneralInfoData
     std::optional<double> heightCm;       // A4
     std::optional<double> weightKg;       // A5
     std::optional<int> educationYears;    // A6  0 为有效值
-    std::optional<int> occupation;        // A7  第 5 项原表缺文字，暂不提供
+    std::optional<int> occupation;        // A7
+    QString occupationOther;              // A7 选 5 时填写
     std::optional<int> occupationType;    // A7.1
     std::optional<int> maritalStatus;     // A8
     std::optional<int> livingArrangement; // A9.1 1 独居 2 与家人同住

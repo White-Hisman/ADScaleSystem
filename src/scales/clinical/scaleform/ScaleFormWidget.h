@@ -26,7 +26,7 @@ namespace clinical {
  *
  * 对宿主只暴露：setAnswers / answers / validate / showIssues / totalScore，
  * 不引用主窗口、导航或数据库，因此既可嵌进 ClinicalModulePage，
- * 也可用独立的 ScaleFormDemo 单跑（当前阶段就是后者）。
+ * 也可用独立的 ScaleFormDemo 单跑。
  */
 class ScaleFormWidget : public QWidget
 {
@@ -41,8 +41,12 @@ public:
     QVariantMap answers() const;
     void setAnswers(const QVariantMap &answers);
     void clearAnswers();
+    void markSaved() { setDirty(false); }
 
     QList<ScaleValidationIssue> validate(bool forSubmit) const;
+
+    //! 非阻断的一致性提示，宿主可显示为提醒但不据此拒绝提交。
+    QList<ScaleValidationIssue> consistencyWarnings() const;
 
     //! 展示校验结果并定位到第一条；返回展示的条数。
     int showIssues(const QList<ScaleValidationIssue> &issues);

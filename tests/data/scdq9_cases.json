@@ -1,0 +1,184 @@
+{
+  "schema": "scdq9-cases/1",
+  "scale": "SCD_Q9",
+  "target": "src/scales/clinical/scaleform/ScaleDefinition / ScaleLibrary / ScaleFormWidget",
+  "owner": "D",
+  "description": "第四阶段交付物：SCD-Q9 计分与校验用例。计分口径按字段设计定稿 D4：是=1/否=0；经常=1/偶尔=0.5/从未=0，总分 0-9。由 ScaleFormSelfTest 目标自动执行，同时核对定义层、独立计分参照与界面渲染器三者一致。",
+  "notes": [
+    "answers 是输入：字段编码 -> 选项编码字符串。未填的题直接不写该键。",
+    "expect.total 为期望总分；expect.errorCount 为提交态校验条数，draftErrorCount 为草稿态条数。",
+    "expect.complete 表示 required 项是否都有答案；完整性不等于合法性，非法编码由 errorCount 反映。",
+    "独立参照算法只按字段编码判断题型（D4/D5/D7 为频率题），不读取 ScaleOption 分值，避免用被测实现自证。"
+  ],
+  "cases": [
+    {
+      "id": "SCD-01",
+      "title": "全选最高分：9 题全答是/经常，总分 9",
+      "covers": [
+        "6 道是非题答“是”各 1 分",
+        "3 道频率题（D4/D5/D7）答“经常”各 1 分",
+        "总分达到 totalMax=9 且提交放行"
+      ],
+      "answers": {
+        "SCD_Q9_1": "1",
+        "SCD_Q9_2": "1",
+        "SCD_Q9_3": "1",
+        "SCD_Q9_4": "1",
+        "SCD_Q9_5": "1",
+        "SCD_Q9_6": "1",
+        "SCD_Q9_7": "1",
+        "SCD_Q9_8": "1",
+        "SCD_Q9_9": "1"
+      },
+      "expect": {
+        "total": 9.0,
+        "errorCount": 0,
+        "draftErrorCount": 0,
+        "complete": true,
+        "answeredCount": 9,
+        "visibleCount": 9
+      }
+    },
+    {
+      "id": "SCD-02",
+      "title": "全选最低分：6 题否 + 3 题从未，总分 0",
+      "covers": [
+        "是非题答“否”记 0 分",
+        "频率题答“从未”记 0 分（原表第二个“否”的笔误已按 D4 定稿）",
+        "0 分是有效结果，不得当成未填"
+      ],
+      "answers": {
+        "SCD_Q9_1": "2",
+        "SCD_Q9_2": "2",
+        "SCD_Q9_3": "2",
+        "SCD_Q9_4": "3",
+        "SCD_Q9_5": "3",
+        "SCD_Q9_6": "2",
+        "SCD_Q9_7": "3",
+        "SCD_Q9_8": "2",
+        "SCD_Q9_9": "2"
+      },
+      "expect": {
+        "total": 0.0,
+        "errorCount": 0,
+        "draftErrorCount": 0,
+        "complete": true,
+        "answeredCount": 9,
+        "visibleCount": 9
+      }
+    },
+    {
+      "id": "SCD-03",
+      "title": "混合值：含 0.5 分档与 0 分档，总分 4.5",
+      "covers": [
+        "3 道频率题分别取经常/偶尔/从未，验证 1 / 0.5 / 0 三档并存",
+        "是非题“否”不贡献分值",
+        "小数总分按 REAL 口径保留"
+      ],
+      "answers": {
+        "SCD_Q9_1": "1",
+        "SCD_Q9_2": "2",
+        "SCD_Q9_3": "1",
+        "SCD_Q9_4": "2",
+        "SCD_Q9_5": "3",
+        "SCD_Q9_6": "1",
+        "SCD_Q9_7": "1",
+        "SCD_Q9_8": "2",
+        "SCD_Q9_9": "2"
+      },
+      "expect": {
+        "total": 4.5,
+        "errorCount": 0,
+        "draftErrorCount": 0,
+        "complete": true,
+        "answeredCount": 9,
+        "visibleCount": 9
+      }
+    },
+    {
+      "id": "SCD-04",
+      "title": "半分档：3 题全偶尔、6 题全否，总分 1.5",
+      "covers": [
+        "0.5 × 3 的累加",
+        "频率题与是非题选项编码不同（“3”与“2”分别对应零分）"
+      ],
+      "answers": {
+        "SCD_Q9_1": "2",
+        "SCD_Q9_2": "2",
+        "SCD_Q9_3": "2",
+        "SCD_Q9_4": "2",
+        "SCD_Q9_5": "2",
+        "SCD_Q9_6": "2",
+        "SCD_Q9_7": "2",
+        "SCD_Q9_8": "2",
+        "SCD_Q9_9": "2"
+      },
+      "expect": {
+        "total": 1.5,
+        "errorCount": 0,
+        "draftErrorCount": 0,
+        "complete": true,
+        "answeredCount": 9,
+        "visibleCount": 9
+      }
+    },
+    {
+      "id": "SCD-05",
+      "title": "缺 1 题：D9 未答，已答 8 题计 8 分但提交被拦",
+      "covers": [
+        "提交态必填校验报 1 条（D9）",
+        "草稿态不拦缺题",
+        "未作答题不贡献分值，总分仍按已答部分计算"
+      ],
+      "answers": {
+        "SCD_Q9_1": "1",
+        "SCD_Q9_2": "1",
+        "SCD_Q9_3": "1",
+        "SCD_Q9_4": "1",
+        "SCD_Q9_5": "1",
+        "SCD_Q9_6": "1",
+        "SCD_Q9_7": "1",
+        "SCD_Q9_8": "1"
+      },
+      "expect": {
+        "total": 8.0,
+        "errorCount": 1,
+        "draftErrorCount": 0,
+        "complete": false,
+        "answeredCount": 8,
+        "visibleCount": 9
+      }
+    },
+    {
+      "id": "SCD-06",
+      "title": "非法编码：D4 传“9”，校验报错且渲染器回退为未填写",
+      "covers": [
+        "提交态与草稿态都拒绝选项范围外的编码",
+        "已答计数不把非法编码算作有效答案",
+        "界面渲染器对无法匹配的单选回退到“未填写”，不保留脏值"
+      ],
+      "answers": {
+        "SCD_Q9_1": "1",
+        "SCD_Q9_2": "1",
+        "SCD_Q9_3": "1",
+        "SCD_Q9_4": "9",
+        "SCD_Q9_5": "1",
+        "SCD_Q9_6": "1",
+        "SCD_Q9_7": "1",
+        "SCD_Q9_8": "1",
+        "SCD_Q9_9": "1"
+      },
+      "expect": {
+        "total": 8.0,
+        "errorCount": 1,
+        "draftErrorCount": 1,
+        "complete": true,
+        "answeredCount": 9,
+        "visibleCount": 9,
+        "rendererAnsweredCount": 8,
+        "roundTrip": false,
+        "droppedFromRenderer": ["SCD_Q9_4"]
+      }
+    }
+  ]
+}

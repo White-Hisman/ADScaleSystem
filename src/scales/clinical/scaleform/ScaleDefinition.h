@@ -53,12 +53,18 @@ struct ScaleItem
     bool hasRange = false;
     int decimals = 0;
     QString unit;
+    QString textPattern; // 文本题有明确格式时使用
 
     // 条件显示：父条目取值为 visibleValues 之一时显示；父条目为空表示无条件。
     QString visibleParent;
     QStringList visibleValues;
 
     bool required = false;           //!< 提交时是否必填（草稿不校验）
+
+    // 非阻断的一致性提示：选中 consistencyCode 时提示 consistencyHint，不拒绝提交。
+    // 用于原表选项与触发条件冲突的场景（如个人史 C3.2=是 但频率选“从不”，定稿 D3）。
+    QString consistencyCode;
+    QString consistencyHint;
 
     const ScaleOption *option(const QString &code) const;
     QStringList selectedCodes(const QVariantMap &answers) const;
@@ -98,12 +104,21 @@ struct ScaleDefinition
     QList<const ScaleItem *> allItems() const;
     const ScaleItem *findItem(const QString &code) const;
 
+    //! 递归可见性：父项自身也必须可见，支持 C1.4 / C2.3.1 这类二级嵌套。
+    bool isItemVisible(const ScaleItem &item, const QVariantMap &answers) const;
+
     /*!
      * 校验。
      * @param forSubmit true 时校验必填项；false 仅校验格式（草稿允许留空）。
      * @return 每个问题一条，itemCode 用于界面定位。
      */
     QList<ScaleValidationIssue> validate(const QVariantMap &answers, bool forSubmit) const;
+
+    /*!
+     * 非阻断的一致性提示。与 validate() 分开返回，界面可显示提示但仍允许提交。
+     * 只检查当前可见且选中指定编码的条目。
+     */
+    QList<ScaleValidationIssue> consistencyWarnings(const QVariantMap &answers) const;
 
     //! 可见且已作答的条目分值之和；隐藏条目的残留答案不计分。
     double totalScore(const QVariantMap &answers) const;

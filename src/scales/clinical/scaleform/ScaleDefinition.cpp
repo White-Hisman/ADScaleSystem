@@ -1,8 +1,29 @@
 #include "ScaleDefinition.h"
 
 #include <QDate>
+#include <QRegularExpression>
+#include <cmath>
 
 namespace clinical {
+namespace {
+
+//! 递归解析父子链；加入深度上限，避免定义中出现环时无限递归。
+bool visibleImpl(const ScaleDefinition &definition, const ScaleItem &item,
+                 const QVariantMap &answers, int depth)
+{
+    if (depth > 8)
+        return false;
+    if (item.visibleParent.isEmpty())
+        return true;
+    const ScaleItem *parent = definition.findItem(item.visibleParent);
+    if (!parent)
+        return item.isVisible(answers);
+    if (!visibleImpl(definition, *parent, answers, depth + 1))
+        return false;
+    return item.isVisible(answers);
+}
+
+} // namespace
 
 const ScaleOption *ScaleItem::option(const QString &code) const
 {
@@ -109,13 +130,18 @@ const ScaleItem *ScaleDefinition::findItem(const QString &itemCode) const
     return nullptr;
 }
 
+bool ScaleDefinition::isItemVisible(const ScaleItem &item, const QVariantMap &answers) const
+{
+    return visibleImpl(*this, item, answers, 0);
+}
+
 QList<ScaleValidationIssue> ScaleDefinition::validate(const QVariantMap &answers, bool forSubmit) const
 {
     QList<ScaleValidationIssue> issues;
 
     for (const ScaleSection &section : sections) {
         for (const ScaleItem &item : section.items) {
-            if (!item.isVisible(answers))
+            if (!isItemVisible(item, answers))
                 continue;
 
             if (!item.hasAnswer(answers)) {
@@ -149,16 +175,22 @@ QList<ScaleValidationIssue> ScaleDefinition::validate(const QVariantMap &answers
                 continue;
             }
 
+            if (item.type == ScaleItemType::Text && !item.textPattern.isEmpty()
+                && !QRegularExpression(item.textPattern).match(answers.value(item.code).toString()).hasMatch())
+                issues.append({item.code, item.itemNo + " " + item.hint});
+
             if (item.type == ScaleItemType::Number && item.hasRange) {
                 bool ok = false;
                 const double value = answers.value(item.code).toDouble(&ok);
-                if (!ok || value < item.minimum || value > item.maximum) {
+                if (!ok || !std::isfinite(value) || value < item.minimum || value > item.maximum) {
                     issues.append({item.code,
                                    QStringLiteral("%1 应在 %2–%3%4 之间")
                                        .arg(item.itemNo)
                                        .arg(item.minimum)
                                        .arg(item.maximum)
                                        .arg(item.unit)});
+                } else if (item.decimals == 0 && std::trunc(value) != value) {
+                    issues.append({item.code, item.itemNo + QStringLiteral(" 请填写整数")});
                 }
             }
         }
@@ -167,12 +199,26 @@ QList<ScaleValidationIssue> ScaleDefinition::validate(const QVariantMap &answers
     return issues;
 }
 
+QList<ScaleValidationIssue> ScaleDefinition::consistencyWarnings(const QVariantMap &answers) const
+{
+    QList<ScaleValidationIssue> warnings;
+    for (const ScaleSection &section : sections) {
+        for (const ScaleItem &item : section.items) {
+            if (item.consistencyCode.isEmpty() || !isItemVisible(item, answers))
+                continue;
+            if (answers.value(item.code).toString() == item.consistencyCode)
+                warnings.append({item.code, item.consistencyHint});
+        }
+    }
+    return warnings;
+}
+
 double ScaleDefinition::totalScore(const QVariantMap &answers) const
 {
     double sum = 0.0;
     for (const ScaleSection &section : sections) {
         for (const ScaleItem &item : section.items) {
-            if (item.isVisible(answers))
+            if (isItemVisible(item, answers))
                 sum += item.scoreOf(answers);
         }
     }
@@ -184,7 +230,7 @@ int ScaleDefinition::answeredCount(const QVariantMap &answers) const
     int count = 0;
     for (const ScaleSection &section : sections) {
         for (const ScaleItem &item : section.items) {
-            if (item.isVisible(answers) && item.hasAnswer(answers))
+            if (isItemVisible(item, answers) && item.hasAnswer(answers))
                 ++count;
         }
     }
@@ -196,7 +242,7 @@ int ScaleDefinition::visibleCount(const QVariantMap &answers) const
     int count = 0;
     for (const ScaleSection &section : sections) {
         for (const ScaleItem &item : section.items) {
-            if (item.isVisible(answers))
+            if (isItemVisible(item, answers))
                 ++count;
         }
     }
@@ -207,7 +253,7 @@ bool ScaleDefinition::isComplete(const QVariantMap &answers) const
 {
     for (const ScaleSection &section : sections) {
         for (const ScaleItem &item : section.items) {
-            if (!item.isVisible(answers))
+            if (!isItemVisible(item, answers))
                 continue;
             if (item.required && !item.hasAnswer(answers))
                 return false;

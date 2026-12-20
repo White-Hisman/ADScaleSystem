@@ -102,6 +102,8 @@ std::optional<int> GeneralInfoData::age(const QDate &today) const
 
 void GeneralInfoData::dropHiddenConditionalAnswers()
 {
+    if (occupation != 5)
+        occupationOther.clear();
     if (livingArrangement != std::optional<int>(2)) {
         coresidents.clear();
         coresidentsOther.clear();
@@ -138,6 +140,8 @@ QVariantMap GeneralInfoData::toFieldMap() const
     insertOptional(&map, "GENERAL_A5_WEIGHT", weightKg);
     insertOptional(&map, "GENERAL_A6_EDUCATION_YEARS", educationYears);
     insertOptional(&map, "GENERAL_A7_OCCUPATION", occupation);
+    if (occupation == 5)
+        insertText(&map, "GENERAL_A7_OTHER", occupationOther);
     insertOptional(&map, "GENERAL_A7_1_OCCUPATION_TYPE", occupationType);
     insertOptional(&map, "GENERAL_A8_MARITAL", maritalStatus);
     insertOptional(&map, "GENERAL_A9_1_LIVING", livingArrangement);
@@ -186,6 +190,7 @@ GeneralInfoData GeneralInfoData::fromFieldMap(const QVariantMap &fields)
     data.weightKg = variantToDouble(fields.value(QStringLiteral("GENERAL_A5_WEIGHT")));
     data.educationYears = variantToInt(fields.value(QStringLiteral("GENERAL_A6_EDUCATION_YEARS")));
     data.occupation = variantToInt(fields.value(QStringLiteral("GENERAL_A7_OCCUPATION")));
+    data.occupationOther = fields.value(QStringLiteral("GENERAL_A7_OTHER")).toString();
     data.occupationType = variantToInt(fields.value(QStringLiteral("GENERAL_A7_1_OCCUPATION_TYPE")));
     data.maritalStatus = variantToInt(fields.value(QStringLiteral("GENERAL_A8_MARITAL")));
     data.livingArrangement = variantToInt(fields.value(QStringLiteral("GENERAL_A9_1_LIVING")));

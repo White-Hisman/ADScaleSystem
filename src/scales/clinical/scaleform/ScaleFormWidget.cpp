@@ -73,7 +73,7 @@ void ScaleFormWidget::buildUi()
     QStringList subtitleParts;
     if (!m_definition.version.isEmpty())
         subtitleParts.append(m_definition.version);
-    subtitleParts.append(QStringLiteral("scale_code = %1").arg(m_definition.code));
+    subtitleParts.append(QStringLiteral("* 为提交必填项"));
     auto *subtitle = new QLabel(subtitleParts.join(QStringLiteral(" · ")), content);
     subtitle->setForegroundRole(QPalette::PlaceholderText);
     subtitle->setWordWrap(true);
@@ -118,20 +118,13 @@ void ScaleFormWidget::buildUi()
         contentLayout->addWidget(box);
     }
 
-    if (!m_definition.scoreNote.isEmpty()) {
-        auto *note = new QLabel(m_definition.scoreNote, content);
-        note->setWordWrap(true);
-        note->setForegroundRole(QPalette::PlaceholderText);
-        contentLayout->addWidget(note);
-    }
-
     contentLayout->addStretch(1);
 
     for (const ScaleSection &section : m_definition.sections) {
         for (const ScaleItem &item : section.items) {
             if (item.visibleParent.isEmpty())
                 continue;
-            m_visible.insert(item.code, item.isVisible(rawAnswers()));
+            m_visible.insert(item.code, m_definition.isItemVisible(item, rawAnswers()));
             if (auto *container = m_items.value(item.code).container)
                 container->setVisible(m_visible.value(item.code));
         }
@@ -146,6 +139,8 @@ QWidget *ScaleFormWidget::buildItem(const ScaleItem &item, QWidget *parent)
     layout->setSpacing(4);
 
     auto *label = new QLabel(QStringLiteral("%1　%2").arg(item.itemNo, item.text), container);
+    if (item.required)
+        label->setText(label->text() + QStringLiteral(" *"));
     label->setWordWrap(true);
     layout->addWidget(label);
 
@@ -172,6 +167,7 @@ QWidget *ScaleFormWidget::buildItem(const ScaleItem &item, QWidget *parent)
 
         auto addRadio = [&](const QString &code, const QString &text, bool checked) {
             auto *button = new QRadioButton(text, gridHost);
+            button->setAccessibleName(item.text + " " + text);
             button->setProperty("code", code);
             button->setChecked(checked);
             ui.buttons.append(button);
@@ -256,6 +252,7 @@ QWidget *ScaleFormWidget::buildItem(const ScaleItem &item, QWidget *parent)
     }
     }
 
+    ui.control->setAccessibleName(item.text);
     auto *error = new QLabel(container);
     error->setWordWrap(true);
     error->setVisible(false);
@@ -403,6 +400,7 @@ QVariantMap ScaleFormWidget::answers() const
 
 void ScaleFormWidget::setAnswers(const QVariantMap &answers)
 {
+    clearIssues();
     m_loading = true;
 
     for (const ScaleSection &section : m_definition.sections) {
@@ -548,7 +546,7 @@ void ScaleFormWidget::updateVisibility()
             if (item->visibleParent.isEmpty())
                 continue;
 
-            const bool visible = item->isVisible(snapshot);
+            const bool visible = m_definition.isItemVisible(*item, snapshot);
             if (m_visible.value(item->code, true) != visible) {
                 m_visible.insert(item->code, visible);
                 if (auto *container = m_items.value(item->code).container)
@@ -572,6 +570,7 @@ void ScaleFormWidget::markEdited()
     if (m_loading)
         return;
 
+    clearIssues();
     updateVisibility();
     setDirty(true);
     refreshSummary();
@@ -589,8 +588,8 @@ void ScaleFormWidget::setDirty(bool dirty)
 void ScaleFormWidget::refreshSummary()
 {
     const QVariantMap current = answers();
-    const int answered = answeredCount();
-    const int visible = visibleCount();
+    const int answered = m_definition.answeredCount(current);
+    const int visible = m_definition.visibleCount(current);
 
     QString text;
     if (m_definition.hasTotal) {
@@ -616,6 +615,11 @@ QList<ScaleValidationIssue> ScaleFormWidget::validate(bool forSubmit) const
     return m_definition.validate(answers(), forSubmit);
 }
 
+QList<ScaleValidationIssue> ScaleFormWidget::consistencyWarnings() const
+{
+    return m_definition.consistencyWarnings(answers());
+}
+
 int ScaleFormWidget::showIssues(const QList<ScaleValidationIssue> &issues)
 {
     clearIssues();
@@ -630,7 +634,9 @@ int ScaleFormWidget::showIssues(const QList<ScaleValidationIssue> &issues)
 
         if (!firstAnchor) {
             firstAnchor = ui.container;
-            if (ui.control)
+            if (!ui.buttons.isEmpty())
+                ui.buttons.first()->setFocus();
+            else if (ui.control)
                 ui.control->setFocus();
         }
     }

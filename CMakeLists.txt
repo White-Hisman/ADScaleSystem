@@ -61,6 +61,8 @@ set(APP_SOURCES
 set(CLINICAL_SOURCES
     src/scales/clinical/ClinicalModule.h
     src/scales/clinical/ClinicalModule.cpp
+    src/scales/clinical/ClinicalRecordStore.cpp
+    src/scales/clinical/ClinicalRecordStore.h
     src/scales/clinical/ClinicalModulePage.h
     src/scales/clinical/ClinicalModulePage.cpp
     src/scales/clinical/generalinfo/GeneralInfoData.h
@@ -191,6 +193,8 @@ target_link_libraries(GeneralInfoDemo
         Qt::Widgets
 )
 
+source_group("Ui" FILES ${PATIENT_UI_SOURCES})
+
 # 患者模块独立演示程序：不依赖主窗口，便于单独验收界面，支持 --shots 批量导出截图。
 qt_add_executable(ADScalePatientDemo
     WIN32
@@ -214,7 +218,6 @@ target_link_libraries(ADScalePatientDemo
         Qt::Widgets
 )
 
-source_group("Ui" FILES ${PATIENT_UI_SOURCES})
 # ---------------------------------------------------------------------------
 # D 模块第三阶段交付物 3：测试数据执行器
 # 读取 tests/data/general_info_cases.json，逐例核对加载、校验、提交与落库值；
@@ -273,9 +276,7 @@ target_link_libraries(ADScaleUiTest
 )
 
 # ---------------------------------------------------------------------------
-# D 模块第四阶段骨架：数据驱动的量表渲染器 + SCD-Q9 定义
-# 说明：当前只以独立目标运行，尚未接入 ClinicalModulePage；
-#       接入时把 ScaleFormWidget 放进模块宿主页即可，渲染器本身不用改。
+# D 模块第四阶段：主程序与独立演示共用量表定义及渲染器。
 # ---------------------------------------------------------------------------
 set(SCALEFORM_SOURCES
     src/scales/clinical/scaleform/ScaleDefinition.h
@@ -289,6 +290,8 @@ set(SCALEFORM_SOURCES
     src/scales/clinical/scaleform/MockScaleAnswerStore.cpp
 )
 
+target_sources(ADScaleSystem PRIVATE ${SCALEFORM_SOURCES})
+
 qt_add_executable(ScaleFormDemo
     src/scales/clinical/scaleform/demo_main.cpp
     ${SCALEFORM_SOURCES}
@@ -301,6 +304,29 @@ target_link_libraries(ScaleFormDemo
 )
 
 source_group("Scales/Clinical/ScaleForm (D)" FILES ${SCALEFORM_SOURCES})
+
+# ---------------------------------------------------------------------------
+# D 模块第四阶段交付物 2：SCD-Q9 数据驱动自测
+# 读取 tests/data/scdq9_cases.json，核对定义层计分、独立参照与界面渲染器；
+# 退出码 0 表示全部通过，可直接用于验收与回归。
+# ---------------------------------------------------------------------------
+qt_add_executable(ScaleFormSelfTest
+    src/scales/clinical/scaleform/ScaleFormSelfTest.cpp
+    ${SCALEFORM_SOURCES}
+)
+
+target_link_libraries(ScaleFormSelfTest
+    PRIVATE
+        Qt::Core
+        Qt::Widgets
+)
+
+target_compile_definitions(ScaleFormSelfTest
+    PRIVATE
+        SCDQ9_CASES="${CMAKE_CURRENT_SOURCE_DIR}/tests/data/scdq9_cases.json"
+        PAST_HISTORY_CASES="${CMAKE_CURRENT_SOURCE_DIR}/tests/data/past_history_cases.json"
+        PERSONAL_HISTORY_CASES="${CMAKE_CURRENT_SOURCE_DIR}/tests/data/personal_history_cases.json"
+)
 
 include(GNUInstallDirs)
 

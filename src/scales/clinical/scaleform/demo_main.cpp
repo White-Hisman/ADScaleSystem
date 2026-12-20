@@ -3,7 +3,7 @@
 // 用途：
 //  - 验证 ScaleDefinition + ScaleFormWidget 能把一份量表定义渲染成可填写界面；
 //  - 验证条件显示、校验、计分与存取抽象的基本行为；
-//  - 作为第四阶段接入 ClinicalModulePage 之前的独立宿主窗口。
+//  - 独立演示 SCD-Q9。其余量表从主程序的临床模块进入。
 //
 // 用法：
 //   ScaleFormDemo                     打开演示窗口

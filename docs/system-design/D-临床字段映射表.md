@@ -2,25 +2,48 @@
 
 > 阶段：第三阶段（临床字段映射与一般资料页面）
 > 负责：D
-> 输入：`docs/system-design/D-临床字段设计.md`（第二阶段字段字典，共 197 个字段编码）、C 的 `phase3-implementation/01_第三阶段_schema.sql` 与 `01b_第四阶段预留_schema_scale.sql`
-> 用途：C 写 DAO、D 写 repository、E 写第四阶段量表页面、第六阶段做统计导出，均以本表为落库依据。
+> 输入：`docs/system-design/D-临床字段设计.md`（第二阶段字段字典，共 199 个字段编码）、C 的 `phase3-implementation/01_第三阶段_schema.sql` 与 `01b_第四阶段预留_schema_scale.sql`
+> 第 0–5 节保留本地数据模型设计，供 C 对接。公共结果层以发布包 v1.0.0 的 `fields.csv` 和 [统一接入指南](../requirements/AD量表统一结果数据库_统一要求.md) 为准。
+
+## 第四阶段交付与集成边界
+
+运行 `ADScaleSystem`，进入「临床资料与量表」，从患者与随访列表选择记录。新增随访后点「刷新随访」。列表取自 `IPatientService` 和 `IVisitService`，当前主程序注册演示服务，只使用虚构资料。独立的 `ScaleFormDemo` 仅演示 SCD-Q9。
+
+- 六张表共用保存草稿、重新加载、提交和只读回看流程。切换前可取消以保留未保存的输入。草稿允许缺题，提交检查适用必填项和录入者。评分项全部完成后才显示总分，零分有效，不给出自动诊断。
+- 本地演示记录位于 Qt 的 `AppLocalDataLocation/clinical-demo-v1/`。每份 JSON 由医院、患者 UUID、随访 UUID、内部量表编码及评定序号定位。使用文件锁及原子替换保存。记录包含版本、答案提供者、录入者、评定者、创建与更新时间、提交状态和时间。重启后，服务返回相同标识时可继续加载。
+- HAMD 的「评定一」「评定二」各自保存、提交和锁定。HAMD、HAMA 提交须填写评定者。SCD-Q9 固定由患者提供答案，可由他人录入。GDS 页面由 E 负责。
+- 当前主程序尚未提供 `IAssessmentService`。本机提交仅供演示，JSON 不是统一库导入文件。第五阶段由 C 接入正式事务写入，D 核对完整路径。请勿将本地记录、构建目录或数据库发布包加入 Git。
+
+### 六个页面与公共字段
+
+| 页面 | 本地编码 | 公共量表 | 转换要点 |
+| --- | --- | --- | --- |
+| 一般资料 | `GENERAL` | `baseline_profile` | 职业 5 才取 `a7_other`。同住人员本地 9 单选互斥，转换为 `a9_2` 的 `["6"]`、`answered`，`option_code` 为空。姓名、证件、联系方式与签署信息留在本地。 |
+| 既往史 | `PAST_HISTORY` | `baseline_profile` | B2.2、B2.4 本地按收缩压/舒张压录入，分别拆为 `b2_2.systolic`、`b2_2.diastolic` 和 `b2_4.systolic`、`b2_4.diastolic`，单位 mmHg。CB.1–3 对应 `b6_1`–`b6_3`，B12 选有时可填 `b12_details`。 |
+| 个人史 | `PERSONAL_HISTORY` | `baseline_profile` | C2.1 红酒、白酒、啤酒依次对应 `c2_1_wine`、`c2_1_spirit`、`c2_1_beer`。戒烟、戒酒年限按父题递归显示。 |
+| SCD-Q9 | `SCD_Q9` | `scd_q9` | `q1`–`q9` 为选项字符串。第 4、5、7 题“偶尔”计 0.5。数值 `total` 为 0–9。 |
+| HAMD | `HAMD` | `hamd17` | `score_01`–`score_17` 为数字。第 4、5、6、12、13、14、16、17 题上限 2，其余上限 4。`total` 为 0–52。 |
+| HAMA | `HAMA` | `hama14` | `score_01`–`score_14` 每题 0–4 分。末项保留原题号 F.14。`total` 为 0–56。 |
+
+前三页是同一份基线资料的分区。接入时需按同一随访汇总，避免分区保存互相覆盖。隐藏或未采集的值不写入公共明细。已填数字 0 保留为 `answered`，明确缺失按字典单独转换。
+
 
 ## 0. 结论摘要
 
-1. 字段字典共 **197** 个字段编码，本表逐条给出唯一落点，无遗漏、无重复。
-2. 落点分布：`t_patient` **18** 项、`t_visit` **1** 项、`t_scale_answer` **173** 项、`t_scale_record.total_score` **4** 项、不落库 **1** 项。
+1. 字段字典共 **199** 个字段编码，本表逐条给出唯一落点，无遗漏、无重复。
+2. 落点分布：`t_patient` **18** 项、`t_visit` **1** 项、`t_scale_answer` **175** 项、`t_scale_record.total_score` **4** 项、不落库 **1** 项。
 3. **`t_patient` 现有列基本够用**：只有身高、体重为待定项（确认项 1），即使不改表也能用答案表承载，页面代码不受影响。
 4. 患者级与随访级的边界见第 2 节；同一字段只写一处，不存在双写（规则 R5）。
 5. 与 C 待确认 4 项、需与组长确认 1 项，集中在第 4 节，均为“加不加列”级别，不阻塞当前开发。
 
 ## 1. 落点总则
 
-197 个字段编码全部落在既有的四张表上，不新增业务表、不新增字典表。判定顺序自上而下，命中即停：
+199 个字段编码全部落在既有的四张表上，不新增业务表、不新增字典表。判定顺序自上而下，命中即停：
 
 | 规则 | 内容 | 影响字段 |
 |---|---|---|
 | **R1 有列优先** | `t_patient` 或 `t_visit` 已有语义对应的列时，只写该列，不再写答案行 | 18 + 1 = 19 项 |
-| **R2 无列进 EAV** | 无对应列时写 `t_scale_answer`，`item_code` = 字段编码，`record_id` 指向当次随访的 `t_scale_record` | 173 项 |
+| **R2 无列进 EAV** | 无对应列时写 `t_scale_answer`，`item_code` = 字段编码，`record_id` 指向当次随访的 `t_scale_record` | 175 项 |
 | **R3 总分冗余** | `*_TOTAL` 只写 `t_scale_record.total_score`，不写答案行、不在 `t_item_def` 登记 | 4 项 |
 | **R4 派生不存** | `GENERAL_A2_AGE` 由 `birth_date` 与就诊日期实时计算，不入库 | 1 项 |
 | **R5 单写** | 同一字段只有一个写入点；需要跨表展示时用 JOIN 或视图，不做冗余双写 | 全体 |
@@ -34,7 +57,7 @@
 | 数值（身高、年限、饮酒量） | `answer_num` | `PAST_B1_1_CVD_YEARS` → `8.0` |
 | 自由文本 / 签名 / 日期 | `answer_text` | `HISTORY_CHIEF_COMPLAINT`、`CONSENT_SUBJECT_SIGN` |
 | 分级评分（HAMD/HAMA） | `answer_score` | `HAMD_1` → `3` |
-| 原始答案 + 折算分（GDS） | `answer_code` + `answer_score` | `GDS_2` → `"2"` + `1` |
+| 原始答案 + 折算分（GDS） | `answer_code` + `answer_score` | `GDS_2`（正序）→ `"1"` + `1`；`GDS_1`（反序）→ `"2"` + `1` |
 
 `t_scale_answer` 上有 `UNIQUE (record_id, item_code)`，因此写入语义是 **upsert**（`INSERT … ON CONFLICT(record_id, item_code) DO UPDATE`），重复保存草稿不产生重复行；未填写的字段不写行，而不是写空串——否则“未填”与“填了空”无法区分。
 
@@ -45,7 +68,7 @@
 | 归属 | 判定标准 | 落点 | 数量 |
 |---|---|---|---|
 | **患者级** | 身份、人口学与建档属性，跨随访应保持一致；改动属于“更正档案”而非“新观察到的情况” | `t_patient` 列 | 18 |
-| **随访级** | 每次随访重新采集，或本身描述“当下状态”；同一患者不同随访点的值可以不同且都需保留 | `t_scale_record` + `t_scale_answer`（按 `visit_id` 隔离） | 173 + 4 |
+| **随访级** | 每次随访重新采集，或本身描述“当下状态”；同一患者不同随访点的值可以不同且都需保留 | `t_scale_record` + `t_scale_answer`（按 `visit_id` 隔离） | 175 + 4 |
 | **派生** | 可由其他字段计算，存了必然与源字段不一致 | 不落库 | 1 |
 
 ### 2.1 直落列字段清单（不按随访重复）
@@ -79,8 +102,8 @@
 | 模块 | `scale_code` | 字段数 | 落列 | 落答案表 | 总分 | 派生 |
 |---|---|---|---|---|---|---|
 | 知情同意 | `CONSENT` | 5 | 2 | 3 | 0 | 0 |
-| 一般资料（封面 / A1–A10） | `GENERAL` | 26 | 17 | 8 | 0 | 1 |
-| 既往史 | `PAST_HISTORY` | 51 | 0 | 51 | 0 | 0 |
+| 一般资料（封面 / A1–A10） | `GENERAL` | 27 | 17 | 9 | 0 | 1 |
+| 既往史 | `PAST_HISTORY` | 52 | 0 | 52 | 0 | 0 |
 | 个人史 | `PERSONAL_HISTORY` | 21 | 0 | 21 | 0 | 0 |
 | SCD-Q9 | `SCD_Q9` | 10 | 0 | 9 | 1 | 0 |
 | 现病史 | `CURRENT_HISTORY` | 4 | 0 | 4 | 0 | 0 |
@@ -110,9 +133,9 @@
 | `CONSENT_INVESTIGATOR_SIGN` | 主试签名 | `t_scale_answer.answer_text` | 签名文本直存 | ※ 同上 |
 | `CONSENT_INVESTIGATOR_DATE` | 主试签署日期 | `t_scale_answer.answer_text` | YYYY-MM-DD | ※ t_patient 只有一个 consent_date |
 
-### 3.2 一般资料（封面 / A1–A10） — 26 项，`scale_code = GENERAL`
+### 3.2 一般资料（封面 / A1–A10） — 27 项，`scale_code = GENERAL`
 
-封面 + 知情同意之外的 A1–A10。本模块的 26 项分散在三类落点：`t_patient` 16 项、`t_visit` 1 项、`t_scale_answer` 8 项，另有 1 项为派生值，因此逐条列出；落答案表部分的 `scale_code = GENERAL`。
+封面 + 知情同意之外的 A1–A10。本模块的 27 项分散在三类落点：`t_patient` 16 项、`t_visit` 1 项、`t_scale_answer` 9 项，另有 1 项为派生值，因此逐条列出；落答案表部分的 `scale_code = GENERAL`。
 
 | 字段编码 | 中文含义 | 存储位置 | 写入规则 | 备注 |
 |---|---|---|---|---|
@@ -130,6 +153,7 @@
 | `GENERAL_A5_WEIGHT` | 体重 | `t_scale_answer.answer_num` | REAL 直存（kg） | ※ 同上 |
 | `GENERAL_A6_EDUCATION_YEARS` | 受教育年限 | `t_patient.education_years` | 整数直存，0 为有效值 | 区分“未填”与“0 年” |
 | `GENERAL_A7_OCCUPATION` | 职业 | `t_patient.occupation` | 整数编码转字符串（"1"–"5"） | ※ 列是 TEXT，见确认项 4 |
+| `GENERAL_A7_OTHER` | 其他职业 | `t_scale_answer.answer_text` | 仅职业为 5 时填写 | 公共字段 a7_other |
 | `GENERAL_A7_1_OCCUPATION_TYPE` | 工作性质 | `t_patient.occupation_type` | 1–4 整数直存 |  |
 | `GENERAL_A8_MARITAL` | 婚姻状况 | `t_patient.marital_status` | 1–5 整数直存 |  |
 | `GENERAL_A9_1_LIVING` | 近一年居住安排 | `t_scale_answer.answer_code` | 1/2 编码转字符串 |  |
@@ -143,7 +167,7 @@
 | `GENERAL_WECHAT` | 微信号 | `t_patient.wechat` | 文本直存 |  |
 | `GENERAL_A10_CASE_SOURCE` | 病例来源 | `t_patient.case_source` | 1/2 整数直存 |  |
 
-### 3.3 既往史 — 51 项，`scale_code = PAST_HISTORY`
+### 3.3 既往史 — 52 项，`scale_code = PAST_HISTORY`
 
 全部落 `t_scale_answer`，`scale_code = PAST_HISTORY`。条目定义登记进 `t_item_def`（`item_code` 即本表字段编码，`item_no` 存原题号），`item_type` 取 C 字典枚举，`options_json` 存选项数组。本模块无总分行，不使用 `t_scale_record.total_score`。
 
@@ -199,6 +223,7 @@
 | `PAST_B11_1_FIRST_DEGREE_COUNT` | 患病一级亲属数 | `t_scale_answer.answer_num` | 整数直存 | 一级亲属人数，整数计数，不是选项编码 |
 | `PAST_B11_2_SECOND_DEGREE_COUNT` | 患病二级亲属数 | `t_scale_answer.answer_num` | 整数直存 | 二级亲属人数，整数计数，不是选项编码 |
 | `PAST_B12_MRI_CONTRA` | 是否有MRI禁忌 | `t_scale_answer.answer_code` | 编码转字符串（如 "1"） |  |
+| `PAST_B12_DETAILS` | MRI 禁忌说明 | `t_scale_answer.answer_text` | B12 选 2 时选填 | 公共字段 b12_details |
 | `PAST_B13_OTHER` | 其他既往史 | `t_scale_answer.answer_text` | 文本直存 |  |
 
 ### 3.4 个人史 — 21 项，`scale_code = PERSONAL_HISTORY`
@@ -231,7 +256,7 @@
 
 ### 3.5 SCD-Q9 — 10 项，`scale_code = SCD_Q9`
 
-条目落 `t_scale_answer`、总分落 `t_scale_record.total_score`，`scale_code = SCD_Q9`。条目定义登记进 `t_item_def`（`item_code` 即本表字段编码，`item_no` 存原题号）。
+条目落 `t_scale_answer`、总分落 `t_scale_record.total_score`，`scale_code = SCD_Q9`。条目定义登记进 `t_item_def`（`item_code` 即本表字段编码，`item_no` 存原题号）。计分口径见字段设计定稿 D4：是=1/否=0；经常=1/偶尔=0.5/从未=0，总分 0–9。
 
 | 字段编码 | 中文含义 | 存储位置 | 写入规则 | 备注 |
 |---|---|---|---|---|
@@ -298,7 +323,7 @@
 
 ### 3.9 HAMD 汉密尔顿抑郁量表 — 18 项，`scale_code = HAMD`
 
-条目落 `t_scale_answer`、总分落 `t_scale_record.total_score`，`scale_code = HAMD`。条目定义登记进 `t_item_def`（`item_code` 即本表字段编码，`item_no` 存原题号）。
+条目落 `t_scale_answer`、总分落 `t_scale_record.total_score`，`scale_code = HAMD`。条目定义登记进 `t_item_def`（`item_code` 即本表字段编码，`item_no` 存原题号）。计分口径见字段设计定稿 D5：17 项求和（0–52，9 项 0–4 分 + 8 项 0–2 分），界值 <7 正常 / ≥7 可能 / ≥17 肯定 / ≥24 严重。
 
 | 字段编码 | 中文含义 | 存储位置 | 写入规则 | 备注 |
 |---|---|---|---|---|
@@ -345,7 +370,7 @@
 
 ### 3.11 GDS 老年抑郁量表 — 16 项，`scale_code = GDS`
 
-条目落 `t_scale_answer`、总分落 `t_scale_record.total_score`，`scale_code = GDS`。条目定义登记进 `t_item_def`（`item_code` 即本表字段编码，`item_no` 存原题号）。
+条目落 `t_scale_answer`、总分落 `t_scale_record.total_score`，`scale_code = GDS`。条目定义登记进 `t_item_def`（`item_code` 即本表字段编码，`item_no` 存原题号）。计分口径见字段设计定稿 D6：反序 5 题（`GDS_1/5/7/11/13`，答“否”记 1 分）、正序 10 题（答“是”记 1 分）；总分 0–15，界值 0–4 正常 / 5–8 轻度 / 9–11 中度 / 12–15 重度。`answer_code` 存原始 1/2，`answer_score` 存折算 0/1，方向由题目定义元数据给出，不倒置选项顺序。
 
 | 字段编码 | 中文含义 | 存储位置 | 写入规则 | 备注 |
 |---|---|---|---|---|
@@ -453,15 +478,15 @@ COMMIT
 
 四项核对，均在仓库根目录执行；任一项有输出或不符即说明本表与源文件脱节。
 
-**① 字段数量一致**：第 3 节的行数应等于字段字典第 1 节的字段数 197。
+**① 字段数量一致**：第 3 节的行数应等于字段字典第 1 节的字段数 199。
 
-两个文件都必须**按节截取**再计数：字典第 3 节“字段编码表”的模块列也有 `HAMD`、`HAMA`、`GDS` 三行，映射表 2.1 节则重复了 19 个患者级编码，不截取会把计数抬到 246 / 216。
+两个文件都必须**按节截取**再计数：字典第 3 节“字段编码表”的模块列也有 `HAMD`、`HAMA`、`GDS` 三行，映射表 2.1 节则重复了 19 个患者级编码，不截取会重复计数。
 
 ```bash
 awk '/^## 1. 临床字段数据字典/,/^## 2. 条件跳转表/' docs/system-design/D-临床字段设计.md | grep -c '^| [A-Z]'
-# 期望 197
+# 期望 199
 awk '/^## 3./,/^## 4./' docs/system-design/D-临床字段映射表.md | grep -c '^| `[A-Z]'
-# 期望 197
+# 期望 199
 ```
 
 **② 编码集合完全一致**（不只是数量相同，编码也要一一对应）：
@@ -484,7 +509,7 @@ print('一致' if a == b else '不一致')
 EOF
 ```
 
-期望输出：`字典 197 项，映射表 197 项`、两个空列表、`一致`。
+期望输出：`字典 199 项，映射表 199 项`、两个空列表、`一致`。
 
 **③ 列名真实存在**：本表出现的每个 `t_patient.*` / `t_visit.*` 列名，都必须能在 C 的 schema 里找到。
 
@@ -513,3 +538,4 @@ done
 |---|---|---|
 | 2026-12-02 | v1.0 | 首版：197 个字段编码全量映射；提出 5 项待确认 |
 | 2026-12-02 | v1.1 | 手机号口径统一为“11 位大陆手机号、只收手机号”，去掉“保留前导零” |
+| 2026-12-09 | v1.2 | 同步字段设计 8 项口径定稿：GDS 正反向题方向（示例更正）、SCD-Q9/HAMD 总分口径 |
