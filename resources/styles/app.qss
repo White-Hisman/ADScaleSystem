@@ -515,3 +515,174 @@ QCheckBox[touch="true"]::indicator, QRadioButton[touch="true"]::indicator {
     width: 24px;
     height: 24px;
 }
+
+/* ------------------------------------------------------------------
+   Forms: dictionary-driven scale form controls (phase 4 / 5)
+   ------------------------------------------------------------------ */
+
+QWidget#pageBody {
+    background-color: transparent;
+}
+
+QFrame#fieldRow {
+    background-color: transparent;
+    border: none;
+    border-bottom: 1px solid #EDF1F6;
+    padding-bottom: 10px;
+}
+
+QLabel#fieldSeq {
+    color: #98A3B3;
+    font-size: 12px;
+}
+
+QLabel#fieldCaption {
+    color: #1F2937;
+    font-size: 13px;
+}
+
+QLabel#fieldCode {
+    color: #98A3B3;
+    font-size: 11px;
+}
+
+QLabel#typeBadge {
+    background-color: #EAF2FB;
+    color: #0F4E86;
+    border: 1px solid #BFD9F2;
+    border-radius: 4px;
+    padding: 0 6px;
+    font-size: 11px;
+    min-width: 34px;
+    max-height: 20px;
+}
+
+QLabel#coreBadge {
+    background-color: #FFF4E3;
+    color: #B26A00;
+    border: 1px solid #F0D3A6;
+    border-radius: 4px;
+    padding: 0 6px;
+    font-size: 11px;
+    min-width: 30px;
+    max-height: 20px;
+}
+
+QLabel#formBanner {
+    font-size: 13px;
+    border-radius: 4px;
+    padding: 6px 10px;
+}
+
+QLabel#formBanner[state="error"] {
+    color: #C62828;
+    font-weight: bold;
+    background-color: #FDECEC;
+    border: 1px solid #F3C0C0;
+}
+
+QLabel#formBanner[state="ok"] {
+    color: #2E7D32;
+    font-weight: bold;
+    background-color: #E8F5E9;
+    border: 1px solid #BFE3C1;
+}
+
+QPushButton#pageNavButton {
+    text-align: left;
+    padding: 6px 10px;
+    min-height: 44px;
+    border: 1px solid #DDE3EC;
+    border-radius: 6px;
+    background-color: #FFFFFF;
+    color: #5B6779;
+    font-size: 12px;
+}
+
+QPushButton#pageNavButton:hover {
+    border-color: #BFD9F2;
+    color: #1668B3;
+}
+
+QPushButton#pageNavButton:checked {
+    background-color: #EAF2FB;
+    border-color: #1668B3;
+    color: #0F4E86;
+    font-weight: bold;
+}
+
+QPushButton#pageNavButton[hasError="true"] {
+    border-color: #C62828;
+    color: #C62828;
+}
+
+QFrame#actionBar {
+    background-color: #FFFFFF;
+    border: 1px solid #DDE3EC;
+    border-radius: 8px;
+}
+
+QLabel#stopwatchValue {
+    font-size: 20px;
+    font-weight: bold;
+    color: #0E3A5F;
+}
+
+QPushButton[compact="true"] {
+    min-height: 26px;
+    padding: 0 10px;
+    font-size: 12px;
+}
+
+QComboBox#stateCombo {
+    min-height: 24px;
+    font-size: 12px;
+    padding: 0 6px;
+}
+
+QComboBox#choiceCombo {
+    min-height: 30px;
+}
+
+QSpinBox#durationSpin, QDoubleSpinBox#numberSpin {
+    min-height: 30px;
+}
+
+QListWidget#wordList {
+    border: 1px solid #DDE3EC;
+    border-radius: 6px;
+    background-color: #FFFFFF;
+}
+
+QTableWidget#matrixTable {
+    border: 1px solid #DDE3EC;
+    border-radius: 6px;
+    background-color: #FFFFFF;
+    gridline-color: #E6ECF4;
+}
+
+QTableWidget#matrixTable::item {
+    padding: 0;
+}
+
+QLabel#matrixGroup {
+    background-color: #0E3A5F;
+    color: #FFFFFF;
+    font-weight: 600;
+    font-size: 12px;
+}
+
+QLabel#matrixCorner {
+    background-color: #E8F0F8;
+    color: #1F2937;
+    font-weight: 600;
+    font-size: 12px;
+}
+
+QPlainTextEdit#sqlPreview {
+    border: 1px solid #DDE3EC;
+    border-radius: 6px;
+    background-color: #FBFCFE;
+    color: #1F2937;
+    font-size: 12px;
+}
