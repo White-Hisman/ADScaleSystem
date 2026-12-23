@@ -1,0 +1,268 @@
+{
+  "schema": "scdq9-cases/1",
+  "scale": "PAST_HISTORY",
+  "target": "src/scales/clinical/scaleform/pastHistoryDefinition",
+  "owner": "D",
+  "description": "第四阶段交付物：既往史 52 项用例。B1–B11 选“是”展开子项，选“否”清理残留；B6 子项用原表题号 CB.1–CB.3（定稿 D2）；B11 人数是数值题（answer_num），B2 血压是文本（answer_text）。由 ScaleFormSelfTest 自动执行。",
+  "notes": [
+    "11 个父项全部给值，避免父项缺失掩盖子项断言。",
+    "数值题在 JSON 里写数字，选项是编码字符串，不要混用。",
+    "visibleCount 为当前答案下应显示的题数；隐藏子项不计入可见数、已答数与校验。",
+    "roundTrip=false 的用例故意输入无效或已隐藏的答案，验证渲染器会回退清理。"
+  ],
+  "cases": [
+    {
+      "id": "PH-01",
+      "title": "11 组父项全否：仅显示 13 题，提交放行",
+      "covers": [
+        "B1–B11 选“否”时 38 个子项全部隐藏",
+        "B12/B13 可选，B12 无禁忌时隐藏说明",
+        "既往史不计总分，totalScore 恒为 0"
+      ],
+      "answers": {
+        "PAST_B1_CVD": "2",
+        "PAST_B2_HTN": "2",
+        "PAST_B3_DIABETES": "2",
+        "PAST_B4_CAD": "2",
+        "PAST_B5_HYPERLIPID": "2",
+        "PAST_B6_ANEMIA": "2",
+        "PAST_B7_CO": "2",
+        "PAST_B8_ANESTHESIA": "2",
+        "PAST_B9_THYROID": "2",
+        "PAST_B10_HEAD_INJURY": "2",
+        "PAST_B11_DEMENTIA_FH": "2",
+        "PAST_B12_MRI_CONTRA": "1",
+        "PAST_B13_OTHER": "无特殊"
+      },
+      "expect": {
+        "total": 0,
+        "errorCount": 0,
+        "draftErrorCount": 0,
+        "complete": true,
+        "answeredCount": 13,
+        "visibleCount": 13
+      }
+    },
+    {
+      "id": "PH-02",
+      "title": "B1 脑血管病：展开并填全 5 个子项（含 5 选 1 类型题）",
+      "covers": [
+        "B1=是 时显示 B1.1–B1.5",
+        "B1.2 五选一编码“3”合法",
+        "年限为数值题，往返后类型保持"
+      ],
+      "answers": {
+        "PAST_B1_CVD": "1",
+        "PAST_B1_1_CVD_YEARS": 8,
+        "PAST_B1_2_CVD_TYPE": "3",
+        "PAST_B1_3_CVD_MED": "1",
+        "PAST_B1_4_CVD_STABLE": "2",
+        "PAST_B1_5_CVD_ACUTE_COG": "1",
+        "PAST_B2_HTN": "2",
+        "PAST_B3_DIABETES": "2",
+        "PAST_B4_CAD": "2",
+        "PAST_B5_HYPERLIPID": "2",
+        "PAST_B6_ANEMIA": "2",
+        "PAST_B7_CO": "2",
+        "PAST_B8_ANESTHESIA": "2",
+        "PAST_B9_THYROID": "2",
+        "PAST_B10_HEAD_INJURY": "2",
+        "PAST_B11_DEMENTIA_FH": "2",
+        "PAST_B12_MRI_CONTRA": "2"
+      },
+      "expect": {
+        "total": 0,
+        "errorCount": 0,
+        "draftErrorCount": 0,
+        "complete": true,
+        "answeredCount": 17,
+        "visibleCount": 19
+      }
+    },
+    {
+      "id": "PH-03",
+      "title": "B2 高血压 + B11 家族史：数值题与文本题并存",
+      "covers": [
+        "B2.2/B2.4 血压按文本录入“150/95”",
+        "B11.1/B11.2 人数是数值（answer_num），不是选项编码",
+        "两组子项同时展开，可见数 20"
+      ],
+      "answers": {
+        "PAST_B1_CVD": "2",
+        "PAST_B2_HTN": "1",
+        "PAST_B2_1_HTN_YEARS": 12,
+        "PAST_B2_2_MAX_BP": "150/95",
+        "PAST_B2_3_HTN_MED": "1",
+        "PAST_B2_4_USUAL_BP": "130/85",
+        "PAST_B2_5_HTN_STABLE": "1",
+        "PAST_B3_DIABETES": "2",
+        "PAST_B4_CAD": "2",
+        "PAST_B5_HYPERLIPID": "2",
+        "PAST_B6_ANEMIA": "2",
+        "PAST_B7_CO": "2",
+        "PAST_B8_ANESTHESIA": "2",
+        "PAST_B9_THYROID": "2",
+        "PAST_B10_HEAD_INJURY": "2",
+        "PAST_B11_DEMENTIA_FH": "1",
+        "PAST_B11_1_FIRST_DEGREE_COUNT": 2,
+        "PAST_B11_2_SECOND_DEGREE_COUNT": 3,
+        "PAST_B12_MRI_CONTRA": "1"
+      },
+      "expect": {
+        "total": 0,
+        "errorCount": 0,
+        "draftErrorCount": 0,
+        "complete": true,
+        "answeredCount": 19,
+        "visibleCount": 20
+      }
+    },
+    {
+      "id": "PH-04",
+      "title": "条件残留：B1 选“否”但带 5 个子项脏值，必须被清理",
+      "covers": [
+        "隐藏子项不参与可见数与已答数统计",
+        "ScaleFormWidget 装载时清空隐藏子项，不落到答案快照",
+        "定义层与渲染器对隐藏残留的处理一致"
+      ],
+      "answers": {
+        "PAST_B1_CVD": "2",
+        "PAST_B1_1_CVD_YEARS": 8,
+        "PAST_B1_2_CVD_TYPE": "3",
+        "PAST_B1_3_CVD_MED": "1",
+        "PAST_B1_4_CVD_STABLE": "2",
+        "PAST_B1_5_CVD_ACUTE_COG": "1",
+        "PAST_B2_HTN": "2",
+        "PAST_B3_DIABETES": "2",
+        "PAST_B4_CAD": "2",
+        "PAST_B5_HYPERLIPID": "2",
+        "PAST_B6_ANEMIA": "2",
+        "PAST_B7_CO": "2",
+        "PAST_B8_ANESTHESIA": "2",
+        "PAST_B9_THYROID": "2",
+        "PAST_B10_HEAD_INJURY": "2",
+        "PAST_B11_DEMENTIA_FH": "2",
+        "PAST_B12_MRI_CONTRA": "1",
+        "PAST_B13_OTHER": "无特殊"
+      },
+      "expect": {
+        "total": 0,
+        "errorCount": 0,
+        "draftErrorCount": 0,
+        "complete": true,
+        "answeredCount": 13,
+        "visibleCount": 13,
+        "rendererAnsweredCount": 13,
+        "roundTrip": false,
+        "droppedFromRenderer": [
+          "PAST_B1_1_CVD_YEARS",
+          "PAST_B1_2_CVD_TYPE",
+          "PAST_B1_3_CVD_MED",
+          "PAST_B1_4_CVD_STABLE",
+          "PAST_B1_5_CVD_ACUTE_COG"
+        ]
+      }
+    },
+    {
+      "id": "PH-05",
+      "title": "B1 选“是”但 5 个子项全缺：提交态报 5 条、草稿态放行",
+      "covers": [
+        "条件子项在父项为“是”时转为必填",
+        "5 个子项各报一条，父项本身不报错",
+        "complete 为 false，但既往史不因缺子项产生总分"
+      ],
+      "answers": {
+        "PAST_B1_CVD": "1",
+        "PAST_B2_HTN": "2",
+        "PAST_B3_DIABETES": "2",
+        "PAST_B4_CAD": "2",
+        "PAST_B5_HYPERLIPID": "2",
+        "PAST_B6_ANEMIA": "2",
+        "PAST_B7_CO": "2",
+        "PAST_B8_ANESTHESIA": "2",
+        "PAST_B9_THYROID": "2",
+        "PAST_B10_HEAD_INJURY": "2",
+        "PAST_B11_DEMENTIA_FH": "2",
+        "PAST_B12_MRI_CONTRA": "1",
+        "PAST_B13_OTHER": "无特殊"
+      },
+      "expect": {
+        "total": 0,
+        "errorCount": 5,
+        "draftErrorCount": 0,
+        "complete": false,
+        "answeredCount": 13,
+        "visibleCount": 18
+      }
+    },
+    {
+      "id": "PH-06",
+      "title": "B6 贫血：按原表 CB.1–CB.3 题号展开并填全",
+      "covers": [
+        "B6=是 时显示 CB.1/CB.2/CB.3 三个子项",
+        "定稿 D2 的原表题号保留在 itemNo，字段编码不改名",
+        "CB.1 年限为数值题"
+      ],
+      "answers": {
+        "PAST_B1_CVD": "2",
+        "PAST_B2_HTN": "2",
+        "PAST_B3_DIABETES": "2",
+        "PAST_B4_CAD": "2",
+        "PAST_B5_HYPERLIPID": "2",
+        "PAST_B6_ANEMIA": "1",
+        "PAST_B6_1_ANEMIA_YEARS": 5,
+        "PAST_B6_2_ANEMIA_MED": "2",
+        "PAST_B6_3_ANEMIA_STABLE": "1",
+        "PAST_B7_CO": "2",
+        "PAST_B8_ANESTHESIA": "2",
+        "PAST_B9_THYROID": "2",
+        "PAST_B10_HEAD_INJURY": "2",
+        "PAST_B11_DEMENTIA_FH": "2",
+        "PAST_B12_MRI_CONTRA": "1"
+      },
+      "expect": {
+        "total": 0,
+        "errorCount": 0,
+        "draftErrorCount": 0,
+        "complete": true,
+        "answeredCount": 15,
+        "visibleCount": 16
+      }
+    },
+    {
+      "id": "PH-07",
+      "title": "B12 非法编码“3”：校验报错且渲染器回退为未填写",
+      "covers": [
+        "B12 选项只有 1无 / 2有，传“3”应报错",
+        "非法编码在提交态与草稿态都会被拒绝",
+        "渲染器不保留无法匹配的选项值"
+      ],
+      "answers": {
+        "PAST_B1_CVD": "2",
+        "PAST_B2_HTN": "2",
+        "PAST_B3_DIABETES": "2",
+        "PAST_B4_CAD": "2",
+        "PAST_B5_HYPERLIPID": "2",
+        "PAST_B6_ANEMIA": "2",
+        "PAST_B7_CO": "2",
+        "PAST_B8_ANESTHESIA": "2",
+        "PAST_B9_THYROID": "2",
+        "PAST_B10_HEAD_INJURY": "2",
+        "PAST_B11_DEMENTIA_FH": "2",
+        "PAST_B12_MRI_CONTRA": "3",
+        "PAST_B13_OTHER": "无特殊"
+      },
+      "expect": {
+        "total": 0,
+        "errorCount": 1,
+        "draftErrorCount": 1,
+        "complete": true,
+        "answeredCount": 13,
+        "visibleCount": 13,
+        "rendererAnsweredCount": 12,
+        "roundTrip": false,
+        "droppedFromRenderer": ["PAST_B12_MRI_CONTRA"]
+      }
+    }
+  ]
+}

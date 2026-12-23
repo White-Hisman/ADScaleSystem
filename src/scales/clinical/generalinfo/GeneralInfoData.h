@@ -49,7 +49,8 @@ struct GeneralInfoData
     std::optional<double> heightCm;       // A4
     std::optional<double> weightKg;       // A5
     std::optional<int> educationYears;    // A6  0 为有效值
-    std::optional<int> occupation;        // A7  第 5 项原表缺文字，暂不提供
+    std::optional<int> occupation;        // A7
+    QString occupationOther;              // A7 选 5 时填写
     std::optional<int> occupationType;    // A7.1
     std::optional<int> maritalStatus;     // A8
     std::optional<int> livingArrangement; // A9.1 1 独居 2 与家人同住
@@ -64,7 +65,13 @@ struct GeneralInfoData
     std::optional<int> caseSource;        // A10 1 社区 2 医院
 
     // A2 年龄由出生日期计算，不落库（见字段映射表），仅用于显示与导出。
+    //! 按系统当天推算；出生日期无效或晚于今天时返回 std::nullopt。
     std::optional<int> age() const;
+    /*!
+     * 按指定日期推算年龄，口径与 age() 相同。
+     * 供固定日期的回归测试使用，避免用例随运行日期失效。
+     */
+    std::optional<int> age(const QDate &today) const;
 
     /*!
      * 清理条件不成立时残留的答案：

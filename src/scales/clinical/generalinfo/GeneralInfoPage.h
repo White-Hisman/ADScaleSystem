@@ -58,6 +58,10 @@ public:
     bool saveAsDraft();
     bool submit();
 
+    // 主程序统一管理六张表的操作栏与随访上下文。
+    void setEmbeddedData(const GeneralInfoData &data);
+    bool collectValidated(bool forSubmit, GeneralInfoData &data);
+
     bool isDirty() const { return m_dirty; }
     const GeneralInfoData &data() const { return m_data; }
 
@@ -127,6 +131,7 @@ private:
     QDoubleSpinBox *m_weight = nullptr;
     QSpinBox *m_education = nullptr;
     QComboBox *m_occupation = nullptr;
+    QLineEdit *m_occupationOther = nullptr;
     QComboBox *m_occupationType = nullptr;
     QComboBox *m_marital = nullptr;
     QComboBox *m_caseSource = nullptr;

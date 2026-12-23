@@ -39,16 +39,6 @@ set(SERVICE_SOURCES
     src/services/demoservices.cpp
 )
 
-# C 负责的数据层：SQLite 连接、建库脚本、医院/患者/随访数据访问与跨模块服务实现。
-# schema.sql 通过 Qt 资源编译进可执行文件（见下方 qt_add_resources），
-# 因此首次启动即可建库，不依赖当前工作目录。
-set(DATA_SOURCES
-    src/data/DbConnection.h
-    src/data/DbConnection.cpp
-    src/data/Dao.h
-    src/data/Dao.cpp
-)
-
 set(APP_SOURCES
     src/app/imodule.h
     src/app/modulecontext.h
@@ -72,6 +62,8 @@ set(APP_SOURCES
 set(CLINICAL_SOURCES
     src/scales/clinical/ClinicalModule.h
     src/scales/clinical/ClinicalModule.cpp
+    src/scales/clinical/ClinicalRecordStore.cpp
+    src/scales/clinical/ClinicalRecordStore.h
     src/scales/clinical/ClinicalModulePage.h
     src/scales/clinical/ClinicalModulePage.cpp
     src/scales/clinical/generalinfo/GeneralInfoData.h
@@ -110,6 +102,43 @@ set(PATIENT_UI_SOURCES
     src/ui/patient/PatientModule.cpp
 )
 
+# 通用表单控件（B）：字段字典驱动，按 value_type 适配控件，含分页、计时、进度与复杂表格。
+# 该层只依赖字典与 Qt Widgets，不直接访问数据库；明细行由 C 的写入层消费。
+set(FORM_SOURCES
+    src/ui/forms/FieldSpec.h
+    src/ui/forms/FieldSpec.cpp
+    src/ui/forms/AnswerValue.h
+    src/ui/forms/AnswerValue.cpp
+    src/ui/forms/FieldEditors.h
+    src/ui/forms/FieldEditors.cpp
+    src/ui/forms/FormWidgets.h
+    src/ui/forms/FormWidgets.cpp
+    src/ui/forms/PagedForm.h
+    src/ui/forms/PagedForm.cpp
+    src/ui/forms/ScaleFormWorkbench.h
+    src/ui/forms/ScaleFormWorkbench.cpp
+)
+
+set(FORM_THEME_SOURCES
+    src/ui/theme/Theme.h
+    src/ui/theme/Theme.cpp
+    src/ui/widgets/CommonWidgets.h
+    src/ui/widgets/CommonWidgets.cpp
+)
+
+# C 负责的数据层：SQLite 连接、基础管理表 DAO、统一结果表写入层。
+# schema.sql 与 scale_schema.sql 通过 Qt 资源编译进可执行文件，运行期以
+# ":/db/..." 读取，不依赖当前工作目录。
+set(DATA_SOURCES
+    src/data/DbConnection.h
+    src/data/DbConnection.cpp
+    src/data/Dao.h
+    src/data/Dao.cpp
+    src/data/scale_records.h
+    src/data/ScaleStore.h
+    src/data/ScaleStore.cpp
+)
+
 qt_add_executable(ADScaleSystem
     WIN32
     MACOSX_BUNDLE
@@ -119,9 +148,10 @@ qt_add_executable(ADScaleSystem
     ${DOMAIN_SOURCES}
     ${SERVICE_SOURCES}
     ${APP_SOURCES}
-    ${DATA_SOURCES}
     ${CLINICAL_SOURCES}
     ${PATIENT_UI_SOURCES}
+    ${FORM_SOURCES}
+    ${DATA_SOURCES}
 )
 
 qt_add_resources(ADScaleSystem "app_resources"
@@ -130,11 +160,18 @@ qt_add_resources(ADScaleSystem "app_resources"
     FILES resources/styles/app.qss
 )
 
-# 建库脚本随程序打包，运行期以 ":/db/schema.sql" 读取。
+qt_add_resources(ADScaleSystem "app_dictionary"
+    PREFIX "/"
+    BASE resources
+    FILES resources/dict/fields.csv
+)
+
+# 数据层脚本：本地启动初始化脚本 + 统一结果表一次性安装脚本。
 qt_add_resources(ADScaleSystem "data_resources"
     PREFIX "/db"
     BASE src/data
     FILES src/data/schema.sql
+    FILES src/data/scale_schema.sql
 )
 
 target_include_directories(ADScaleSystem
@@ -183,8 +220,8 @@ source_group("Common" FILES ${COMMON_SOURCES})
 source_group("Domain" FILES ${DOMAIN_SOURCES})
 source_group("Services" FILES ${SERVICE_SOURCES})
 source_group("App" FILES ${APP_SOURCES})
-source_group("Data (C)" FILES ${DATA_SOURCES})
 source_group("Scales/Clinical (D)" FILES ${CLINICAL_SOURCES})
+source_group("Data (C)" FILES ${DATA_SOURCES})
 
 # ---------------------------------------------------------------------------
 # D 模块（临床资料与临床量表）独立自测目标
@@ -213,6 +250,7 @@ target_link_libraries(GeneralInfoDemo
 )
 
 source_group("Ui" FILES ${PATIENT_UI_SOURCES})
+source_group("Ui/Forms (B)" FILES ${FORM_SOURCES})
 
 # 患者模块独立演示程序：不依赖主窗口，便于单独验收界面，支持 --shots 批量导出截图。
 qt_add_executable(ADScalePatientDemo
@@ -258,6 +296,54 @@ target_compile_definitions(GeneralInfoSelfTest
         GENERALINFO_CASES="${CMAKE_CURRENT_SOURCE_DIR}/tests/data/general_info_cases.json"
 )
 
+# ---------------------------------------------------------------------------
+# C 模块第三阶段交付物：数据层自测执行器
+# 临时目录真实建库，跑增删改查、幂等重启与基础管理表往返；退出码 0 即通过。
+# ---------------------------------------------------------------------------
+qt_add_executable(DbSelfTest
+    src/data/db_selftest.cpp
+    ${DATA_SOURCES}
+)
+
+qt_add_resources(DbSelfTest "db_test_resources"
+    PREFIX "/db"
+    BASE src/data
+    FILES src/data/schema.sql
+)
+
+target_include_directories(DbSelfTest PRIVATE src)
+
+target_link_libraries(DbSelfTest
+    PRIVATE
+        Qt::Core
+        Qt::Sql
+)
+
+# ---------------------------------------------------------------------------
+# C 模块第四五阶段交付物：量表结果写入层自测执行器
+# 覆盖草稿不入库、首次生效、幂等重试、更正 revision 递增、作废级联、
+# 缺失值落库与本地会话元数据；退出码 0 即通过。
+# ---------------------------------------------------------------------------
+qt_add_executable(ScaleStoreSelfTest
+    src/data/scale_store_selftest.cpp
+    ${DATA_SOURCES}
+)
+
+qt_add_resources(ScaleStoreSelfTest "scale_test_resources"
+    PREFIX "/db"
+    BASE src/data
+    FILES src/data/schema.sql
+    FILES src/data/scale_schema.sql
+)
+
+target_include_directories(ScaleStoreSelfTest PRIVATE src)
+
+target_link_libraries(ScaleStoreSelfTest
+    PRIVATE
+        Qt::Core
+        Qt::Sql
+)
+
 # 校验规则单元测试：纯控制台，不加载界面。
 qt_add_executable(ADScaleRulesTest
     src/ui/patient/rules_test.cpp
@@ -295,27 +381,141 @@ target_link_libraries(ADScaleUiTest
 )
 
 # ---------------------------------------------------------------------------
-# C 模块第三阶段交付物 3：数据层自测执行器
-# 在临时目录真实建库并跑一遍增删改查、幂等重启与服务契约往返；
-# 退出码 0 表示全部通过，可直接用于阶段验收与回归。
+# D 模块第四阶段：主程序与独立演示共用量表定义及渲染器。
 # ---------------------------------------------------------------------------
-qt_add_executable(DbSelfTest
-    src/data/db_selftest.cpp
-    ${DATA_SOURCES}
+set(SCALEFORM_SOURCES
+    src/scales/clinical/scaleform/ScaleDefinition.h
+    src/scales/clinical/scaleform/ScaleDefinition.cpp
+    src/scales/clinical/scaleform/ScaleFormWidget.h
+    src/scales/clinical/scaleform/ScaleFormWidget.cpp
+    src/scales/clinical/scaleform/ScaleLibrary.h
+    src/scales/clinical/scaleform/ScaleLibrary.cpp
+    src/scales/clinical/scaleform/IScaleAnswerStore.h
+    src/scales/clinical/scaleform/MockScaleAnswerStore.h
+    src/scales/clinical/scaleform/MockScaleAnswerStore.cpp
 )
 
-qt_add_resources(DbSelfTest "db_test_resources"
-    PREFIX "/db"
-    BASE src/data
-    FILES src/data/schema.sql
+target_sources(ADScaleSystem PRIVATE ${SCALEFORM_SOURCES})
+
+qt_add_executable(ScaleFormDemo
+    src/scales/clinical/scaleform/demo_main.cpp
+    ${SCALEFORM_SOURCES}
 )
 
-target_include_directories(DbSelfTest PRIVATE src)
-
-target_link_libraries(DbSelfTest
+target_link_libraries(ScaleFormDemo
     PRIVATE
         Qt::Core
-        Qt::Sql
+        Qt::Widgets
+)
+
+# ---------------------------------------------------------------------------
+# 通用表单控件（B）独立演示程序：字典驱动的分页表单、八种类型控件与复杂表格。
+# 支持 --shots <目录> 批量导出截图，便于阶段报告与评审。
+# ---------------------------------------------------------------------------
+qt_add_executable(ADScaleFormsDemo
+    WIN32
+    MACOSX_BUNDLE
+
+    src/ui/forms/demo_main.cpp
+    ${FORM_SOURCES}
+    ${FORM_THEME_SOURCES}
+)
+
+qt_add_resources(ADScaleFormsDemo "forms_demo_resources"
+    PREFIX "/"
+    BASE resources
+    FILES resources/styles/app.qss
+)
+
+qt_add_resources(ADScaleFormsDemo "forms_demo_dictionary"
+    PREFIX "/"
+    BASE resources
+    FILES resources/dict/fields.csv
+)
+
+target_include_directories(ADScaleFormsDemo PRIVATE src)
+
+target_link_libraries(ADScaleFormsDemo
+    PRIVATE
+        Qt::Core
+        Qt::Widgets
+)
+
+source_group("Scales/Clinical/ScaleForm (D)" FILES ${SCALEFORM_SOURCES})
+
+# ---------------------------------------------------------------------------
+# D 模块第四阶段交付物 2：SCD-Q9 数据驱动自测
+# 读取 tests/data/scdq9_cases.json，核对定义层计分、独立参照与界面渲染器；
+# 退出码 0 表示全部通过，可直接用于验收与回归。
+# ---------------------------------------------------------------------------
+qt_add_executable(ScaleFormSelfTest
+    src/scales/clinical/scaleform/ScaleFormSelfTest.cpp
+    ${SCALEFORM_SOURCES}
+)
+
+target_link_libraries(ScaleFormSelfTest
+    PRIVATE
+        Qt::Core
+        Qt::Widgets
+)
+
+target_compile_definitions(ScaleFormSelfTest
+    PRIVATE
+        SCDQ9_CASES="${CMAKE_CURRENT_SOURCE_DIR}/tests/data/scdq9_cases.json"
+        PAST_HISTORY_CASES="${CMAKE_CURRENT_SOURCE_DIR}/tests/data/past_history_cases.json"
+        PERSONAL_HISTORY_CASES="${CMAKE_CURRENT_SOURCE_DIR}/tests/data/personal_history_cases.json"
+)
+
+# ---------------------------------------------------------------------------
+# 字段字典与答案模型单元测试：纯控制台，校验 943 个字段的解析、13 种
+# answer_state、八种 value_type 的校验与 JSON 落库形态。
+# ---------------------------------------------------------------------------
+qt_add_executable(ADScaleFormsTest
+    src/ui/forms/forms_test.cpp
+    src/ui/forms/FieldSpec.h
+    src/ui/forms/FieldSpec.cpp
+    src/ui/forms/AnswerValue.h
+    src/ui/forms/AnswerValue.cpp
+)
+
+target_include_directories(ADScaleFormsTest PRIVATE src)
+
+target_compile_definitions(ADScaleFormsTest
+    PRIVATE
+        ADSCALE_DICT_CSV="${CMAKE_CURRENT_SOURCE_DIR}/resources/dict/fields.csv"
+)
+
+target_link_libraries(ADScaleFormsTest PRIVATE Qt::Core)
+
+# ---------------------------------------------------------------------------
+# 表单控件交互测试：向真实控件注入鼠标事件，覆盖分页、校验、缺失状态、
+# 词语录入、计时器、复杂表格与进度控件。
+# ---------------------------------------------------------------------------
+qt_add_executable(ADScaleFormsUiTest
+    src/ui/forms/forms_ui_test.cpp
+    ${FORM_SOURCES}
+    ${FORM_THEME_SOURCES}
+)
+
+qt_add_resources(ADScaleFormsUiTest "forms_ui_test_resources"
+    PREFIX "/"
+    BASE resources
+    FILES resources/styles/app.qss
+)
+
+qt_add_resources(ADScaleFormsUiTest "forms_ui_test_dictionary"
+    PREFIX "/"
+    BASE resources
+    FILES resources/dict/fields.csv
+)
+
+target_include_directories(ADScaleFormsUiTest PRIVATE src)
+
+target_link_libraries(ADScaleFormsUiTest
+    PRIVATE
+        Qt::Core
+        Qt::Widgets
+        Qt::Test
 )
 
 include(GNUInstallDirs)
