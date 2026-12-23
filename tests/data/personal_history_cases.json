@@ -1,0 +1,228 @@
+{
+  "schema": "scdq9-cases/1",
+  "scale": "PERSONAL_HISTORY",
+  "target": "src/scales/clinical/scaleform/personalHistoryDefinition",
+  "owner": "D",
+  "description": "第四阶段交付物：个人史 21 项用例。8 条条件规则含 C1.4/C2.3.1 二级嵌套；C3 为可选习惯题；C3.2.1 选“从不”按定稿 D3 只给非阻断提示。由 ScaleFormSelfTest 自动执行。",
+  "notes": [
+    "无条件题共 7 项（C1、C2、C3.1–C3.5），条件子项 14 项。",
+    "数值题写 JSON 数字，选项写编码字符串；C2.1 三类酒量共享原表题号 C2.1。",
+    "warningCount 校验非阻断提示；warningContains 校验提示文字，不参与 submit 放行判断。"
+  ],
+  "cases": [
+    {
+      "id": "PS-01",
+      "title": "C1/C2 全否、C3 全不沾：仅 7 题可见，提交放行",
+      "covers": [
+        "14 个条件子项全部隐藏",
+        "C1/C2 必填已答，C3 可选且已答",
+        "个人史不计总分"
+      ],
+      "answers": {
+        "PERSONAL_C1_SMOKING": "2",
+        "PERSONAL_C2_ALCOHOL_HISTORY": "2",
+        "PERSONAL_C3_1_DIET": "3",
+        "PERSONAL_C3_2_DRINKS": "2",
+        "PERSONAL_C3_3_TEA": "2",
+        "PERSONAL_C3_4_COFFEE": "2",
+        "PERSONAL_C3_5_FISH": "2"
+      },
+      "expect": {
+        "total": 0,
+        "errorCount": 0,
+        "draftErrorCount": 0,
+        "warningCount": 0,
+        "complete": true,
+        "answeredCount": 7,
+        "visibleCount": 7
+      }
+    },
+    {
+      "id": "PS-02",
+      "title": "C1 吸烟并已戒烟：二级嵌套 C1.4 正确展开",
+      "covers": [
+        "C1=是 展开 C1.1/C1.2/C1.3",
+        "C1.3=是 再展开 C1.4（二级嵌套）",
+        "吸烟年限与每日支数为数值题"
+      ],
+      "answers": {
+        "PERSONAL_C1_SMOKING": "1",
+        "PERSONAL_C1_1_SMOKING_YEARS": 20,
+        "PERSONAL_C1_2_CIGARETTES_DAY": 15,
+        "PERSONAL_C1_3_QUIT_SMOKING": "1",
+        "PERSONAL_C1_4_QUIT_SMOKING_YEARS": 3,
+        "PERSONAL_C2_ALCOHOL_HISTORY": "2",
+        "PERSONAL_C3_1_DIET": "3",
+        "PERSONAL_C3_2_DRINKS": "2",
+        "PERSONAL_C3_3_TEA": "2",
+        "PERSONAL_C3_4_COFFEE": "2",
+        "PERSONAL_C3_5_FISH": "2"
+      },
+      "expect": {
+        "total": 0,
+        "errorCount": 0,
+        "draftErrorCount": 0,
+        "warningCount": 0,
+        "complete": true,
+        "answeredCount": 11,
+        "visibleCount": 11
+      }
+    },
+    {
+      "id": "PS-03",
+      "title": "C2 饮酒并已戒酒：三类酒量 + 二级嵌套 C2.3.1",
+      "covers": [
+        "C2=是 展开 3 类酒量、饮酒年限、是否戒酒",
+        "C2.3=是 再展开 C2.3.1 戒酒年限",
+        "三类酒量共享原表题号 C2.1，字段编码互不冲突"
+      ],
+      "answers": {
+        "PERSONAL_C1_SMOKING": "2",
+        "PERSONAL_C2_ALCOHOL_HISTORY": "1",
+        "PERSONAL_C2_1_RED_WINE": 2,
+        "PERSONAL_C2_1_BAIJIU": 1,
+        "PERSONAL_C2_1_BEER": 3,
+        "PERSONAL_C2_2_ALCOHOL_YEARS": 10,
+        "PERSONAL_C2_3_QUIT_ALCOHOL": "1",
+        "PERSONAL_C2_3_1_QUIT_ALCOHOL_YEARS": 2,
+        "PERSONAL_C3_1_DIET": "3",
+        "PERSONAL_C3_2_DRINKS": "2",
+        "PERSONAL_C3_3_TEA": "2",
+        "PERSONAL_C3_4_COFFEE": "2",
+        "PERSONAL_C3_5_FISH": "2"
+      },
+      "expect": {
+        "total": 0,
+        "errorCount": 0,
+        "draftErrorCount": 0,
+        "warningCount": 0,
+        "complete": true,
+        "answeredCount": 13,
+        "visibleCount": 13
+      }
+    },
+    {
+      "id": "PS-04",
+      "title": "定稿 D3 冲突：C3.2=是 且频率=从不，给提示但不阻断",
+      "covers": [
+        "频率题保留编码 5“从不”",
+        "产生 1 条非阻断一致性提示，文字含“从不”",
+        "validate(true) 仍为 0 条，提交不受影响"
+      ],
+      "answers": {
+        "PERSONAL_C1_SMOKING": "2",
+        "PERSONAL_C2_ALCOHOL_HISTORY": "2",
+        "PERSONAL_C3_1_DIET": "3",
+        "PERSONAL_C3_2_DRINKS": "1",
+        "PERSONAL_C3_2_1_DRINK_FREQ": "5",
+        "PERSONAL_C3_3_TEA": "2",
+        "PERSONAL_C3_4_COFFEE": "2",
+        "PERSONAL_C3_5_FISH": "2"
+      },
+      "expect": {
+        "total": 0,
+        "errorCount": 0,
+        "draftErrorCount": 0,
+        "warningCount": 1,
+        "warningContains": ["从不", "不阻断"],
+        "complete": true,
+        "answeredCount": 8,
+        "visibleCount": 8
+      }
+    },
+    {
+      "id": "PS-05",
+      "title": "条件残留：C1 选“否”但带 C1.1/C1.3/C1.4 脏值",
+      "covers": [
+        "隐藏父项 C1.3 时，其二级子项 C1.4 也一并隐藏",
+        "定义层不计入隐藏子项，渲染器装载时清空",
+        "提示不因残留答案误触发"
+      ],
+      "answers": {
+        "PERSONAL_C1_SMOKING": "2",
+        "PERSONAL_C1_1_SMOKING_YEARS": 20,
+        "PERSONAL_C1_3_QUIT_SMOKING": "1",
+        "PERSONAL_C1_4_QUIT_SMOKING_YEARS": 3,
+        "PERSONAL_C2_ALCOHOL_HISTORY": "2",
+        "PERSONAL_C3_1_DIET": "3",
+        "PERSONAL_C3_2_DRINKS": "2",
+        "PERSONAL_C3_3_TEA": "2",
+        "PERSONAL_C3_4_COFFEE": "2",
+        "PERSONAL_C3_5_FISH": "2"
+      },
+      "expect": {
+        "total": 0,
+        "errorCount": 0,
+        "draftErrorCount": 0,
+        "warningCount": 0,
+        "complete": true,
+        "answeredCount": 7,
+        "visibleCount": 7,
+        "rendererAnsweredCount": 7,
+        "roundTrip": false,
+        "droppedFromRenderer": [
+          "PERSONAL_C1_1_SMOKING_YEARS",
+          "PERSONAL_C1_3_QUIT_SMOKING",
+          "PERSONAL_C1_4_QUIT_SMOKING_YEARS"
+        ]
+      }
+    },
+    {
+      "id": "PS-06",
+      "title": "C1 选“是”但 3 个子项全缺：提交报 3 条、草稿放行",
+      "covers": [
+        "C1.1/C1.2/C1.3 各报一条",
+        "C1.3 未答时 C1.4 隐藏，不额外报错",
+        "complete 为 false"
+      ],
+      "answers": {
+        "PERSONAL_C1_SMOKING": "1",
+        "PERSONAL_C2_ALCOHOL_HISTORY": "2",
+        "PERSONAL_C3_1_DIET": "3",
+        "PERSONAL_C3_2_DRINKS": "2",
+        "PERSONAL_C3_3_TEA": "2",
+        "PERSONAL_C3_4_COFFEE": "2",
+        "PERSONAL_C3_5_FISH": "2"
+      },
+      "expect": {
+        "total": 0,
+        "errorCount": 3,
+        "draftErrorCount": 0,
+        "warningCount": 0,
+        "complete": false,
+        "answeredCount": 7,
+        "visibleCount": 10
+      }
+    },
+    {
+      "id": "PS-07",
+      "title": "C3 其余频率题：仅 C3.2.1 有冲突规则，其他“从不”不提示",
+      "covers": [
+        "C3.3/C3.4/C3.5 选“是”时各自展开频率题",
+        "茶/咖啡/鱼频率选“从不”不触发一致性提示",
+        "C3.2=否 时 C3.2.1 隐藏"
+      ],
+      "answers": {
+        "PERSONAL_C1_SMOKING": "2",
+        "PERSONAL_C2_ALCOHOL_HISTORY": "2",
+        "PERSONAL_C3_1_DIET": "1",
+        "PERSONAL_C3_2_DRINKS": "2",
+        "PERSONAL_C3_3_TEA": "1",
+        "PERSONAL_C3_3_1_TEA_FREQ": "5",
+        "PERSONAL_C3_4_COFFEE": "1",
+        "PERSONAL_C3_4_1_COFFEE_FREQ": "2",
+        "PERSONAL_C3_5_FISH": "1",
+        "PERSONAL_C3_5_1_FISH_FREQ": "1"
+      },
+      "expect": {
+        "total": 0,
+        "errorCount": 0,
+        "draftErrorCount": 0,
+        "warningCount": 0,
+        "complete": true,
+        "answeredCount": 10,
+        "visibleCount": 10
+      }
+    }
+  ]
+}

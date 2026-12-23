@@ -1,0 +1,362 @@
+#include "ClinicalModulePage.h"
+
+#include "app/modulecontext.h"
+#include "common/appsettings.h"
+#include "generalinfo/GeneralInfoPage.h"
+#include "scaleform/ScaleFormWidget.h"
+#include "scaleform/ScaleLibrary.h"
+#include "services/servicecontracts.h"
+
+#include <QComboBox>
+#include <QDir>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QLineEdit>
+#include <QMessageBox>
+#include <QPushButton>
+#include <QScrollArea>
+#include <QScrollBar>
+#include <QSignalBlocker>
+#include <QStackedWidget>
+#include <QStandardPaths>
+#include <QTabBar>
+#include <QVBoxLayout>
+
+namespace ads {
+
+ClinicalModulePage::ClinicalModulePage(ModuleContext *context, QWidget *parent)
+    : QWidget(parent)
+    , m_context(context)
+    , m_store(QDir(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation))
+                  .filePath("clinical-demo-v1"))
+{
+    setObjectName("clinicalModulePage");
+    auto *layout = new QVBoxLayout(this);
+    layout->setContentsMargins(16, 12, 16, 12);
+    layout->setSpacing(8);
+
+    auto *header = new QHBoxLayout;
+    auto *title = new QLabel(tr("临床资料与量表"));
+    title->setObjectName("pageTitle");
+    header->addWidget(title);
+    header->addSpacing(10);
+    m_visit = new QComboBox;
+    m_visit->setAccessibleName(tr("患者及随访"));
+    m_visit->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    header->addWidget(m_visit, 1);
+    auto *refresh = new QPushButton(tr("刷新随访"));
+    header->addWidget(refresh);
+    layout->addLayout(header);
+    auto *notice = new QLabel(tr("演示模式 · 记录仅保存在本机，请使用虚构资料。提交后可在此回看。"));
+    notice->setObjectName("hint");
+    notice->setWordWrap(true);
+    layout->addWidget(notice);
+
+    m_tabs = new QTabBar;
+    m_tabs->setExpanding(true);
+    m_tabs->setUsesScrollButtons(true);
+    m_pages = new QStackedWidget;
+    m_general = new clinical::GeneralInfoPage(nullptr);
+    m_pages->addWidget(m_general);
+    m_tabs->addTab(tr("一般资料"));
+    const auto addScale = [this](const clinical::ScaleDefinition &definition) {
+        auto *form = new clinical::ScaleFormWidget(definition);
+        m_pages->addWidget(form);
+        m_tabs->addTab(definition.shortName);
+        connect(form, &clinical::ScaleFormWidget::answersChanged, this, [this, form] {
+            if (m_loading || form != m_form)
+                return;
+            markDirty();
+            const auto warnings = form->consistencyWarnings();
+            showMessage(warnings.isEmpty() ? tr("有未保存的修改") : warnings.first().message);
+            const int n = form->answeredCount();
+            const int count = form->visibleCount();
+            m_progress->setText(form->definition().hasTotal && n == count
+                ? tr("总分 %1 / %2").arg(form->totalScore()).arg(form->definition().totalMax)
+                : tr("已答 %1 / %2").arg(n).arg(count));
+        });
+    };
+    addScale(clinical::pastHistoryDefinition());
+    addScale(clinical::personalHistoryDefinition());
+    addScale(clinical::scdq9Definition());
+    addScale(clinical::hamdDefinition());
+    addScale(clinical::hamaDefinition());
+    layout->addWidget(m_tabs);
+
+    auto *people = new QHBoxLayout;
+    people->addWidget(new QLabel(tr("答案提供者")));
+    m_respondent = new QComboBox;
+    m_respondent->setAccessibleName(tr("答案提供者"));
+    for (auto role : {RespondentType::Patient, RespondentType::Informant, RespondentType::Clinician})
+        m_respondent->addItem(respondentTypeName(role), int(role));
+    people->addWidget(m_respondent);
+    people->addWidget(new QLabel(tr("录入者")));
+    m_operator = new QLineEdit;
+    m_operator->setAccessibleName(tr("录入者"));
+    m_operator->setPlaceholderText(tr("姓名或工号"));
+    people->addWidget(m_operator, 1);
+    m_slot = new QComboBox;
+    m_slot->setAccessibleName(tr("HAMD 独立评定记录"));
+    m_slot->addItems({tr("评定一"), tr("评定二")});
+    people->addWidget(m_slot);
+    m_assessorLabel = new QLabel(tr("评定者"));
+    people->addWidget(m_assessorLabel);
+    m_assessor = new QLineEdit;
+    m_assessor->setAccessibleName(tr("评定者"));
+    m_assessor->setPlaceholderText(tr("姓名或工号"));
+    people->addWidget(m_assessor, 1);
+    layout->addLayout(people);
+    layout->addWidget(m_pages, 1);
+
+    auto *actions = new QHBoxLayout;
+    m_status = new QLabel;
+    m_status->setTextFormat(Qt::PlainText);
+    m_status->setWordWrap(true);
+    actions->addWidget(m_status, 1);
+    m_progress = new QLabel;
+    actions->addWidget(m_progress);
+    auto *reload = new QPushButton(tr("重新加载"));
+    m_save = new QPushButton(tr("保存草稿"));
+    m_submit = new QPushButton(tr("提交"));
+    m_submit->setObjectName("primary");
+    actions->addWidget(reload);
+    actions->addWidget(m_save);
+    actions->addWidget(m_submit);
+    layout->addLayout(actions);
+
+    connect(m_general, &clinical::GeneralInfoPage::dirtyChanged, this,
+            [this](bool dirty) { if (dirty) markDirty(); });
+    connect(m_operator, &QLineEdit::textEdited, this, &ClinicalModulePage::markDirty);
+    connect(m_assessor, &QLineEdit::textEdited, this, &ClinicalModulePage::markDirty);
+    connect(m_respondent, &QComboBox::activated, this, &ClinicalModulePage::markDirty);
+    connect(m_save, &QPushButton::clicked, this, [this] { save(false); });
+    connect(m_submit, &QPushButton::clicked, this, [this] { save(true); });
+    connect(reload, &QPushButton::clicked, this, [this] {
+        if (confirmDiscard())
+            openRecord();
+    });
+    connect(refresh, &QPushButton::clicked, this, [this] {
+        if (confirmDiscard())
+            refreshVisits();
+    });
+    const auto switchRecord = [this](int) {
+        if (confirmDiscard()) {
+            openRecord();
+        } else {
+            const QSignalBlocker a(m_tabs), b(m_visit), c(m_slot);
+            m_tabs->setCurrentIndex(m_tabIndex);
+            m_visit->setCurrentIndex(m_visitIndex);
+            m_slot->setCurrentIndex(m_slotIndex);
+        }
+    };
+    connect(m_visit, &QComboBox::currentIndexChanged, this, switchRecord);
+    connect(m_tabs, &QTabBar::currentChanged, this, switchRecord);
+    connect(m_slot, &QComboBox::currentIndexChanged, this, switchRecord);
+    refreshVisits();
+}
+
+void ClinicalModulePage::refreshVisits()
+{
+    const QSignalBlocker blocker(m_visit);
+    m_visit->clear();
+    m_encounters.clear();
+    auto *patients = m_context->service<IPatientService>();
+    auto *visits = m_context->service<IVisitService>();
+    if (patients && visits) {
+        const auto list = patients->listPatients();
+        for (const auto &p : list) {
+            if (p.uuid.isEmpty())
+                continue;
+            const auto records = visits->listVisits(p.uuid);
+            for (const auto &v : records) {
+                if (v.uuid.isEmpty() || v.patientUuid != p.uuid)
+                    continue;
+                m_encounters.append({p, v});
+                m_visit->addItem(tr("%1  %2 · %3 %4").arg(p.name, p.localCode,
+                                    visitTypeName(v.type), v.date.toString(Qt::ISODate)), v.uuid);
+                m_visit->setItemData(m_visit->count() - 1, v.uuid, Qt::ToolTipRole);
+                if (v.uuid == m_key.visitUuid && p.uuid == m_key.patientUuid)
+                    m_visit->setCurrentIndex(m_visit->count() - 1);
+            }
+        }
+    }
+    openRecord();
+}
+
+void ClinicalModulePage::openRecord()
+{
+    m_loading = true;
+    m_dirty = false;
+    m_visitIndex = m_visit->currentIndex();
+    m_tabIndex = m_tabs->currentIndex();
+    m_slotIndex = m_slot->currentIndex();
+    m_pages->setCurrentIndex(m_tabIndex);
+    m_form = qobject_cast<clinical::ScaleFormWidget *>(m_pages->currentWidget());
+    const QString code = m_form ? m_form->definition().code : QStringLiteral("GENERAL");
+    const bool professional = code == "HAMD" || code == "HAMA";
+    m_slot->setVisible(code == "HAMD");
+    m_assessor->setVisible(professional);
+    m_assessorLabel->setVisible(professional);
+    m_progress->clear();
+    m_pages->setVisible(false);
+    m_save->setEnabled(false);
+    m_submit->setEnabled(false);
+    m_respondent->setEnabled(false);
+    m_operator->setEnabled(false);
+    m_assessor->setEnabled(false);
+    m_operator->clear();
+    m_assessor->clear();
+    if (m_visitIndex < 0) {
+        showMessage(tr("没有可用的随访，请先登记患者和随访，再刷新列表。"), true);
+        m_loading = false;
+        return;
+    }
+    const auto &entry = m_encounters.at(m_visitIndex);
+    m_key = {entry.patient.hospitalId, entry.patient.uuid, entry.visit.uuid, code,
+             code == "HAMD" ? m_slotIndex + 1 : 1};
+    QString error;
+    if (!m_store.load(m_key, m_record, error)) {
+        showMessage(error, true);
+        m_loading = false;
+        return;
+    }
+
+    const bool fresh = !m_record.created.isValid();
+    const bool editable = !m_record.submitted.isValid();
+    const auto *settings = m_context->settings();
+    m_operator->setText(fresh && settings ? settings->currentOperatorId() : m_record.operatorId);
+    m_assessor->setText(m_record.assessor);
+    const int role = professional ? int(RespondentType::Clinician)
+                                  : fresh ? int(RespondentType::Patient) : m_record.respondent.toInt();
+    m_respondent->setCurrentIndex(m_respondent->findData(role));
+    m_respondent->setEnabled(editable && !professional && code != "SCD_Q9");
+    m_operator->setEnabled(editable);
+    m_assessor->setEnabled(editable);
+
+    if (m_form) {
+        m_form->setAnswers(m_record.answers);
+        if (m_record.total)
+            m_progress->setText(tr("总分 %1 / %2").arg(*m_record.total).arg(m_form->definition().totalMax));
+        else
+            m_progress->setText(tr("已答 %1 / %2").arg(m_form->answeredCount()).arg(m_form->visibleCount()));
+    } else {
+        auto data = clinical::GeneralInfoData::fromFieldMap(m_record.answers);
+        if (fresh) {
+            data.name = entry.patient.name;
+            data.birthDate = entry.patient.birth;
+            if (entry.patient.gender == "男" || entry.patient.gender == "女")
+                data.gender = entry.patient.gender == "男" ? 1 : 2;
+            data.startDate = entry.visit.date;
+        }
+        m_general->setEmbeddedData(data);
+    }
+    // 只锁定录入区，保留滚动条以便回看长表。
+    auto *scroll = m_pages->currentWidget()->findChild<QScrollArea *>();
+    if (scroll && scroll->widget()) {
+        scroll->widget()->setEnabled(editable);
+        scroll->verticalScrollBar()->setValue(0);
+    }
+    m_save->setEnabled(editable);
+    m_submit->setEnabled(editable);
+    m_pages->show();
+    showRecordStatus();
+    m_loading = false;
+}
+
+void ClinicalModulePage::save(bool submit)
+{
+    if (m_visitIndex < 0 || m_record.submitted.isValid())
+        return;
+    auto next = m_record;
+    next.operatorId = m_operator->text().trimmed();
+    next.respondent = m_respondent->currentData().toString();
+    next.assessor = m_assessor->text().trimmed();
+    if (submit && next.operatorId.isEmpty()) {
+        showMessage(tr("请填写实际录入者。"), true);
+        m_operator->setFocus();
+        return;
+    }
+    if (submit && (m_key.scale == "HAMD" || m_key.scale == "HAMA") && next.assessor.isEmpty()) {
+        showMessage(tr("请填写本份量表的评定者。"), true);
+        m_assessor->setFocus();
+        return;
+    }
+    next.version = "v1.0.0";
+    next.total.reset();
+    if (m_form) {
+        const auto issues = m_form->validate(submit);
+        m_form->showIssues(issues);
+        if (!issues.isEmpty()) {
+            showMessage(tr("有 %1 处需要修改，已定位到第一处。").arg(issues.size()), true);
+            return;
+        }
+        next.answers = m_form->answers();
+        if (m_form->definition().hasTotal && m_form->isComplete())
+            next.total = m_form->totalScore();
+    } else {
+        clinical::GeneralInfoData data;
+        if (!m_general->collectValidated(submit, data)) {
+            showMessage(tr("请检查一般资料中的提示。"), true);
+            return;
+        }
+        next.answers = data.toFieldMap();
+    }
+    if (submit) {
+        QString prompt = tr("确认提交 %1 的《%2》？提交后本机记录将只读。")
+            .arg(m_encounters.at(m_visitIndex).patient.name, m_tabs->tabText(m_tabIndex));
+        if (m_form && !m_form->consistencyWarnings().isEmpty())
+            prompt += "\n" + m_form->consistencyWarnings().first().message;
+        if (QMessageBox::question(this, tr("确认提交"), prompt, QMessageBox::Yes | QMessageBox::No,
+                                  QMessageBox::No) != QMessageBox::Yes)
+            return;
+    }
+    QString error;
+    if (!m_store.save(m_key, next, submit, error)) {
+        showMessage(error, true);
+        return;
+    }
+    m_record = next;
+    m_dirty = false;
+    if (submit) {
+        openRecord();
+        return;
+    }
+    if (m_form)
+        m_form->markSaved();
+    else
+        m_general->setEmbeddedData(clinical::GeneralInfoData::fromFieldMap(next.answers));
+    showRecordStatus();
+}
+
+void ClinicalModulePage::showRecordStatus()
+{
+    if (m_record.submitted.isValid())
+        showMessage(tr("已提交 · %1 · 只读").arg(m_record.submitted.toLocalTime().toString("yyyy-MM-dd HH:mm")));
+    else if (m_record.updated.isValid())
+        showMessage(tr("草稿已保存 · %1").arg(m_record.updated.toLocalTime().toString("yyyy-MM-dd HH:mm")));
+    else
+        showMessage(tr("未开始"));
+}
+
+void ClinicalModulePage::markDirty()
+{
+    if (!m_loading) {
+        m_dirty = true;
+        showMessage(tr("有未保存的修改"));
+    }
+}
+
+bool ClinicalModulePage::confirmDiscard()
+{
+    return !m_dirty || QMessageBox::question(this, tr("未保存的修改"),
+        tr("放弃当前修改并重新加载？如需保留，请先保存草稿。"),
+        QMessageBox::Discard | QMessageBox::Cancel, QMessageBox::Cancel) == QMessageBox::Discard;
+}
+
+void ClinicalModulePage::showMessage(const QString &text, bool error)
+{
+    m_status->setStyleSheet(error ? QStringLiteral("color: #b42318;") : QString());
+    m_status->setText(text);
+}
+
+} // namespace ads

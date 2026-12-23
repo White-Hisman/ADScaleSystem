@@ -1,0 +1,112 @@
+#ifndef PATIENT_H
+#define PATIENT_H
+
+#include <QDate>
+#include <QDateTime>
+#include <QString>
+#include <QStringList>
+#include <QVector>
+
+namespace PatientStatus {
+inline const QString Active = QStringLiteral("在访");
+inline const QString Archived = QStringLiteral("已归档");
+}
+
+namespace PatientGender {
+inline const QString Male = QStringLiteral("男");
+inline const QString Female = QStringLiteral("女");
+}
+
+inline const QStringList &genderOptions()
+{
+    static const QStringList options{PatientGender::Male, PatientGender::Female};
+    return options;
+}
+
+inline const QStringList &statusOptions()
+{
+    static const QStringList options{PatientStatus::Active, PatientStatus::Archived};
+    return options;
+}
+
+inline const QStringList &educationOptions()
+{
+    static const QStringList options{
+        QStringLiteral("未上学"),
+        QStringLiteral("小学"),
+        QStringLiteral("初中"),
+        QStringLiteral("高中/中专"),
+        QStringLiteral("大专"),
+        QStringLiteral("本科"),
+        QStringLiteral("硕士及以上")
+    };
+    return options;
+}
+
+inline const QStringList &relationOptions()
+{
+    static const QStringList options{
+        QStringLiteral("配偶"),
+        QStringLiteral("子女"),
+        QStringLiteral("父母"),
+        QStringLiteral("兄弟姐妹"),
+        QStringLiteral("其他亲属"),
+        QStringLiteral("其他")
+    };
+    return options;
+}
+
+inline const QStringList &ageGroupOptions()
+{
+    static const QStringList options{
+        QStringLiteral("全部"),
+        QStringLiteral("60 岁以下"),
+        QStringLiteral("60-69 岁"),
+        QStringLiteral("70-79 岁"),
+        QStringLiteral("80 岁及以上")
+    };
+    return options;
+}
+
+struct Patient
+{
+    QString code;
+    QString name;
+    QString gender;
+    QDate birth;
+    QString idCard;
+    QString phone;
+    QString education;
+    QString occupation;
+    QString address;
+    QString contactName;
+    QString contactRelation;
+    QString contactPhone;
+    QString hospital;
+    QDate createdAt;
+    QString status = PatientStatus::Active;
+    QString note;
+    int scaleDone = 0;
+    int scaleTotal = 0;
+    QDateTime lastVisit;
+
+    int age() const;
+    double completion() const;
+    QString maskedName() const;
+    QString maskedIdCard() const;
+    QString maskedPhone() const;
+};
+
+struct PatientQuery
+{
+    QString keyword;
+    QString gender;
+    QString ageGroup;
+    QString status;
+    QDate from;
+    QDate to;
+};
+
+inline constexpr int PatientPageSize = 10;
+
+#endif

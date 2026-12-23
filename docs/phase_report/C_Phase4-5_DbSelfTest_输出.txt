@@ -1,0 +1,81 @@
+ADScaleSystem 数据层自测（第三阶段：医院 / 患者 / 随访）
+建库脚本：:/db/schema.sql
+数据库  ：/tmp/ADScaleSystemSelfTest-kTnVdF/data/adscale_test.sqlite
+
+--- 建库与初始化 ---
+[PASS] T01 首次启动建库成功
+[PASS] T02 isOpen() 为真
+[PASS] T03 表已创建：t_hospital
+[PASS] T03 表已创建：t_patient
+[PASS] T03 表已创建：t_visit
+[PASS] T03 表已创建：t_sync_meta
+[PASS] T03 表已创建：t_code_dict
+[PASS] T04 编码字典已初始化（24 条）
+[PASS] T04b 外键约束已开启
+
+--- 医院表 ---
+[PASS] T05 新增医院成功
+[PASS] T05b 回写本机主键
+[PASS] T05c 自动生成全局 UUID
+[PASS] T06 医院编码重复被拒绝
+[PASS] T06b 重复编码给出中文提示
+[PASS] T06c 缺必填字段被拒绝
+[PASS] T07 修改医院成功
+[PASS] T07b 改名已落库
+[PASS] T07c row_version 自增为 2
+[PASS] T08 更新不存在的医院返回失败
+[PASS] T08b 失败原因可读
+
+--- 患者表 ---
+[PASS] T10 新增患者成功
+[PASS] T10b 回写主键与 UUID
+[PASS] T11 按 UUID 读取患者
+[PASS] T11b 数值字段读写一致
+[PASS] T11c 日期字段按 YYYY-MM-DD 存取
+[PASS] T12 按姓名模糊查询命中 1 条
+[PASS] T12b 按手机号片段查询命中 1 条
+[PASS] T12c 按院内编号查询命中 1 条
+[PASS] T12d 关键词 % 被转义，不会误命中全表
+[PASS] T12e 按医院过滤查询命中 1 条
+[PASS] T13 同一医院内院内编号重复被拒绝
+[PASS] T14 建档医院不存在时外键拦截
+[PASS] T15 修改患者成功
+[PASS] T15b 患者 row_version 自增为 2
+[PASS] T15c 修改内容已落库
+
+--- 随访表 ---
+[PASS] T16 新增基线随访成功
+[PASS] T16b 首访序号自动为 1
+[PASS] T16c 医院按患者所属自动补齐
+[PASS] T16d 状态默认为 1 进行中
+[PASS] T17 新增随访成功
+[PASS] T17b 第二个随访序号自动为 2
+[PASS] T18 按患者查到 2 条随访
+[PASS] T18b 最近随访按就诊日期取到 12-20
+[PASS] T18c 按医院查到 2 条随访
+[PASS] T19 修改随访状态成功
+[PASS] T19b 状态已改为 2 已完成
+
+--- 事务 ---
+[PASS] T20 开启事务
+[PASS] T20b 事务内插入成功
+[PASS] T20c 回滚事务
+[PASS] T20d 回滚后医院数仍为 1
+
+--- 软删除 ---
+[PASS] T21 软删除患者成功
+[PASS] T21b 软删除后按主键查不到
+[PASS] T21c 软删除后不出现在查询结果
+[PASS] T21d 只置标记不物理删行
+[PASS] T21e 重复删除返回失败
+
+--- 二次启动（幂等回归） ---
+[PASS] T22 关闭数据库
+[PASS] T23 二次启动可正常打开数据库
+[PASS] T23b 二次启动字典不重复插入
+[PASS] T24 二次启动后数据仍在
+[PASS] T24b 二次启动后可继续写入
+
+=====================================
+通过 60 项，失败 0 项
+全部通过，退出码 0。
