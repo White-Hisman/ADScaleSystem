@@ -141,6 +141,52 @@ CREATE TABLE IF NOT EXISTS t_code_dict (
     UNIQUE (dict_group, code_value)
 );
 
+-- -----------------------------------------------------------------------------
+-- 6. 量表会话本地扩展表 t_scale_session（第四五阶段）
+--    保存版本、录入者、评定者、整套计时与状态；不进统一结果表，
+--    通过 (hospital_id, response_id) 关联 scale_response。
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS t_scale_session (
+    hospital_id    TEXT    NOT NULL,
+    response_id    TEXT    NOT NULL,
+    patient_id     TEXT    NOT NULL,
+    scale_code     TEXT    NOT NULL,
+    assessment_date TEXT,                             -- 评估日期 YYYY-MM-DD，与主表一致
+    scale_version  TEXT,
+    submitter_id   TEXT,
+    evaluator_id   TEXT,
+    state          TEXT    NOT NULL DEFAULT 'draft',  -- draft / submitted / voided
+    elapsed_ms     INTEGER NOT NULL DEFAULT 0,
+    created_at_ms  INTEGER NOT NULL,
+    updated_at_ms  INTEGER NOT NULL,
+    notes          TEXT,
+    revision       INTEGER NOT NULL DEFAULT 1,
+    PRIMARY KEY (hospital_id, response_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_session_scale ON t_scale_session(scale_code, state);
+
+-- -----------------------------------------------------------------------------
+-- 7. 草稿明细表 t_scale_draft_result（未生效答案只存本地扩展层）
+--    草稿不写入统一结果表；正式生效后，草稿明细由写入层清理。
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS t_scale_draft_result (
+    hospital_id    TEXT    NOT NULL,
+    response_id    TEXT    NOT NULL,
+    field_code     TEXT    NOT NULL,
+    occurrence_key TEXT    NOT NULL DEFAULT 'default',
+    purpose        TEXT    NOT NULL,
+    value_type     TEXT    NOT NULL,
+    value_json     TEXT,
+    answer_state   TEXT    NOT NULL,
+    option_code    TEXT,
+    PRIMARY KEY (hospital_id, response_id, field_code, occurrence_key),
+    FOREIGN KEY (hospital_id, response_id)
+        REFERENCES t_scale_session(hospital_id, response_id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_draft_response ON t_scale_draft_result(hospital_id, response_id);
+
 -- =============================================================================
 -- 初始化通用字典数据（与数据字典文档第四节保持一致）
 -- 使用 INSERT OR IGNORE：脚本每次启动都会执行，重复插入被唯一约束静默忽略。
