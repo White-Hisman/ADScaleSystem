@@ -1,0 +1,246 @@
+ADScaleFormsTest
+PASS  字典：文件加载成功
+== 字典解析 ==
+PASS  字典：943 个字段
+PASS  字典：26 份表单
+PASS  字典：gds15 标题非空
+PASS  字典：gds15 共 31 字段
+PASS  字典：gds15.q1 存在
+PASS  字典：gds15.q1 为单选
+PASS  字典：gds15.q1 核心字段
+PASS  字典：gds15.q1 两个选项
+PASS  字典：gds15.q1 选项码 1/0
+PASS  字典：gds15.q1 无缺失选项
+PASS  字典：ecog.q1 含缺失选项 NA
+PASS  字典：a9_2 互斥项为 6
+PASS  字典：mocab 词语数组允空
+PASS  字典：gds15.total 上界 15
+PASS  字典：gds15.total 小数位 0
+PASS  字典：gds15.total 派生用途
+PASS  字典：mocab 总用时为 duration
+PASS  字典：core 字段共 66 个
+== CSV 解析 ==
+PASS  CSV：4 列
+PASS  CSV：保留逗号
+PASS  CSV：还原双引号
+PASS  CSV：尾列空串
+PASS  CSV：跨行引号合并为两行
+PASS  CSV：引号内换行保留
+== answer_state 与本地四态 ==
+PASS  状态：共 13 种
+PASS  状态：显式缺失 12 种
+PASS  状态：码值与枚举往返一致
+PASS  状态：非法码不解析
+PASS  状态：na 的标签
+PASS  本地四态：有效 → answered
+PASS  本地四态：NA → 不适用
+PASS  本地四态：未施测 → 未检查
+PASS  本地四态：拒答 → 未填写
+PASS  本地四态：反向映射
+== 单选 ==
+PASS  单选：合法码 1
+PASS  单选：合法码 0（0 分仍算已作答）
+PASS  单选：非字典码
+PASS  单选：写数字而非字符串
+PASS  单选：已作答却带 option_code
+PASS  单选：缺失选项写 na + option_code
+PASS  单选：缺失选项却写 answered
+PASS  单选：缺失状态写错
+PASS  单选：缺失却带取值
+== 多选 ==
+PASS  多选：选项 5 个
+PASS  多选：允许空数组
+PASS  多选：字典顺序子集
+PASS  多选：单个选项
+PASS  多选：顺序颠倒
+PASS  多选：重复项
+PASS  多选：非字典码
+PASS  多选：写字符串而非数组
+PASS  多选：不允许空数组
+PASS  多选：互斥项单独选中
+PASS  多选：互斥项与其他并存
+PASS  多选：普通组合
+== 数值 ==
+PASS  数值：0 分合法
+PASS  数值：上界 15 合法
+PASS  数值：越上界
+PASS  数值：负数越下界
+PASS  数值：小数位超限
+PASS  数值：写字符串
+PASS  数值：fruit_count 无上界
+PASS  数值：无上界时大数合法
+== 时长、日期、时间 ==
+PASS  时长：94 秒
+PASS  时长：0 秒
+PASS  时长：小数秒
+PASS  时长：负数
+PASS  日期：标准格式
+PASS  日期：非法日历日
+PASS  日期：斜杠格式
+PASS  时间：09:30:00
+PASS  时间：缺秒
+PASS  时间：越界小时
+== 文本与词语原答 ==
+PASS  文本：正常内容
+PASS  文本：空白内容
+PASS  词语：保留重复词
+PASS  词语：允许空数组
+PASS  词语：含空白词
+PASS  词语：非数组
+== JSON 落库形态 ==
+PASS  JSON：单选写成带引号字符串
+PASS  JSON：多选写成数组
+PASS  JSON：整数不带小数点
+PASS  JSON：小数保留
+PASS  JSON：空数组写成 []
+PASS  JSON：明确缺失无取值
+PASS  JSON：未采集无取值
+PASS  JSON：中文词语转义正确
+== 答卷汇总 ==
+PASS  答卷：载入 31 个字段
+PASS  答卷：初始未采集 31
+PASS  答卷：15 题已作答
+PASS  答卷：核心字段已覆盖
+PASS  答卷：明确缺失计数
+PASS  答卷：未采集计数
+PASS  答卷：无校验错误
+PASS  答卷：明细 15 行（14 作答 + 1 缺失）
+PASS  答卷：已作答行字段齐全
+PASS  答卷：缺失行取值为 NULL 且无 option_code
+PASS  答卷：清除后未采集
+PASS  答卷：MoCA-B 核心候选 2 个
+PASS  答卷：未覆盖核心字段
+== 真实字典抽样 ==
+PASS  抽样：单选字段首个普通选项全部可写（520 个）
+PASS  抽样：缺失选项全部可按字典状态写入（43 个）
+
+合计 103 项：通过 103，失败 0
+
+ADScaleFormsUiTest
+********* Start testing of FormsUiTest *********
+Config: Using QtTest library 6.5.3, Qt 6.5.3 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2019), windows 11
+PASS   : FormsUiTest::initTestCase()
+PASS   : FormsUiTest::dictionaryDrivesPages()
+PASS   : FormsUiTest::choiceClickWritesAnswer()
+PASS   : FormsUiTest::submitBlocksMissingCore()
+PASS   : FormsUiTest::submitReportsRangeError()
+PASS   : FormsUiTest::missingStateLocksEditor()
+PASS   : FormsUiTest::choicesKeepExclusiveOption()
+PASS   : FormsUiTest::textsEditorKeepsOrder()
+PASS   : FormsUiTest::stopwatchCaptures()
+PASS   : FormsUiTest::matrixWritesArray()
+PASS   : FormsUiTest::progressPercent()
+PASS   : FormsUiTest::cleanupTestCase()
+Totals: 12 passed, 0 failed, 0 skipped, 0 blacklisted, 1819ms
+********* Finished testing of FormsUiTest *********
+
+ADScaleRulesTest
+== 姓名 ==
+PASS  姓名：空值报错
+PASS  姓名：单字报错
+PASS  姓名：两字通过
+PASS  姓名：含数字报错
+PASS  姓名：21 字报错
+PASS  姓名：20 字通过
+== 性别 ==
+PASS  性别：未选报错
+PASS  性别：已选通过
+== 出生日期 ==
+PASS  出生日期：未来日期报错
+PASS  出生日期：1900 年报错
+PASS  出生日期：1960 年通过
+PASS  出生日期：非法值报错
+== 身份证 ==
+PASS  身份证：空值通过
+PASS  身份证：17 位报错
+PASS  身份证：18 位数字通过
+PASS  身份证：末位 X 通过
+PASS  身份证：末位小写 x 通过
+PASS  身份证：末位字母报错
+== 联系电话 ==
+PASS  电话：空值报错
+PASS  电话：手机 11 位通过
+PASS  电话：手机 10 位报错
+PASS  电话：座机带横线通过
+PASS  电话：座机无横线通过
+PASS  电话：非 1 开头报错
+== 联系人 ==
+PASS  联系人：有姓名未选关系报错
+PASS  联系人：有姓名已选关系通过
+PASS  联系人：有电话无姓名报错
+PASS  联系人：均空通过
+PASS  联系人电话：有姓名缺电话报错
+PASS  联系人电话：格式错误报错
+PASS  联系人电话：格式正确通过
+PASS  联系人电话：无姓名时跳过
+== 建档日期 ==
+PASS  建档日期：未来报错
+PASS  建档日期：今天通过
+PASS  建档日期：过去通过
+== 内存仓库 ==
+PASS  仓库：种子共 24 条
+PASS  仓库：在访 20 条
+PASS  查询：无条件命中 24 条
+PASS  查询：已归档命中 4 条
+PASS  查询：女性命中 12 条
+PASS  查询：病历号精确命中 1 条
+PASS  查询：姓名命中 1 条
+PASS  查询：建档区间 2026-01-01~02-01 命中 3 条
+PASS  查询：80 岁及以上命中数 > 0
+== 新增与脱敏 ==
+PASS  仓库：新增后 25 条
+PASS  仓库：新增自动生成编号 AD2026-0025
+PASS  仓库：编辑后姓名已更新
+PASS  脱敏：姓名 张伟 -> 张*
+PASS  脱敏：电话 138****8000
+PASS  脱敏：身份证前 3 后 4
+PASS  年龄：出生 70 年前算得 70 岁
+PASS  完成度：3/6 为 0.5
+PASS  分页：24 条按每页 10 条分 3 页
+
+合计 53 项，通过 53 项，失败 0 项
+
+ADScaleUiTest
+== 患者列表 ==
+PASS  列表页渲染 10 行
+PASS  首行病历号为 AD2026-0001
+PASS  首行姓名已脱敏为 张*
+PASS  分页器存在且停在第 1 页
+== 分页 ==
+PASS  点「下一页」进入第 2 页
+PASS  第 2 页首行为 AD2026-0011
+PASS  点两次进入第 3 页
+PASS  末页「下一页」禁用
+PASS  末页只剩 4 行
+PASS  回到第 1 页
+== 列表筛选 ==
+PASS  列表搜索框存在
+PASS  按姓名「张伟」筛出 1 行
+PASS  点「重置」恢复 10 行
+== 选中与编辑 ==
+PASS  未选中时「编辑选中」禁用
+PASS  选中后「编辑选中」可用
+PASS  进入编辑页
+PASS  编辑页带出姓名 张伟
+PASS  点「取消」返回列表
+== 新增与校验 ==
+PASS  进入新增页
+PASS  空表单保存被拦截并给出错误汇总
+PASS  错误汇总计数为 3 项
+PASS  取消后回到列表
+== 进入详情 ==
+  诊断: 行矩形=0,0 130x36 viewport=1158x588 currentRow=0
+PASS  双击行切到详情页（索引 3）
+PASS  双击行进入患者详情
+PASS  详情页「返回列表」可用
+== 患者查询 ==
+PASS  侧栏导航存在
+PASS  导航切到患者查询
+PASS  统计卡 4 个
+PASS  命中人数为 24
+PASS  在访 20 人
+PASS  按病历号查询命中 1 行
+PASS  查询结果姓名脱敏为 李**
+PASS  导航切回患者管理
+
+合计 33 项，通过 33 项，失败 0 项

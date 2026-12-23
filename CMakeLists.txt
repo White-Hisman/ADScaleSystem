@@ -101,6 +101,30 @@ set(PATIENT_UI_SOURCES
     src/ui/patient/PatientModule.cpp
 )
 
+# 通用表单控件（B）：字段字典驱动，按 value_type 适配控件，含分页、计时、进度与复杂表格。
+# 该层只依赖字典与 Qt Widgets，不直接访问数据库；明细行由 C 的写入层消费。
+set(FORM_SOURCES
+    src/ui/forms/FieldSpec.h
+    src/ui/forms/FieldSpec.cpp
+    src/ui/forms/AnswerValue.h
+    src/ui/forms/AnswerValue.cpp
+    src/ui/forms/FieldEditors.h
+    src/ui/forms/FieldEditors.cpp
+    src/ui/forms/FormWidgets.h
+    src/ui/forms/FormWidgets.cpp
+    src/ui/forms/PagedForm.h
+    src/ui/forms/PagedForm.cpp
+    src/ui/forms/ScaleFormWorkbench.h
+    src/ui/forms/ScaleFormWorkbench.cpp
+)
+
+set(FORM_THEME_SOURCES
+    src/ui/theme/Theme.h
+    src/ui/theme/Theme.cpp
+    src/ui/widgets/CommonWidgets.h
+    src/ui/widgets/CommonWidgets.cpp
+)
+
 qt_add_executable(ADScaleSystem
     WIN32
     MACOSX_BUNDLE
@@ -112,12 +136,19 @@ qt_add_executable(ADScaleSystem
     ${APP_SOURCES}
     ${CLINICAL_SOURCES}
     ${PATIENT_UI_SOURCES}
+    ${FORM_SOURCES}
 )
 
 qt_add_resources(ADScaleSystem "app_resources"
     PREFIX "/"
     BASE resources
     FILES resources/styles/app.qss
+)
+
+qt_add_resources(ADScaleSystem "app_dictionary"
+    PREFIX "/"
+    BASE resources
+    FILES resources/dict/fields.csv
 )
 
 target_include_directories(ADScaleSystem
@@ -194,6 +225,7 @@ target_link_libraries(GeneralInfoDemo
 )
 
 source_group("Ui" FILES ${PATIENT_UI_SOURCES})
+source_group("Ui/Forms (B)" FILES ${FORM_SOURCES})
 
 # 患者模块独立演示程序：不依赖主窗口，便于单独验收界面，支持 --shots 批量导出截图。
 qt_add_executable(ADScalePatientDemo
@@ -303,6 +335,39 @@ target_link_libraries(ScaleFormDemo
         Qt::Widgets
 )
 
+# ---------------------------------------------------------------------------
+# 通用表单控件（B）独立演示程序：字典驱动的分页表单、八种类型控件与复杂表格。
+# 支持 --shots <目录> 批量导出截图，便于阶段报告与评审。
+# ---------------------------------------------------------------------------
+qt_add_executable(ADScaleFormsDemo
+    WIN32
+    MACOSX_BUNDLE
+
+    src/ui/forms/demo_main.cpp
+    ${FORM_SOURCES}
+    ${FORM_THEME_SOURCES}
+)
+
+qt_add_resources(ADScaleFormsDemo "forms_demo_resources"
+    PREFIX "/"
+    BASE resources
+    FILES resources/styles/app.qss
+)
+
+qt_add_resources(ADScaleFormsDemo "forms_demo_dictionary"
+    PREFIX "/"
+    BASE resources
+    FILES resources/dict/fields.csv
+)
+
+target_include_directories(ADScaleFormsDemo PRIVATE src)
+
+target_link_libraries(ADScaleFormsDemo
+    PRIVATE
+        Qt::Core
+        Qt::Widgets
+)
+
 source_group("Scales/Clinical/ScaleForm (D)" FILES ${SCALEFORM_SOURCES})
 
 # ---------------------------------------------------------------------------
@@ -326,6 +391,58 @@ target_compile_definitions(ScaleFormSelfTest
         SCDQ9_CASES="${CMAKE_CURRENT_SOURCE_DIR}/tests/data/scdq9_cases.json"
         PAST_HISTORY_CASES="${CMAKE_CURRENT_SOURCE_DIR}/tests/data/past_history_cases.json"
         PERSONAL_HISTORY_CASES="${CMAKE_CURRENT_SOURCE_DIR}/tests/data/personal_history_cases.json"
+)
+
+# ---------------------------------------------------------------------------
+# 字段字典与答案模型单元测试：纯控制台，校验 943 个字段的解析、13 种
+# answer_state、八种 value_type 的校验与 JSON 落库形态。
+# ---------------------------------------------------------------------------
+qt_add_executable(ADScaleFormsTest
+    src/ui/forms/forms_test.cpp
+    src/ui/forms/FieldSpec.h
+    src/ui/forms/FieldSpec.cpp
+    src/ui/forms/AnswerValue.h
+    src/ui/forms/AnswerValue.cpp
+)
+
+target_include_directories(ADScaleFormsTest PRIVATE src)
+
+target_compile_definitions(ADScaleFormsTest
+    PRIVATE
+        ADSCALE_DICT_CSV="${CMAKE_CURRENT_SOURCE_DIR}/resources/dict/fields.csv"
+)
+
+target_link_libraries(ADScaleFormsTest PRIVATE Qt::Core)
+
+# ---------------------------------------------------------------------------
+# 表单控件交互测试：向真实控件注入鼠标事件，覆盖分页、校验、缺失状态、
+# 词语录入、计时器、复杂表格与进度控件。
+# ---------------------------------------------------------------------------
+qt_add_executable(ADScaleFormsUiTest
+    src/ui/forms/forms_ui_test.cpp
+    ${FORM_SOURCES}
+    ${FORM_THEME_SOURCES}
+)
+
+qt_add_resources(ADScaleFormsUiTest "forms_ui_test_resources"
+    PREFIX "/"
+    BASE resources
+    FILES resources/styles/app.qss
+)
+
+qt_add_resources(ADScaleFormsUiTest "forms_ui_test_dictionary"
+    PREFIX "/"
+    BASE resources
+    FILES resources/dict/fields.csv
+)
+
+target_include_directories(ADScaleFormsUiTest PRIVATE src)
+
+target_link_libraries(ADScaleFormsUiTest
+    PRIVATE
+        Qt::Core
+        Qt::Widgets
+        Qt::Test
 )
 
 include(GNUInstallDirs)
