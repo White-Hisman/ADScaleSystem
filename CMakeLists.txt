@@ -61,6 +61,8 @@ set(APP_SOURCES
 set(CLINICAL_SOURCES
     src/scales/clinical/ClinicalModule.h
     src/scales/clinical/ClinicalModule.cpp
+    src/scales/clinical/ClinicalRecordStore.cpp
+    src/scales/clinical/ClinicalRecordStore.h
     src/scales/clinical/ClinicalModulePage.h
     src/scales/clinical/ClinicalModulePage.cpp
     src/scales/clinical/generalinfo/GeneralInfoData.h
@@ -306,6 +308,34 @@ target_link_libraries(ADScaleUiTest
 )
 
 # ---------------------------------------------------------------------------
+# D 模块第四阶段：主程序与独立演示共用量表定义及渲染器。
+# ---------------------------------------------------------------------------
+set(SCALEFORM_SOURCES
+    src/scales/clinical/scaleform/ScaleDefinition.h
+    src/scales/clinical/scaleform/ScaleDefinition.cpp
+    src/scales/clinical/scaleform/ScaleFormWidget.h
+    src/scales/clinical/scaleform/ScaleFormWidget.cpp
+    src/scales/clinical/scaleform/ScaleLibrary.h
+    src/scales/clinical/scaleform/ScaleLibrary.cpp
+    src/scales/clinical/scaleform/IScaleAnswerStore.h
+    src/scales/clinical/scaleform/MockScaleAnswerStore.h
+    src/scales/clinical/scaleform/MockScaleAnswerStore.cpp
+)
+
+target_sources(ADScaleSystem PRIVATE ${SCALEFORM_SOURCES})
+
+qt_add_executable(ScaleFormDemo
+    src/scales/clinical/scaleform/demo_main.cpp
+    ${SCALEFORM_SOURCES}
+)
+
+target_link_libraries(ScaleFormDemo
+    PRIVATE
+        Qt::Core
+        Qt::Widgets
+)
+
+# ---------------------------------------------------------------------------
 # 通用表单控件（B）独立演示程序：字典驱动的分页表单、八种类型控件与复杂表格。
 # 支持 --shots <目录> 批量导出截图，便于阶段报告与评审。
 # ---------------------------------------------------------------------------
@@ -336,6 +366,31 @@ target_link_libraries(ADScaleFormsDemo
     PRIVATE
         Qt::Core
         Qt::Widgets
+)
+
+source_group("Scales/Clinical/ScaleForm (D)" FILES ${SCALEFORM_SOURCES})
+
+# ---------------------------------------------------------------------------
+# D 模块第四阶段交付物 2：SCD-Q9 数据驱动自测
+# 读取 tests/data/scdq9_cases.json，核对定义层计分、独立参照与界面渲染器；
+# 退出码 0 表示全部通过，可直接用于验收与回归。
+# ---------------------------------------------------------------------------
+qt_add_executable(ScaleFormSelfTest
+    src/scales/clinical/scaleform/ScaleFormSelfTest.cpp
+    ${SCALEFORM_SOURCES}
+)
+
+target_link_libraries(ScaleFormSelfTest
+    PRIVATE
+        Qt::Core
+        Qt::Widgets
+)
+
+target_compile_definitions(ScaleFormSelfTest
+    PRIVATE
+        SCDQ9_CASES="${CMAKE_CURRENT_SOURCE_DIR}/tests/data/scdq9_cases.json"
+        PAST_HISTORY_CASES="${CMAKE_CURRENT_SOURCE_DIR}/tests/data/past_history_cases.json"
+        PERSONAL_HISTORY_CASES="${CMAKE_CURRENT_SOURCE_DIR}/tests/data/personal_history_cases.json"
 )
 
 # ---------------------------------------------------------------------------

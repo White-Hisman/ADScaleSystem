@@ -1,61 +1,69 @@
-#ifndef ADS_CLINICALMODULEPAGE_H
-#define ADS_CLINICALMODULEPAGE_H
+#pragma once
+
+#include "ClinicalRecordStore.h"
+#include "domain/domainmodels.h"
 
 #include <QWidget>
 
-#include <memory>
-
 class QComboBox;
 class QLabel;
+class QLineEdit;
 class QPushButton;
+class QTabBar;
+class QStackedWidget;
+namespace clinical {
+class GeneralInfoPage;
+class ScaleFormWidget;
+}
 
 namespace ads {
 class ModuleContext;
-}
 
-namespace clinical {
-class GeneralInfoPage;
-class IGeneralInfoRepository;
-}
-
-namespace ads {
-
-/*!
- * “临床资料与量表”模块的宿主页面（D · 第三阶段）。
- *
- * 职责划分：
- *  - 本页只做模块外壳：标题、状态说明、演示患者切换，以及把 GeneralInfoPage 放进来；
- *  - 真正的录入界面是 clinical::GeneralInfoPage，与独立自测程序用的是同一个类，
- *    不存在“演示一套、正式一套”。
- *
- * 第三阶段的边界：
- *  - 数据源为内存 Mock，不写 SQLite；C 的数据访问层合入后替换 repository 即可；
- *  - 患者上下文暂用演示 ID，第四阶段接入 IPatientService 与 IVisitService，
- *    届时改用患者的全局 uuid（与 A 的 PatientRecord 对齐）。
- */
 class ClinicalModulePage : public QWidget
 {
     Q_OBJECT
 
 public:
     explicit ClinicalModulePage(ModuleContext *context, QWidget *parent = nullptr);
-    ~ClinicalModulePage() override;
 
 private:
-    void buildUi();
-    void seedDemoPatients();
-    void reloadPatient();
-    void onSaved(int patientId);
-    void setStatus(const QString &text, bool isError = false);
+    struct Encounter {
+        PatientRecord patient;
+        VisitRecord visit;
+    };
 
-    ModuleContext *m_context = nullptr;
-    std::unique_ptr<clinical::IGeneralInfoRepository> m_repository;
-    clinical::GeneralInfoPage *m_page = nullptr;
-    QComboBox *m_patientBox = nullptr;
-    QPushButton *m_reloadButton = nullptr;
-    QLabel *m_statusLabel = nullptr;
+    void refreshVisits();
+    void openRecord();
+    void save(bool submit);
+    void showRecordStatus();
+    void markDirty();
+    bool confirmDiscard();
+    void showMessage(const QString &text, bool error = false);
+
+    ModuleContext *m_context;
+    clinical::ClinicalRecordStore m_store;
+    clinical::ClinicalRecordKey m_key;
+    clinical::ClinicalRecord m_record;
+    QList<Encounter> m_encounters;
+    QComboBox *m_visit;
+    QTabBar *m_tabs;
+    QComboBox *m_slot;
+    QComboBox *m_respondent;
+    QLineEdit *m_operator;
+    QLabel *m_assessorLabel;
+    QLineEdit *m_assessor;
+    QStackedWidget *m_pages;
+    clinical::GeneralInfoPage *m_general;
+    clinical::ScaleFormWidget *m_form = nullptr;
+    QLabel *m_status;
+    QLabel *m_progress;
+    QPushButton *m_save;
+    QPushButton *m_submit;
+    bool m_dirty = false;
+    bool m_loading = false;
+    int m_visitIndex = -1;
+    int m_tabIndex = 0;
+    int m_slotIndex = 0;
 };
 
 } // namespace ads
-
-#endif // ADS_CLINICALMODULEPAGE_H

@@ -2,7 +2,7 @@
   "schema": "generalinfo-cases/1",
   "target": "src/scales/clinical/generalinfo/GeneralInfoPage",
   "owner": "D",
-  "description": "第三阶段交付物 3：一般资料页面测试数据。7 个用例覆盖正常档案、条件子项清理、最小必填与 0 值、格式错误、条件必填、必填缺失。字段编码与落点见 docs/system-design/D-临床字段映射表.md；由 GeneralInfoSelfTest 目标自动执行。",
+  "description": "第三阶段交付物 3：一般资料页面测试数据。8 个用例覆盖正常档案、条件子项清理、最小必填与 0 值、格式错误、条件必填、必填缺失、闰日生日。字段编码与落点见 docs/system-design/D-临床字段映射表.md；由 GeneralInfoSelfTest 目标自动执行（另有 12 项固定日期年龄边界断言，见自测程序）。",
   "notes": [
     "fields 是输入（等价于第二阶段字段字典的 字段编码→值），expect 是期望结果。",
     "日期统一 YYYY-MM-DD 字符串；多选为逗号分隔字符串；单选为整数编码。",
@@ -231,6 +231,30 @@
         "errorContains": [
           "请填写其他同住人员说明"
         ]
+      }
+    },
+    {
+      "id": "GI-08",
+      "title": "闰日生日：2 月 29 日出生，页面加载与提交不得报错",
+      "covers": [
+        "A3 接受 2 月 29 日出生日期，不产生格式或越界错误",
+        "闰日生日仍按独立算法推算 A2 年龄（逐年 addYears，平年按 2 月 28 日满岁）",
+        "A3 原始日期原样保留，不被改写"
+      ],
+      "fields": {
+        "GENERAL_NAME": "陈闰生",
+        "GENERAL_A1_GENDER": 1,
+        "GENERAL_A3_BIRTH_DATE": "1952-02-29",
+        "GENERAL_A9_1_LIVING": 1
+      },
+      "expect": {
+        "submitOk": true,
+        "errorCount": 0,
+        "ageFromBirth": true,
+        "saved": {
+          "GENERAL_NAME": "陈闰生",
+          "GENERAL_A3_BIRTH_DATE": "1952-02-29"
+        }
       }
     }
   ]

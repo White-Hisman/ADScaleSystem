@@ -72,22 +72,38 @@ void insertDate(QVariantMap *map, const char *code, const QDate &date)
 
 std::optional<int> GeneralInfoData::age() const
 {
-    if (!birthDate.isValid())
-        return std::nullopt;
+    return age(QDate::currentDate());
+}
 
-    const QDate today = QDate::currentDate();
+/*!
+ * 年龄口径：按“月/日”判断当年生日是否已过，与患者管理模块 Patient::age() 一致。
+ *
+ * 2 月 29 日出生者在平年没有对应日期，按 3 月 1 日才满岁处理（2 月 28 日仍算未满）：
+ * 同一患者 2 月 28 日在患者列表与一般资料里显示的年龄相同。
+ * 注意这与 QDate::addYears() 的折算（平年 2 月 28 日满岁）差一天，跨模块统一按本口径。
+ *
+ * 旧实现直接构造 QDate(today.year(), 2, 29)，平年该日期无效，
+ * 因 isValid() 为 false 而跳过减 1，导致 1 月 1 日至 2 月 28 日之间年龄偏大 1 岁。
+ */
+std::optional<int> GeneralInfoData::age(const QDate &today) const
+{
+    if (!birthDate.isValid() || !today.isValid())
+        return std::nullopt;
     if (birthDate > today)
         return std::nullopt;
 
     int years = today.year() - birthDate.year();
-    const QDate birthdayThisYear(today.year(), birthDate.month(), birthDate.day());
-    if (birthdayThisYear.isValid() && birthdayThisYear > today)
+    const bool birthdayPassed = today.month() > birthDate.month()
+        || (today.month() == birthDate.month() && today.day() >= birthDate.day());
+    if (!birthdayPassed)
         --years;
     return years;
 }
 
 void GeneralInfoData::dropHiddenConditionalAnswers()
 {
+    if (occupation != 5)
+        occupationOther.clear();
     if (livingArrangement != std::optional<int>(2)) {
         coresidents.clear();
         coresidentsOther.clear();
@@ -124,6 +140,8 @@ QVariantMap GeneralInfoData::toFieldMap() const
     insertOptional(&map, "GENERAL_A5_WEIGHT", weightKg);
     insertOptional(&map, "GENERAL_A6_EDUCATION_YEARS", educationYears);
     insertOptional(&map, "GENERAL_A7_OCCUPATION", occupation);
+    if (occupation == 5)
+        insertText(&map, "GENERAL_A7_OTHER", occupationOther);
     insertOptional(&map, "GENERAL_A7_1_OCCUPATION_TYPE", occupationType);
     insertOptional(&map, "GENERAL_A8_MARITAL", maritalStatus);
     insertOptional(&map, "GENERAL_A9_1_LIVING", livingArrangement);
@@ -172,6 +190,7 @@ GeneralInfoData GeneralInfoData::fromFieldMap(const QVariantMap &fields)
     data.weightKg = variantToDouble(fields.value(QStringLiteral("GENERAL_A5_WEIGHT")));
     data.educationYears = variantToInt(fields.value(QStringLiteral("GENERAL_A6_EDUCATION_YEARS")));
     data.occupation = variantToInt(fields.value(QStringLiteral("GENERAL_A7_OCCUPATION")));
+    data.occupationOther = fields.value(QStringLiteral("GENERAL_A7_OTHER")).toString();
     data.occupationType = variantToInt(fields.value(QStringLiteral("GENERAL_A7_1_OCCUPATION_TYPE")));
     data.maritalStatus = variantToInt(fields.value(QStringLiteral("GENERAL_A8_MARITAL")));
     data.livingArrangement = variantToInt(fields.value(QStringLiteral("GENERAL_A9_1_LIVING")));

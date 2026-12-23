@@ -28,10 +28,10 @@ struct OptionItem
     const char *label;
 };
 
-// 选项文字严格取自原始基线表；未确认内容不自行补写（如 A7 第 5 项原表缺文字）。
+// A7 第 5 项按统一字典补充具体职业。
 const QList<OptionItem> kGenderOptions = {{1, "男"}, {2, "女"}};
 const QList<OptionItem> kOccupationOptions = {
-    {1, "干部"}, {2, "工人"}, {3, "农民"}, {4, "个体商业人员"}};
+    {1, "干部"}, {2, "工人"}, {3, "农民"}, {4, "个体商业人员"}, {5, "其他（请填写）"}};
 const QList<OptionItem> kOccupationTypeOptions = {
     {1, "脑力"}, {2, "体力"}, {3, "脑力+体力"}, {4, "其他"}};
 const QList<OptionItem> kMaritalOptions = {
@@ -229,6 +229,8 @@ void GeneralInfoPage::buildUi()
     m_education->setValue(-1);
 
     m_occupation = createCombo(kOccupationOptions, generalGroup);
+    m_occupationOther = new QLineEdit(generalGroup);
+    m_occupationOther->setPlaceholderText(QStringLiteral("请填写具体职业"));
     m_occupationType = createCombo(kOccupationTypeOptions, generalGroup);
     m_marital = createCombo(kMaritalOptions, generalGroup);
     m_caseSource = createCombo(kCaseSourceOptions, generalGroup);
@@ -260,6 +262,14 @@ void GeneralInfoPage::buildUi()
     generalForm->addRow(QStringLiteral("A5 体重"), m_weight);
     generalForm->addRow(QStringLiteral("A6 受教育年限"), m_education);
     generalForm->addRow(QStringLiteral("A7 职业"), m_occupation);
+    generalForm->addRow(QStringLiteral("A7 其他职业"), m_occupationOther);
+    generalForm->setRowVisible(m_occupationOther, false);
+    connect(m_occupation, &QComboBox::currentIndexChanged, this, [this, generalForm]() {
+        const bool other = m_occupation->currentData().toInt() == 5;
+        generalForm->setRowVisible(m_occupationOther, other);
+        if (!other)
+            m_occupationOther->clear();
+    });
     generalForm->addRow(QStringLiteral("A7.1 工作性质"), m_occupationType);
     generalForm->addRow(QStringLiteral("A8 婚姻状况"), m_marital);
     generalForm->addRow(QStringLiteral("A10 病例来源"), m_caseSource);
@@ -356,6 +366,7 @@ void GeneralInfoPage::connectSignals()
     connect(m_consentInvestigatorSign, &QLineEdit::textEdited, this, mark);
 
     connect(m_startDate, &QDateEdit::dateChanged, this, mark);
+    connect(m_startDate, &QDateEdit::dateChanged, this, &GeneralInfoPage::updateAgeLabel);
     connect(m_consentSubjectDate, &QDateEdit::dateChanged, this, mark);
     connect(m_consentInvestigatorDate, &QDateEdit::dateChanged, this, mark);
 
@@ -370,6 +381,7 @@ void GeneralInfoPage::connectSignals()
 
     connect(m_gender, &QComboBox::currentIndexChanged, this, mark);
     connect(m_occupation, &QComboBox::currentIndexChanged, this, mark);
+    connect(m_occupationOther, &QLineEdit::textEdited, this, mark);
     connect(m_occupationType, &QComboBox::currentIndexChanged, this, mark);
     connect(m_marital, &QComboBox::currentIndexChanged, this, mark);
     connect(m_caseSource, &QComboBox::currentIndexChanged, this, mark);
@@ -391,8 +403,11 @@ void GeneralInfoPage::connectSignals()
     for (auto it = m_coresidentChecks.cbegin(); it != m_coresidentChecks.cend(); ++it) {
         QCheckBox *check = it.value();
         connect(check, &QCheckBox::toggled, this, [this, check]() {
-            if (!check->isChecked())
+            if (!check->isChecked()) {
+                updateConditionalRows();
+                markDirty();
                 return;
+            }
             const int code = m_coresidentChecks.key(check);
             if (code == 9) {
                 for (auto other = m_coresidentChecks.cbegin(); other != m_coresidentChecks.cend(); ++other) {
@@ -411,6 +426,29 @@ void GeneralInfoPage::connectSignals()
             markDirty();
         });
     }
+}
+
+void GeneralInfoPage::setEmbeddedData(const GeneralInfoData &data)
+{
+    m_headerLabel->hide();
+    m_reloadButton->hide();
+    m_saveButton->hide();
+    m_submitButton->hide();
+    m_statusLabel->clear();
+    m_name->setReadOnly(true);
+    m_data = data;
+    applyDataToUi(data);
+    setDirty(false);
+}
+
+bool GeneralInfoPage::collectValidated(bool forSubmit, GeneralInfoData &data)
+{
+    if (!runValidation(forSubmit))
+        return false;
+    data = collectDataFromUi();
+    data.dropHiddenConditionalAnswers();
+    m_statusLabel->clear();
+    return true;
 }
 
 void GeneralInfoPage::setContext(int patientId, int visitId)
@@ -525,6 +563,7 @@ void GeneralInfoPage::applyDataToUi(const GeneralInfoData &data)
     m_weight->setValue(data.weightKg.value_or(0.0));
     m_education->setValue(data.educationYears.value_or(-1));
     setComboCode(m_occupation, data.occupation);
+    m_occupationOther->setText(data.occupation == 5 ? data.occupationOther : QString());
     setComboCode(m_occupationType, data.occupationType);
     setComboCode(m_marital, data.maritalStatus);
     setComboCode(m_caseSource, data.caseSource);
@@ -575,6 +614,7 @@ GeneralInfoData GeneralInfoPage::collectDataFromUi() const
     data.weightKg = m_weight->value() > 0.0 ? std::optional<double>(m_weight->value()) : std::nullopt;
     data.educationYears = m_education->value() >= 0 ? std::optional<int>(m_education->value()) : std::nullopt;
     data.occupation = comboCode(m_occupation);
+    data.occupationOther = m_occupationOther->text().trimmed();
     data.occupationType = comboCode(m_occupationType);
     data.maritalStatus = comboCode(m_marital);
     data.caseSource = comboCode(m_caseSource);
@@ -641,7 +681,10 @@ QList<QPair<QWidget *, QString>> GeneralInfoPage::validate(bool forSubmit) const
     checkPhone(m_phone1, data.phone1, QStringLiteral("手机号码 1"));
     checkPhone(m_phone2, data.phone2, QStringLiteral("手机号码 2"));
 
-    if (data.consentSigned) {
+    if (forSubmit && data.occupation == 5 && data.occupationOther.isEmpty())
+        errors.append({m_occupationOther, QStringLiteral("A7 请填写具体职业")});
+
+    if (forSubmit && data.consentSigned) {
         if (data.consentSubjectSign.isEmpty())
             errors.append({m_consentSubjectSign, QStringLiteral("已签署知情同意：受访者签名必填")});
         if (!data.consentSubjectDate.isValid())
@@ -652,7 +695,7 @@ QList<QPair<QWidget *, QString>> GeneralInfoPage::validate(bool forSubmit) const
             errors.append({m_consentInvestigatorDate, QStringLiteral("已签署知情同意：主试签署日期必填")});
     }
 
-    if (data.livingArrangement == std::optional<int>(2)) {
+    if (forSubmit && data.livingArrangement == std::optional<int>(2)) {
         if (data.coresidents.isEmpty())
             errors.append({m_coresidentContainer, QStringLiteral("A9.1 为“与家人同住”时，A9.2 同住人员至少选择一项")});
         if (data.coresidents.contains(5) && data.coresidentsOther.isEmpty())
@@ -683,8 +726,10 @@ bool GeneralInfoPage::runValidation(bool forSubmit)
     for (const auto &error : errors)
         messages.append(QStringLiteral("· ") + error.second);
 
-    setStatus(QStringLiteral("请先处理 %1 处问题：\n%2").arg(errors.size()).arg(messages.join(QLatin1Char('\n'))), true);
+    setStatus(QStringLiteral("请处理 %1 处问题，首项为 %2").arg(errors.size()).arg(messages.first()), true);
     errors.first().first->setFocus();
+    if (auto *scroll = findChild<QScrollArea *>())
+        scroll->ensureWidgetVisible(errors.first().first);
     return false;
 }
 
@@ -731,8 +776,10 @@ void GeneralInfoPage::updateAgeLabel()
 
     GeneralInfoData probe;
     probe.birthDate = birth;
-    if (const std::optional<int> age = probe.age(); age.has_value())
-        m_ageLabel->setText(QStringLiteral("%1 岁（由出生日期自动计算，不单独保存）").arg(*age));
+    const QDate date = dateValue(m_startDate);
+    if (const auto age = probe.age(date.isValid() ? date : QDate::currentDate()); age.has_value())
+        m_ageLabel->setText(QStringLiteral("%1 岁（按%2计算）").arg(*age).arg(
+            date.isValid() ? QStringLiteral("开始日期") : QStringLiteral("今天")));
     else
         m_ageLabel->setText(QStringLiteral("出生日期无效，无法计算年龄"));
 }
@@ -741,6 +788,7 @@ void GeneralInfoPage::markDirty()
 {
     if (m_loading)
         return;
+    m_statusLabel->clear();
     setDirty(true);
 }
 
