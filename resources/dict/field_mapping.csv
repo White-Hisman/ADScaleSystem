@@ -933,10 +933,10 @@ structured_interview,主观认知下降结构性问卷,additional_cause,是否�
 structured_interview,主观认知下降结构性问卷,additional_fluctuation,认知表现是否存在明显波动？,response,choice,0,单实例：occurrence_key 取 default,,,
 structured_interview,主观认知下降结构性问卷,additional_onset,认知主诉的出现形式,response,choice,0,单实例：occurrence_key 取 default,,,
 structured_interview,主观认知下降结构性问卷,additional_progress,认知损害的进展特点,response,choice,0,单实例：occurrence_key 取 default,,,
-stt,形状连线测验,a_practice_elapsed,A 练习耗时,response,duration,0,单实例：occurrence_key 取 default,,,
-stt,形状连线测验,a_test_elapsed,A 正式耗时,response,duration,1,单实例：occurrence_key 取 default,,,
-stt,形状连线测验,b_practice_elapsed,B 练习耗时,response,duration,0,单实例：occurrence_key 取 default,,,
-stt,形状连线测验,b_test_elapsed,B 正式耗时,response,duration,1,单实例：occurrence_key 取 default,,,
+stt,形状连线测验,a_practice_elapsed,A 练习耗时,response,duration,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 STT 练习/正式耗时的内部编码、计时结构或存储字段
+stt,形状连线测验,a_test_elapsed,A 正式耗时,response,duration,1,单实例：occurrence_key 取 default,,,待实现：当前未提供 STT 练习/正式耗时的内部编码、计时结构或存储字段
+stt,形状连线测验,b_practice_elapsed,B 练习耗时,response,duration,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 STT 练习/正式耗时的内部编码、计时结构或存储字段
+stt,形状连线测验,b_test_elapsed,B 正式耗时,response,duration,1,单实例：occurrence_key 取 default,,,待实现：当前未提供 STT 练习/正式耗时的内部编码、计时结构或存储字段
 vft,动物词语流畅性,animals[seconds_01_15].words,动物名称原答 / 1–15 秒 / 按口述顺序逐词记录,response,texts,1,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 VFT 分段词语原答、正确词数或评分的内部编码与存储结构
 vft,动物词语流畅性,animals[seconds_16_30].words,动物名称原答 / 16–30 秒 / 按口述顺序逐词记录,response,texts,1,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 VFT 分段词语原答、正确词数或评分的内部编码与存储结构
 vft,动物词语流畅性,animals[seconds_31_45].words,动物名称原答 / 31–45 秒 / 按口述顺序逐词记录,response,texts,1,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 VFT 分段词语原答、正确词数或评分的内部编码与存储结构
