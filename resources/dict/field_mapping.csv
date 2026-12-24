@@ -653,34 +653,34 @@ logical_memory,逻辑记忆测试,immediate_story_score,即时回忆故事单元
 logical_memory,逻辑记忆测试,immediate_theme_score,即时回忆主题单元得分,derived,number,0,单实例：occurrence_key 取 default,,,
 logical_memory,逻辑记忆测试,delayed_theme_score,延迟回忆主题单元得分,derived,number,0,单实例：occurrence_key 取 default,,,
 logical_memory,逻辑记忆测试,delayed_result,最终得分（30 分钟后正确回忆的故事单元数，满分 25 分）,derived,number,1,单实例：occurrence_key 取 default,,,
-mes,记忆与执行功能量表（MES）,learning[n1].points,三轮句子学习 / 第 1 轮正确要点 / 正确要点,response,choices,1,多实例：occurrence_key 取 1..n，无前导零,,,
-mes,记忆与执行功能量表（MES）,learning[n2].points,三轮句子学习 / 第 2 轮正确要点 / 正确要点,response,choices,0,多实例：occurrence_key 取 1..n，无前导零,,,
-mes,记忆与执行功能量表（MES）,learning[n3].points,三轮句子学习 / 第 3 轮正确要点 / 正确要点,response,choices,0,多实例：occurrence_key 取 1..n，无前导零,,,
-mes,记忆与执行功能量表（MES）,kitchen_words,30 秒内的全部原答,response,texts,0,单实例：occurrence_key 取 default,,,
-mes,记忆与执行功能量表（MES）,kitchen_score,厨房词语流畅性得分,response,number,0,单实例：occurrence_key 取 default,,,
-mes,记忆与执行功能量表（MES）,conflict_errors,矛盾刺激错误位置,response,choices,0,单实例：occurrence_key 取 default,,,
-mes,记忆与执行功能量表（MES）,short_points,第 4 次回忆正确要点,response,choices,0,单实例：occurrence_key 取 default,,,
-mes,记忆与执行功能量表（MES）,stop_errors,敲／不敲错误位置,response,choices,0,单实例：occurrence_key 取 default,,,
-mes,记忆与执行功能量表（MES）,long_points,第 5 次回忆正确要点,response,choices,0,单实例：occurrence_key 取 default,,,
-mes,记忆与执行功能量表（MES）,n1_score,第 1 轮学习得分,derived,number,1,单实例：occurrence_key 取 default,,,
-mes,记忆与执行功能量表（MES）,n2_score,第 2 轮学习得分,derived,number,0,单实例：occurrence_key 取 default,,,
-mes,记忆与执行功能量表（MES）,n3_score,第 3 轮学习得分,derived,number,0,单实例：occurrence_key 取 default,,,
-mes,记忆与执行功能量表（MES）,conflict_score,矛盾刺激得分,derived,number,0,单实例：occurrence_key 取 default,,,
-mes,记忆与执行功能量表（MES）,short_score,短延迟回忆得分,derived,number,0,单实例：occurrence_key 取 default,,,
-mes,记忆与执行功能量表（MES）,touch_right_score,拇指连续触四指尖（右手）得分,derived,number,0,单实例：occurrence_key 取 default,,,
-mes,记忆与执行功能量表（MES）,touch_left_score,拇指连续触四指尖（左手）得分,derived,number,0,单实例：occurrence_key 取 default,,,
-mes,记忆与执行功能量表（MES）,scissors_right_score,剪刀状（右手）得分,derived,number,0,单实例：occurrence_key 取 default,,,
-mes,记忆与执行功能量表（MES）,scissors_left_score,剪刀状（左手）得分,derived,number,0,单实例：occurrence_key 取 default,,,
-mes,记忆与执行功能量表（MES）,tube_right_score,眼前—同侧耳—嘴前（右手）得分,derived,number,0,单实例：occurrence_key 取 default,,,
-mes,记忆与执行功能量表（MES）,tube_left_score,眼前—同侧耳—嘴前（左手）得分,derived,number,0,单实例：occurrence_key 取 default,,,
-mes,记忆与执行功能量表（MES）,cross_right_score,画十字（右手）得分,derived,number,0,单实例：occurrence_key 取 default,,,
-mes,记忆与执行功能量表（MES）,cross_left_score,画十字（左手）得分,derived,number,0,单实例：occurrence_key 取 default,,,
-mes,记忆与执行功能量表（MES）,fist_right_score,握拳—掌缘—平放（右手）得分,derived,number,0,单实例：occurrence_key 取 default,,,
-mes,记忆与执行功能量表（MES）,fist_left_score,握拳—掌缘—平放（左手）得分,derived,number,0,单实例：occurrence_key 取 default,,,
-mes,记忆与执行功能量表（MES）,gestures_score,左右手动作小计,derived,number,0,单实例：occurrence_key 取 default,,,
-mes,记忆与执行功能量表（MES）,stop_score,敲／不敲得分,derived,number,0,单实例：occurrence_key 取 default,,,
-mes,记忆与执行功能量表（MES）,long_score,长延迟回忆得分,derived,number,0,单实例：occurrence_key 取 default,,,
-mes,记忆与执行功能量表（MES）,total_score,MES 总分,derived,number,1,单实例：occurrence_key 取 default,,,
+mes,记忆与执行功能量表（MES）,learning[n1].points,三轮句子学习 / 第 1 轮正确要点 / 正确要点,response,choices,1,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 MES 句子学习、厨房词语、矛盾刺激、动作手势、延迟回忆、派生计分或总分的内部编码与存储结构
+mes,记忆与执行功能量表（MES）,learning[n2].points,三轮句子学习 / 第 2 轮正确要点 / 正确要点,response,choices,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 MES 句子学习、厨房词语、矛盾刺激、动作手势、延迟回忆、派生计分或总分的内部编码与存储结构
+mes,记忆与执行功能量表（MES）,learning[n3].points,三轮句子学习 / 第 3 轮正确要点 / 正确要点,response,choices,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 MES 句子学习、厨房词语、矛盾刺激、动作手势、延迟回忆、派生计分或总分的内部编码与存储结构
+mes,记忆与执行功能量表（MES）,kitchen_words,30 秒内的全部原答,response,texts,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 MES 句子学习、厨房词语、矛盾刺激、动作手势、延迟回忆、派生计分或总分的内部编码与存储结构
+mes,记忆与执行功能量表（MES）,kitchen_score,厨房词语流畅性得分,response,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 MES 句子学习、厨房词语、矛盾刺激、动作手势、延迟回忆、派生计分或总分的内部编码与存储结构
+mes,记忆与执行功能量表（MES）,conflict_errors,矛盾刺激错误位置,response,choices,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 MES 句子学习、厨房词语、矛盾刺激、动作手势、延迟回忆、派生计分或总分的内部编码与存储结构
+mes,记忆与执行功能量表（MES）,short_points,第 4 次回忆正确要点,response,choices,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 MES 句子学习、厨房词语、矛盾刺激、动作手势、延迟回忆、派生计分或总分的内部编码与存储结构
+mes,记忆与执行功能量表（MES）,stop_errors,敲／不敲错误位置,response,choices,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 MES 句子学习、厨房词语、矛盾刺激、动作手势、延迟回忆、派生计分或总分的内部编码与存储结构
+mes,记忆与执行功能量表（MES）,long_points,第 5 次回忆正确要点,response,choices,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 MES 句子学习、厨房词语、矛盾刺激、动作手势、延迟回忆、派生计分或总分的内部编码与存储结构
+mes,记忆与执行功能量表（MES）,n1_score,第 1 轮学习得分,derived,number,1,单实例：occurrence_key 取 default,,,待实现：当前未提供 MES 句子学习、厨房词语、矛盾刺激、动作手势、延迟回忆、派生计分或总分的内部编码与存储结构
+mes,记忆与执行功能量表（MES）,n2_score,第 2 轮学习得分,derived,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 MES 句子学习、厨房词语、矛盾刺激、动作手势、延迟回忆、派生计分或总分的内部编码与存储结构
+mes,记忆与执行功能量表（MES）,n3_score,第 3 轮学习得分,derived,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 MES 句子学习、厨房词语、矛盾刺激、动作手势、延迟回忆、派生计分或总分的内部编码与存储结构
+mes,记忆与执行功能量表（MES）,conflict_score,矛盾刺激得分,derived,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 MES 句子学习、厨房词语、矛盾刺激、动作手势、延迟回忆、派生计分或总分的内部编码与存储结构
+mes,记忆与执行功能量表（MES）,short_score,短延迟回忆得分,derived,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 MES 句子学习、厨房词语、矛盾刺激、动作手势、延迟回忆、派生计分或总分的内部编码与存储结构
+mes,记忆与执行功能量表（MES）,touch_right_score,拇指连续触四指尖（右手）得分,derived,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 MES 句子学习、厨房词语、矛盾刺激、动作手势、延迟回忆、派生计分或总分的内部编码与存储结构
+mes,记忆与执行功能量表（MES）,touch_left_score,拇指连续触四指尖（左手）得分,derived,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 MES 句子学习、厨房词语、矛盾刺激、动作手势、延迟回忆、派生计分或总分的内部编码与存储结构
+mes,记忆与执行功能量表（MES）,scissors_right_score,剪刀状（右手）得分,derived,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 MES 句子学习、厨房词语、矛盾刺激、动作手势、延迟回忆、派生计分或总分的内部编码与存储结构
+mes,记忆与执行功能量表（MES）,scissors_left_score,剪刀状（左手）得分,derived,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 MES 句子学习、厨房词语、矛盾刺激、动作手势、延迟回忆、派生计分或总分的内部编码与存储结构
+mes,记忆与执行功能量表（MES）,tube_right_score,眼前—同侧耳—嘴前（右手）得分,derived,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 MES 句子学习、厨房词语、矛盾刺激、动作手势、延迟回忆、派生计分或总分的内部编码与存储结构
+mes,记忆与执行功能量表（MES）,tube_left_score,眼前—同侧耳—嘴前（左手）得分,derived,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 MES 句子学习、厨房词语、矛盾刺激、动作手势、延迟回忆、派生计分或总分的内部编码与存储结构
+mes,记忆与执行功能量表（MES）,cross_right_score,画十字（右手）得分,derived,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 MES 句子学习、厨房词语、矛盾刺激、动作手势、延迟回忆、派生计分或总分的内部编码与存储结构
+mes,记忆与执行功能量表（MES）,cross_left_score,画十字（左手）得分,derived,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 MES 句子学习、厨房词语、矛盾刺激、动作手势、延迟回忆、派生计分或总分的内部编码与存储结构
+mes,记忆与执行功能量表（MES）,fist_right_score,握拳—掌缘—平放（右手）得分,derived,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 MES 句子学习、厨房词语、矛盾刺激、动作手势、延迟回忆、派生计分或总分的内部编码与存储结构
+mes,记忆与执行功能量表（MES）,fist_left_score,握拳—掌缘—平放（左手）得分,derived,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 MES 句子学习、厨房词语、矛盾刺激、动作手势、延迟回忆、派生计分或总分的内部编码与存储结构
+mes,记忆与执行功能量表（MES）,gestures_score,左右手动作小计,derived,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 MES 句子学习、厨房词语、矛盾刺激、动作手势、延迟回忆、派生计分或总分的内部编码与存储结构
+mes,记忆与执行功能量表（MES）,stop_score,敲／不敲得分,derived,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 MES 句子学习、厨房词语、矛盾刺激、动作手势、延迟回忆、派生计分或总分的内部编码与存储结构
+mes,记忆与执行功能量表（MES）,long_score,长延迟回忆得分,derived,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 MES 句子学习、厨房词语、矛盾刺激、动作手势、延迟回忆、派生计分或总分的内部编码与存储结构
+mes,记忆与执行功能量表（MES）,total_score,MES 总分,derived,number,1,单实例：occurrence_key 取 default,,,待实现：当前未提供 MES 句子学习、厨房词语、矛盾刺激、动作手势、延迟回忆、派生计分或总分的内部编码与存储结构
 mmse,简明精神状态检查（MMSE）,score_01,哪一年？,response,number,1,单实例：occurrence_key 取 default,,,待实现：当前 MMSE 模型仅提供 orientation/memory/attention/language 聚合值及 calcScore()，未提供逐题答案或总分存储字段
 mmse,简明精神状态检查（MMSE）,score_02,什么季节？,response,number,0,单实例：occurrence_key 取 default,,,待实现：当前 MMSE 模型仅提供 orientation/memory/attention/language 聚合值及 calcScore()，未提供逐题答案或总分存储字段
 mmse,简明精神状态检查（MMSE）,score_03,几月份？,response,number,0,单实例：occurrence_key 取 default,,,待实现：当前 MMSE 模型仅提供 orientation/memory/attention/language 聚合值及 calcScore()，未提供逐题答案或总分存储字段
