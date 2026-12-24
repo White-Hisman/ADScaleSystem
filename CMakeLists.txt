@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.19)
 
 project(ADScaleSystem
-    VERSION 0.3.0
+    VERSION 0.5.0
     LANGUAGES CXX
 )
 
@@ -10,7 +10,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTOUIC ON)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets Test)
+# Sql：C 的数据层使用 QSqlDatabase / QSqlQuery（SQLite 驱动随 Qt 提供）。
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets Test Sql)
 
 qt_standard_project_setup()
 
@@ -59,6 +60,10 @@ set(APP_SOURCES
 
 # D 负责的临床资料与量表模块：IModule 适配层 + 一般资料页面初版。
 set(CLINICAL_SOURCES
+    src/scales/clinical/ClinicalDictionary.cpp
+    src/scales/clinical/ClinicalDictionary.h
+    src/scales/clinical/ClinicalAnswers.cpp
+    src/scales/clinical/ClinicalAnswers.h
     src/scales/clinical/ClinicalModule.h
     src/scales/clinical/ClinicalModule.cpp
     src/scales/clinical/ClinicalRecordStore.cpp
@@ -125,6 +130,22 @@ set(FORM_THEME_SOURCES
     src/ui/widgets/CommonWidgets.cpp
 )
 
+# C 负责的数据层：SQLite 连接、基础管理表 DAO、统一结果表写入层。
+# schema.sql 与 scale_schema.sql 通过 Qt 资源编译进可执行文件，运行期以
+# ":/db/..." 读取，不依赖当前工作目录。
+set(DATA_SOURCES
+    src/data/DbConnection.h
+    src/data/DbConnection.cpp
+    src/data/Dao.h
+    src/data/Dao.cpp
+    src/data/scale_records.h
+    src/data/ScaleStore.h
+    src/data/ScaleStore.cpp
+)
+
+# E 负责的神经心理量表静态库：保持主窗口与量表页面解耦。
+add_subdirectory(src/scales/neuropsych)
+
 qt_add_executable(ADScaleSystem
     WIN32
     MACOSX_BUNDLE
@@ -137,6 +158,7 @@ qt_add_executable(ADScaleSystem
     ${CLINICAL_SOURCES}
     ${PATIENT_UI_SOURCES}
     ${FORM_SOURCES}
+    ${DATA_SOURCES}
 )
 
 qt_add_resources(ADScaleSystem "app_resources"
@@ -145,10 +167,24 @@ qt_add_resources(ADScaleSystem "app_resources"
     FILES resources/styles/app.qss
 )
 
+qt_add_resources(ADScaleSystem "clinical_mapping"
+    PREFIX "/"
+    BASE resources
+    FILES resources/dict/field_mapping.csv
+)
+
 qt_add_resources(ADScaleSystem "app_dictionary"
     PREFIX "/"
     BASE resources
     FILES resources/dict/fields.csv
+)
+
+# 数据层脚本：本地启动初始化脚本 + 统一结果表一次性安装脚本。
+qt_add_resources(ADScaleSystem "data_resources"
+    PREFIX "/db"
+    BASE src/data
+    FILES src/data/schema.sql
+    FILES src/data/scale_schema.sql
 )
 
 target_include_directories(ADScaleSystem
@@ -161,6 +197,8 @@ target_link_libraries(ADScaleSystem
     PRIVATE
         Qt::Core
         Qt::Widgets
+        Qt::Sql
+        e_neuropsych
 )
 
 # Windows 下构建后自动把 Qt 与编译器运行库复制到 exe 同目录。
@@ -197,6 +235,7 @@ source_group("Domain" FILES ${DOMAIN_SOURCES})
 source_group("Services" FILES ${SERVICE_SOURCES})
 source_group("App" FILES ${APP_SOURCES})
 source_group("Scales/Clinical (D)" FILES ${CLINICAL_SOURCES})
+source_group("Data (C)" FILES ${DATA_SOURCES})
 
 # ---------------------------------------------------------------------------
 # D 模块（临床资料与临床量表）独立自测目标
@@ -445,7 +484,97 @@ target_link_libraries(ADScaleFormsUiTest
         Qt::Test
 )
 
+# ---------------------------------------------------------------------------
+# C 模块第三阶段交付物：数据层自测执行器
+# 临时目录真实建库，跑增删改查、幂等重启与基础管理表往返；退出码 0 即通过。
+# ---------------------------------------------------------------------------
+qt_add_executable(DbSelfTest
+    src/data/db_selftest.cpp
+    ${DATA_SOURCES}
+)
+
+qt_add_resources(DbSelfTest "db_test_resources"
+    PREFIX "/db"
+    BASE src/data
+    FILES src/data/schema.sql
+)
+
+target_include_directories(DbSelfTest PRIVATE src)
+
+target_link_libraries(DbSelfTest
+    PRIVATE
+        Qt::Core
+        Qt::Sql
+)
+
+# ---------------------------------------------------------------------------
+# C 模块第四五阶段交付物：量表结果写入层自测执行器
+# 覆盖草稿不入库、首次生效、幂等重试、更正 revision 递增、作废级联、
+# 缺失值落库与本地会话元数据；退出码 0 即通过。
+# ---------------------------------------------------------------------------
+qt_add_executable(ScaleStoreSelfTest
+    src/data/scale_store_selftest.cpp
+    ${DATA_SOURCES}
+)
+
+qt_add_resources(ScaleStoreSelfTest "scale_test_resources"
+    PREFIX "/db"
+    BASE src/data
+    FILES src/data/schema.sql
+    FILES src/data/scale_schema.sql
+)
+
+target_include_directories(ScaleStoreSelfTest PRIVATE src)
+
+target_link_libraries(ScaleStoreSelfTest
+    PRIVATE
+        Qt::Core
+        Qt::Sql
+)
+
+# ---------------------------------------------------------------------------
+# E 模块 ESS 统一答案适配层测试：读取 tests/data/ess_cases.json，
+# 逐例核对适配层的状态映射、结果行、上下文与往返转换。
+# 只依赖 Qt Core，不链接 Widgets 或完整 E 模块。
+# ---------------------------------------------------------------------------
+qt_add_executable(EssAnswerSelfTest
+    src/scales/neuropsych/ess/EssAnswerSelfTest.cpp
+    src/scales/neuropsych/ess/EssAnswerAdapter.cpp
+    src/scales/neuropsych/ess/EssData.cpp
+    src/ui/forms/FieldSpec.cpp
+    src/ui/forms/AnswerValue.cpp
+)
+
+target_include_directories(EssAnswerSelfTest PRIVATE src)
+
+target_link_libraries(EssAnswerSelfTest PRIVATE Qt::Core)
+
+target_compile_definitions(EssAnswerSelfTest
+    PRIVATE
+        ESS_CASES="${CMAKE_CURRENT_SOURCE_DIR}/tests/data/ess_cases.json"
+        ESS_FIELDS="${CMAKE_CURRENT_SOURCE_DIR}/resources/dict/fields.csv"
+)
+
 include(GNUInstallDirs)
+
+# D：用真实临床页面、字典和 ScaleStore 验证草稿、提交与回读。
+qt_add_executable(ClinicalIntegrationSelfTest
+    tests/clinical/ClinicalIntegrationSelfTest.cpp
+    ${CLINICAL_SOURCES} ${SCALEFORM_SOURCES} ${DATA_SOURCES}
+    ${COMMON_SOURCES} ${SERVICE_SOURCES}
+    src/app/modulecontext.cpp src/app/modulecontext.h
+    src/ui/forms/FieldSpec.cpp src/ui/forms/AnswerValue.cpp
+)
+qt_add_resources(ClinicalIntegrationSelfTest "clinical_test_dict"
+    PREFIX "/" BASE resources
+    FILES resources/dict/fields.csv resources/dict/field_mapping.csv
+)
+qt_add_resources(ClinicalIntegrationSelfTest "clinical_test_db"
+    PREFIX "/db" BASE src/data
+    FILES src/data/schema.sql src/data/scale_schema.sql
+)
+target_include_directories(ClinicalIntegrationSelfTest PRIVATE src)
+target_link_libraries(ClinicalIntegrationSelfTest PRIVATE Qt::Widgets Qt::Sql)
 
 install(TARGETS ADScaleSystem
     BUNDLE DESTINATION .

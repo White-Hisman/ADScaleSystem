@@ -9,6 +9,7 @@
 
 class QAbstractButton;
 class QCheckBox;
+class QComboBox;
 class QDateEdit;
 class QDoubleSpinBox;
 class QLabel;
@@ -72,6 +73,7 @@ private:
     {
         QWidget *container = nullptr;
         QWidget *control = nullptr;
+        QComboBox *missing = nullptr;
         QLabel *error = nullptr;
         QList<QAbstractButton *> buttons; // 单选 / 多选
         QDoubleSpinBox *number = nullptr;

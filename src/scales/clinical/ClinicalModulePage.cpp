@@ -4,11 +4,10 @@
 #include "common/appsettings.h"
 #include "generalinfo/GeneralInfoPage.h"
 #include "scaleform/ScaleFormWidget.h"
-#include "scaleform/ScaleLibrary.h"
+#include "ClinicalDictionary.h"
 #include "services/servicecontracts.h"
 
 #include <QComboBox>
-#include <QDir>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
@@ -18,7 +17,6 @@
 #include <QScrollBar>
 #include <QSignalBlocker>
 #include <QStackedWidget>
-#include <QStandardPaths>
 #include <QTabBar>
 #include <QVBoxLayout>
 
@@ -27,8 +25,7 @@ namespace ads {
 ClinicalModulePage::ClinicalModulePage(ModuleContext *context, QWidget *parent)
     : QWidget(parent)
     , m_context(context)
-    , m_store(QDir(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation))
-                  .filePath("clinical-demo-v1"))
+    , m_store(context->service<IAssessmentService>())
 {
     setObjectName("clinicalModulePage");
     auto *layout = new QVBoxLayout(this);
@@ -47,7 +44,8 @@ ClinicalModulePage::ClinicalModulePage(ModuleContext *context, QWidget *parent)
     auto *refresh = new QPushButton(tr("刷新随访"));
     header->addWidget(refresh);
     layout->addLayout(header);
-    auto *notice = new QLabel(tr("演示模式 · 记录仅保存在本机，请使用虚构资料。提交后可在此回看。"));
+    auto *notice = new QLabel(tr("仅使用虚构资料。草稿保存在本地，提交后写入统一结果库。基线请先保存既往史和个人史，再回一般资料提交。"));
+    notice->setWordWrap(true);
     notice->setObjectName("hint");
     notice->setWordWrap(true);
     layout->addWidget(notice);
@@ -76,11 +74,9 @@ ClinicalModulePage::ClinicalModulePage(ModuleContext *context, QWidget *parent)
                 : tr("已答 %1 / %2").arg(n).arg(count));
         });
     };
-    addScale(clinical::pastHistoryDefinition());
-    addScale(clinical::personalHistoryDefinition());
-    addScale(clinical::scdq9Definition());
-    addScale(clinical::hamdDefinition());
-    addScale(clinical::hamaDefinition());
+    const auto &dict = clinical::ClinicalDictionary::instance();
+    for (const auto &form : dict.forms)
+        addScale(form);
     layout->addWidget(m_tabs);
 
     auto *people = new QHBoxLayout;
@@ -92,6 +88,7 @@ ClinicalModulePage::ClinicalModulePage(ModuleContext *context, QWidget *parent)
     people->addWidget(m_respondent);
     people->addWidget(new QLabel(tr("录入者")));
     m_operator = new QLineEdit;
+    m_operator->setObjectName("clinicalOperator");
     m_operator->setAccessibleName(tr("录入者"));
     m_operator->setPlaceholderText(tr("姓名或工号"));
     people->addWidget(m_operator, 1);
@@ -193,7 +190,11 @@ void ClinicalModulePage::openRecord()
     m_pages->setCurrentIndex(m_tabIndex);
     m_form = qobject_cast<clinical::ScaleFormWidget *>(m_pages->currentWidget());
     const QString code = m_form ? m_form->definition().code : QStringLiteral("GENERAL");
-    const bool professional = code == "HAMD" || code == "HAMA";
+    const bool professional = code == "HAMD" || code == "HAMA" || code == "EXAM_DIAGNOSIS";
+    const bool part = code == "PAST_HISTORY" || code == "PERSONAL_HISTORY";
+    m_submit->setVisible(!part);
+    m_submit->setText(code == "GENERAL" ? tr("提交三页基线资料") : tr("提交"));
+    m_save->setText(part ? tr("保存本页草稿") : tr("保存草稿"));
     m_slot->setVisible(code == "HAMD");
     m_assessor->setVisible(professional);
     m_assessorLabel->setVisible(professional);
@@ -213,7 +214,7 @@ void ClinicalModulePage::openRecord()
     }
     const auto &entry = m_encounters.at(m_visitIndex);
     m_key = {entry.patient.hospitalId, entry.patient.uuid, entry.visit.uuid, code,
-             code == "HAMD" ? m_slotIndex + 1 : 1};
+             code == "HAMD" ? m_slotIndex + 1 : 1, entry.visit.date};
     QString error;
     if (!m_store.load(m_key, m_record, error)) {
         showMessage(error, true);
@@ -229,7 +230,7 @@ void ClinicalModulePage::openRecord()
     const int role = professional ? int(RespondentType::Clinician)
                                   : fresh ? int(RespondentType::Patient) : m_record.respondent.toInt();
     m_respondent->setCurrentIndex(m_respondent->findData(role));
-    m_respondent->setEnabled(editable && !professional && code != "SCD_Q9");
+    m_respondent->setEnabled(editable && !professional && code != "SCD_Q9" && code != "GDS" && code != "SCENARIO");
     m_operator->setEnabled(editable);
     m_assessor->setEnabled(editable);
 
@@ -302,8 +303,9 @@ void ClinicalModulePage::save(bool submit)
         next.answers = data.toFieldMap();
     }
     if (submit) {
-        QString prompt = tr("确认提交 %1 的《%2》？提交后本机记录将只读。")
-            .arg(m_encounters.at(m_visitIndex).patient.name, m_tabs->tabText(m_tabIndex));
+        const auto title = m_form ? m_tabs->tabText(m_tabIndex) : tr("一般资料、既往史和个人史");
+        QString prompt = tr("确认提交 %1 的《%2》？提交后写入统一结果库并锁定。")
+            .arg(m_encounters.at(m_visitIndex).patient.name, title);
         if (m_form && !m_form->consistencyWarnings().isEmpty())
             prompt += "\n" + m_form->consistencyWarnings().first().message;
         if (QMessageBox::question(this, tr("确认提交"), prompt, QMessageBox::Yes | QMessageBox::No,
@@ -321,9 +323,17 @@ void ClinicalModulePage::save(bool submit)
         openRecord();
         return;
     }
-    if (m_form)
+    if (m_form) {
         m_form->markSaved();
-    else
+        if (m_key.scale == "PAST_HISTORY" || m_key.scale == "PERSONAL_HISTORY") {
+            const auto missing = m_form->validate(true);
+            if (!missing.isEmpty()) {
+                m_form->showIssues(missing);
+                showMessage(tr("草稿已保存。提交基线前，本页还有 %1 项待补充。").arg(missing.size()));
+                return;
+            }
+        }
+    } else
         m_general->setEmbeddedData(clinical::GeneralInfoData::fromFieldMap(next.answers));
     showRecordStatus();
 }
@@ -332,7 +342,7 @@ void ClinicalModulePage::showRecordStatus()
 {
     if (m_record.submitted.isValid())
         showMessage(tr("已提交 · %1 · 只读").arg(m_record.submitted.toLocalTime().toString("yyyy-MM-dd HH:mm")));
-    else if (m_record.updated.isValid())
+    else if (m_record.created.isValid() && m_record.updated.isValid())
         showMessage(tr("草稿已保存 · %1").arg(m_record.updated.toLocalTime().toString("yyyy-MM-dd HH:mm")));
     else
         showMessage(tr("未开始"));
