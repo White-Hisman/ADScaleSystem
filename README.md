@@ -182,3 +182,8 @@ ctest --test-dir build --output-on-failure
 
 项目处于开发阶段。实际已完成的功能、数据库位置、构建参数和测试命令应随着开发进度更新本文件。
 
+当前进度：
+
+- E · 神经心理：ESS（SC16）录入页面初版已接入导航，覆盖 未开始 → 草稿 → 已提交 状态流转、总分计算与提交后只读；MMSE、CDR、ADAS‑Cog 等量表待后续补齐。
+- 数据仍为内存演示模式（`settings.setDemoMode(true)`），尚未接入 SQLite 与患者/随访上下文。
+

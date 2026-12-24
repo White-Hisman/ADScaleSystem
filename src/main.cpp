@@ -5,12 +5,17 @@
 #include "app/placeholdermodule.h"
 #include "common/appconstants.h"
 #include "common/appsettings.h"
+#include "data/DbConnection.h"
+#include "data/ScaleStore.h"
 #include "scales/clinical/ClinicalModule.h"
+#include "scales/neuropsych/e_neuropsych_module.h"
 #include "services/demoservices.h"
 #include "ui/patient/PatientModule.h"
 
 #include <QApplication>
+#include <QDebug>
 #include <QDir>
+#include <QFile>
 #include <QFont>
 #include <QStandardPaths>
 
@@ -52,8 +57,11 @@ void registerModules(ads::ModuleRegistry *registry)
     // 真实模块在占位模块之后注册：同 id 覆盖占位，导航顺序保持不变。
     // B：患者管理（界面完成，待接入数据库）。
     registry->registerModule(new ads::PatientModule());
-    // D：临床资料与量表（第三阶段交付一般资料页面初版）。
+    // D：临床资料与量表（第四阶段交付一般资料、既往史、个人史、SCD-Q9、HAMD、HAMA）。
     registry->registerModule(new ads::ClinicalModule());
+    // E：神经心理量表（第五阶段交付 ESS 页面与统一答案适配层）。
+    // 模块 id 统一为 scale-neuro，覆盖上方占位入口，导航中不出现重复项。
+    registry->registerModule(new ads::ENeuropsychModule());
 }
 
 // 注册演示服务。C 的真实数据访问实现注册同名接口后会自动覆盖这些演示服务。
@@ -74,14 +82,37 @@ int main(int argc, char *argv[])
     QCoreApplication::setApplicationName(QString::fromLatin1(ads::kApplicationName));
     QCoreApplication::setApplicationVersion(QString::fromLatin1(ads::kApplicationVersion));
 
-    // 统一的界面字体，避免不同平台默认字体差异过大。
+    // 统一的界面字体与全局样式表，避免不同平台默认字体差异过大，
+    // 并保证患者管理、临床资料、神经心理量表与通用表单控件页面风格一致。
     QFont font = app.font();
     if (!font.family().isEmpty()) {
         app.setFont(font);
     }
+    QFile qss(QStringLiteral(":/styles/app.qss"));
+    if (qss.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        app.setStyleSheet(QString::fromUtf8(qss.readAll()));
+        qss.close();
+    }
+
+    // 启动期一次性安装统一结果表：本地基础表仍由 DbConnection 的幂等
+    // schema.sql 初始化；发布包 sqlite.sql 由 ScaleStore 按"两表均已存在
+    // 则跳过"的幂等保护执行，不并入 schema.sql，不重复建表。
+    const QString dbPath =
+        QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation)
+        + QStringLiteral("/") + QString::fromLatin1(ads::kDefaultDatabaseFileName);
+    ads::DbConnection &db = ads::DbConnection::instance();
+    if (db.open(dbPath)) {
+        QString schemaError;
+        ads::ScaleStore store;
+        if (!store.installUnifiedSchema(&schemaError)) {
+            qWarning() << "[db] 统一结果表安装失败：" << schemaError;
+        }
+    } else {
+        qWarning() << "[db] 本地数据库初始化失败：" << db.lastError();
+    }
 
     ads::AppSettings settings;
-    settings.setDemoMode(true); // 第三阶段：尚未接入 SQLite，明确处于演示模式
+    settings.setDemoMode(true); // 量表页面仍为演示模式，统一结果表已就绪
 
     ads::ModuleContext context;
     context.setSettings(&settings);
