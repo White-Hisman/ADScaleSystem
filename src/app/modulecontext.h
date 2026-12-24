@@ -46,6 +46,14 @@ public:
 
     bool hasService(const char *interfaceName) const;
 
+    // 跨模块患者上下文（A 裁定 CO-07 / CO-18）：
+    // 从患者详情跳转到临床/量表录入页时，由调用方通过带参 requestActivation
+    // 设置当前患者，目标模块从其 createWidget(context) 中读取 currentPatientUuid()。
+    // 约定患者标识为 PatientRecord::uuid（与 AssessmentSession::patientId 等价）；
+    // 不使用 "moduleId:uuid" 字符串拼接形式。
+    void setCurrentPatientUuid(const QString &patientUuid);
+    QString currentPatientUuid() const;
+
 signals:
     // 主窗口连接此信号以切换页面。
     void activateModuleRequested(const QString &moduleId);
@@ -53,6 +61,7 @@ signals:
 
 public slots:
     void requestActivation(const QString &moduleId);
+    void requestActivation(const QString &moduleId, const QString &patientUuid);
     void requestStatusMessage(const QString &message);
 
 private:
@@ -62,6 +71,7 @@ private:
     AppSettings *m_settings = nullptr;
     ModuleRegistry *m_registry = nullptr;
     QHash<QString, QObject *> m_services;
+    QString m_currentPatientUuid;
 };
 
 } // namespace ads

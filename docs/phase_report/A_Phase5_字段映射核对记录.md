@@ -41,9 +41,11 @@
 
 | 分工侧 | 公共编码 | 表单数 | 字段数 | 覆盖核对 |
 | ------ | -------- | :----: | :----: | :------: |
-| D 侧 | `baseline_profile`、`present_illness`、`structured_interview`、`exam_diagnosis`、`scd_q9`、`hamd17`、`hama14`、`gds15`、`scenario` | 9 | 304 | ✅ 全部命中，均含 `core=1` |
-| E 侧 | `mmse`、`mocab`、`cdr`、`adas_cog`、`handedness`、`logical_memory`、`stt`、`avlt`、`vft`、`bnt`、`mes`、`faq`、`npi`、`ecog`、`psqi`、`rbdsq`、`ess` | 17 | 639 | ✅ 全部命中，均含 `core=1` |
+| D 侧 | `baseline_profile`、`present_illness`、`structured_interview`、`exam_diagnosis`、`scd_q9`、`hamd17`、`hama14`、`gds15`、`scenario` | 9 | 260 | ✅ 全部命中，均含 `core=1` |
+| E 侧 | `mmse`、`mocab`、`cdr`、`adas_cog`、`handedness`、`logical_memory`、`stt`、`avlt`、`vft`、`bnt`、`mes`、`faq`、`npi`、`ecog`、`psqi`、`rbdsq`、`ess` | 17 | 683 | ✅ 全部命中，均含 `core=1` |
 | 合计 | 去重后 26 个 | 26 | 943 | ✅ 与发布包完全对齐，无遗漏、无多余编码 |
+
+> **2026-12-24 复核修订（A）：** 原表误记 D 侧 304 行、E 侧 639 行（两者合计虽为 943，但与公共字典逐码统计不符）。按发布包 v1.0.0 `fields.csv` 与仓库 `resources/dict/fields.csv` 逐行核对，D 侧 9 个编码实为 **260 行**、E 侧 17 个编码实为 **683 行**，合计仍为 943 行。本数字作为第六阶段映射验收范围书面确认依据，D/E 回填 `field_mapping.csv` 时不得按旧数字多认领或漏认领字段。
 
 ---
 
