@@ -812,40 +812,40 @@ npi,神经精神量表（NPI）,distress_total,总分（痛苦度）,derived,num
 present_illness,现病史,chief_complaint,主诉,response,text,1,单实例：occurrence_key 取 default,,,
 present_illness,现病史,cognitive_manifestations,认知障碍的表现（请举例）,response,text,1,单实例：occurrence_key 取 default,,,
 present_illness,现病史,bpsd,痴呆的精神行为症状（BPSD）,response,text,1,单实例：occurrence_key 取 default,,,
-psqi,匹茨堡睡眠质量指数量表（PSQI）,q1,过去 1 个月，你晚上通常几点上床睡觉？,response,time,1,单实例：occurrence_key 取 default,,,
-psqi,匹茨堡睡眠质量指数量表（PSQI）,q2,近 1 个月，从上床到睡着通常需要几分钟？,response,number,1,单实例：occurrence_key 取 default,,,
-psqi,匹茨堡睡眠质量指数量表（PSQI）,q3,过去 1 个月，你早上通常几点起床？,response,time,0,单实例：occurrence_key 取 default,,,
-psqi,匹茨堡睡眠质量指数量表（PSQI）,q4,近 1 个月，每晚通常实际睡了几小时？不包括躺在床上没睡着的时间。,response,duration,0,单实例：occurrence_key 取 default,,,
-psqi,匹茨堡睡眠质量指数量表（PSQI）,q5a,入睡困难（30 分钟内不能入睡）,response,choice,0,单实例：occurrence_key 取 default,,,
-psqi,匹茨堡睡眠质量指数量表（PSQI）,q5b,夜间易醒或早醒,response,choice,0,单实例：occurrence_key 取 default,,,
-psqi,匹茨堡睡眠质量指数量表（PSQI）,q5c,夜间去厕所,response,choice,0,单实例：occurrence_key 取 default,,,
-psqi,匹茨堡睡眠质量指数量表（PSQI）,q5d,呼吸不畅,response,choice,0,单实例：occurrence_key 取 default,,,
-psqi,匹茨堡睡眠质量指数量表（PSQI）,q5e,咳嗽或鼾声高,response,choice,0,单实例：occurrence_key 取 default,,,
-psqi,匹茨堡睡眠质量指数量表（PSQI）,q5f,感觉冷,response,choice,0,单实例：occurrence_key 取 default,,,
-psqi,匹茨堡睡眠质量指数量表（PSQI）,q5g,感觉热,response,choice,0,单实例：occurrence_key 取 default,,,
-psqi,匹茨堡睡眠质量指数量表（PSQI）,q5h,做噩梦,response,choice,0,单实例：occurrence_key 取 default,,,
-psqi,匹茨堡睡眠质量指数量表（PSQI）,q5i,疼痛不适,response,choice,0,单实例：occurrence_key 取 default,,,
-psqi,匹茨堡睡眠质量指数量表（PSQI）,q5j,其它影响睡眠的事情,response,choice,0,单实例：occurrence_key 取 default,,,
-psqi,匹茨堡睡眠质量指数量表（PSQI）,q5j_description,请说明其他影响睡眠的事情,response,text,0,单实例：occurrence_key 取 default,,,
-psqi,匹茨堡睡眠质量指数量表（PSQI）,q6,近 1 个月，总的来说，你觉得睡眠质量怎么样？,response,choice,0,单实例：occurrence_key 取 default,,,
-psqi,匹茨堡睡眠质量指数量表（PSQI）,q7,近 1 个月，你多久用一次药物帮助睡眠？医生开的药和在药店买的药都算。,response,choice,0,单实例：occurrence_key 取 default,,,
-psqi,匹茨堡睡眠质量指数量表（PSQI）,q8,近 1 个月，你在开车、吃饭或参加社会活动时，多久会有一次难以保持清醒的情况？,response,choice,0,单实例：occurrence_key 取 default,,,
-psqi,匹茨堡睡眠质量指数量表（PSQI）,q9,近 1 个月，你做事情时有精力不足的情况吗？,response,choice,0,单实例：occurrence_key 取 default,,,
-psqi,匹茨堡睡眠质量指数量表（PSQI）,q10,你有睡眠同伴（包括配偶等）或室友吗？,response,choice,0,单实例：occurrence_key 取 default,,,
-psqi,匹茨堡睡眠质量指数量表（PSQI）,partner_a,近 1 个月，患者睡觉时大声打鼾的频率,response,choice,0,单实例：occurrence_key 取 default,,,
-psqi,匹茨堡睡眠质量指数量表（PSQI）,partner_b,近 1 个月，患者睡觉时呼吸长时间停顿的频率,response,choice,0,单实例：occurrence_key 取 default,,,
-psqi,匹茨堡睡眠质量指数量表（PSQI）,partner_c,近 1 个月，患者睡觉时腿部抽动或痉挛的频率,response,choice,0,单实例：occurrence_key 取 default,,,
-psqi,匹茨堡睡眠质量指数量表（PSQI）,partner_d,近 1 个月，患者睡觉时辨不清方向或出现混乱的频率,response,choice,0,单实例：occurrence_key 取 default,,,
-psqi,匹茨堡睡眠质量指数量表（PSQI）,partner_e,近 1 个月，患者出现其他睡不安宁情况的频率,response,choice,0,单实例：occurrence_key 取 default,,,
-psqi,匹茨堡睡眠质量指数量表（PSQI）,partner_e_description,请描述患者睡不安宁的其他表现,response,text,0,单实例：occurrence_key 取 default,,,
-psqi,匹茨堡睡眠质量指数量表（PSQI）,sleep_quality_score,睡眠质量得分,rating,number,0,单实例：occurrence_key 取 default,,,
-psqi,匹茨堡睡眠质量指数量表（PSQI）,sleep_latency_score,入睡时间得分,rating,number,0,单实例：occurrence_key 取 default,,,
-psqi,匹茨堡睡眠质量指数量表（PSQI）,sleep_duration_score,睡眠时间得分,rating,number,0,单实例：occurrence_key 取 default,,,
-psqi,匹茨堡睡眠质量指数量表（PSQI）,sleep_efficiency_score,睡眠效率得分,rating,number,0,单实例：occurrence_key 取 default,,,
-psqi,匹茨堡睡眠质量指数量表（PSQI）,sleep_disturbances_score,睡眠障碍得分,rating,number,0,单实例：occurrence_key 取 default,,,
-psqi,匹茨堡睡眠质量指数量表（PSQI）,sleeping_medication_score,催眠药物得分,rating,number,0,单实例：occurrence_key 取 default,,,
-psqi,匹茨堡睡眠质量指数量表（PSQI）,daytime_dysfunction_score,日间功能障碍得分,rating,number,0,单实例：occurrence_key 取 default,,,
-psqi,匹茨堡睡眠质量指数量表（PSQI）,total_score,总分,rating,number,1,单实例：occurrence_key 取 default,,,
+psqi,匹茨堡睡眠质量指数量表（PSQI）,q1,过去 1 个月，你晚上通常几点上床睡觉？,response,time,1,单实例：occurrence_key 取 default,,,待实现：当前未提供 PSQI 作息时间、睡眠障碍、同伴观察、7 个成分分、睡眠效率或总分的内部编码与存储结构
+psqi,匹茨堡睡眠质量指数量表（PSQI）,q2,近 1 个月，从上床到睡着通常需要几分钟？,response,number,1,单实例：occurrence_key 取 default,,,待实现：当前未提供 PSQI 作息时间、睡眠障碍、同伴观察、7 个成分分、睡眠效率或总分的内部编码与存储结构
+psqi,匹茨堡睡眠质量指数量表（PSQI）,q3,过去 1 个月，你早上通常几点起床？,response,time,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 PSQI 作息时间、睡眠障碍、同伴观察、7 个成分分、睡眠效率或总分的内部编码与存储结构
+psqi,匹茨堡睡眠质量指数量表（PSQI）,q4,近 1 个月，每晚通常实际睡了几小时？不包括躺在床上没睡着的时间。,response,duration,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 PSQI 作息时间、睡眠障碍、同伴观察、7 个成分分、睡眠效率或总分的内部编码与存储结构
+psqi,匹茨堡睡眠质量指数量表（PSQI）,q5a,入睡困难（30 分钟内不能入睡）,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 PSQI 作息时间、睡眠障碍、同伴观察、7 个成分分、睡眠效率或总分的内部编码与存储结构
+psqi,匹茨堡睡眠质量指数量表（PSQI）,q5b,夜间易醒或早醒,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 PSQI 作息时间、睡眠障碍、同伴观察、7 个成分分、睡眠效率或总分的内部编码与存储结构
+psqi,匹茨堡睡眠质量指数量表（PSQI）,q5c,夜间去厕所,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 PSQI 作息时间、睡眠障碍、同伴观察、7 个成分分、睡眠效率或总分的内部编码与存储结构
+psqi,匹茨堡睡眠质量指数量表（PSQI）,q5d,呼吸不畅,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 PSQI 作息时间、睡眠障碍、同伴观察、7 个成分分、睡眠效率或总分的内部编码与存储结构
+psqi,匹茨堡睡眠质量指数量表（PSQI）,q5e,咳嗽或鼾声高,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 PSQI 作息时间、睡眠障碍、同伴观察、7 个成分分、睡眠效率或总分的内部编码与存储结构
+psqi,匹茨堡睡眠质量指数量表（PSQI）,q5f,感觉冷,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 PSQI 作息时间、睡眠障碍、同伴观察、7 个成分分、睡眠效率或总分的内部编码与存储结构
+psqi,匹茨堡睡眠质量指数量表（PSQI）,q5g,感觉热,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 PSQI 作息时间、睡眠障碍、同伴观察、7 个成分分、睡眠效率或总分的内部编码与存储结构
+psqi,匹茨堡睡眠质量指数量表（PSQI）,q5h,做噩梦,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 PSQI 作息时间、睡眠障碍、同伴观察、7 个成分分、睡眠效率或总分的内部编码与存储结构
+psqi,匹茨堡睡眠质量指数量表（PSQI）,q5i,疼痛不适,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 PSQI 作息时间、睡眠障碍、同伴观察、7 个成分分、睡眠效率或总分的内部编码与存储结构
+psqi,匹茨堡睡眠质量指数量表（PSQI）,q5j,其它影响睡眠的事情,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 PSQI 作息时间、睡眠障碍、同伴观察、7 个成分分、睡眠效率或总分的内部编码与存储结构
+psqi,匹茨堡睡眠质量指数量表（PSQI）,q5j_description,请说明其他影响睡眠的事情,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 PSQI 作息时间、睡眠障碍、同伴观察、7 个成分分、睡眠效率或总分的内部编码与存储结构
+psqi,匹茨堡睡眠质量指数量表（PSQI）,q6,近 1 个月，总的来说，你觉得睡眠质量怎么样？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 PSQI 作息时间、睡眠障碍、同伴观察、7 个成分分、睡眠效率或总分的内部编码与存储结构
+psqi,匹茨堡睡眠质量指数量表（PSQI）,q7,近 1 个月，你多久用一次药物帮助睡眠？医生开的药和在药店买的药都算。,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 PSQI 作息时间、睡眠障碍、同伴观察、7 个成分分、睡眠效率或总分的内部编码与存储结构
+psqi,匹茨堡睡眠质量指数量表（PSQI）,q8,近 1 个月，你在开车、吃饭或参加社会活动时，多久会有一次难以保持清醒的情况？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 PSQI 作息时间、睡眠障碍、同伴观察、7 个成分分、睡眠效率或总分的内部编码与存储结构
+psqi,匹茨堡睡眠质量指数量表（PSQI）,q9,近 1 个月，你做事情时有精力不足的情况吗？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 PSQI 作息时间、睡眠障碍、同伴观察、7 个成分分、睡眠效率或总分的内部编码与存储结构
+psqi,匹茨堡睡眠质量指数量表（PSQI）,q10,你有睡眠同伴（包括配偶等）或室友吗？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 PSQI 作息时间、睡眠障碍、同伴观察、7 个成分分、睡眠效率或总分的内部编码与存储结构
+psqi,匹茨堡睡眠质量指数量表（PSQI）,partner_a,近 1 个月，患者睡觉时大声打鼾的频率,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 PSQI 作息时间、睡眠障碍、同伴观察、7 个成分分、睡眠效率或总分的内部编码与存储结构
+psqi,匹茨堡睡眠质量指数量表（PSQI）,partner_b,近 1 个月，患者睡觉时呼吸长时间停顿的频率,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 PSQI 作息时间、睡眠障碍、同伴观察、7 个成分分、睡眠效率或总分的内部编码与存储结构
+psqi,匹茨堡睡眠质量指数量表（PSQI）,partner_c,近 1 个月，患者睡觉时腿部抽动或痉挛的频率,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 PSQI 作息时间、睡眠障碍、同伴观察、7 个成分分、睡眠效率或总分的内部编码与存储结构
+psqi,匹茨堡睡眠质量指数量表（PSQI）,partner_d,近 1 个月，患者睡觉时辨不清方向或出现混乱的频率,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 PSQI 作息时间、睡眠障碍、同伴观察、7 个成分分、睡眠效率或总分的内部编码与存储结构
+psqi,匹茨堡睡眠质量指数量表（PSQI）,partner_e,近 1 个月，患者出现其他睡不安宁情况的频率,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 PSQI 作息时间、睡眠障碍、同伴观察、7 个成分分、睡眠效率或总分的内部编码与存储结构
+psqi,匹茨堡睡眠质量指数量表（PSQI）,partner_e_description,请描述患者睡不安宁的其他表现,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 PSQI 作息时间、睡眠障碍、同伴观察、7 个成分分、睡眠效率或总分的内部编码与存储结构
+psqi,匹茨堡睡眠质量指数量表（PSQI）,sleep_quality_score,睡眠质量得分,rating,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 PSQI 作息时间、睡眠障碍、同伴观察、7 个成分分、睡眠效率或总分的内部编码与存储结构
+psqi,匹茨堡睡眠质量指数量表（PSQI）,sleep_latency_score,入睡时间得分,rating,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 PSQI 作息时间、睡眠障碍、同伴观察、7 个成分分、睡眠效率或总分的内部编码与存储结构
+psqi,匹茨堡睡眠质量指数量表（PSQI）,sleep_duration_score,睡眠时间得分,rating,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 PSQI 作息时间、睡眠障碍、同伴观察、7 个成分分、睡眠效率或总分的内部编码与存储结构
+psqi,匹茨堡睡眠质量指数量表（PSQI）,sleep_efficiency_score,睡眠效率得分,rating,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 PSQI 作息时间、睡眠障碍、同伴观察、7 个成分分、睡眠效率或总分的内部编码与存储结构
+psqi,匹茨堡睡眠质量指数量表（PSQI）,sleep_disturbances_score,睡眠障碍得分,rating,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 PSQI 作息时间、睡眠障碍、同伴观察、7 个成分分、睡眠效率或总分的内部编码与存储结构
+psqi,匹茨堡睡眠质量指数量表（PSQI）,sleeping_medication_score,催眠药物得分,rating,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 PSQI 作息时间、睡眠障碍、同伴观察、7 个成分分、睡眠效率或总分的内部编码与存储结构
+psqi,匹茨堡睡眠质量指数量表（PSQI）,daytime_dysfunction_score,日间功能障碍得分,rating,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 PSQI 作息时间、睡眠障碍、同伴观察、7 个成分分、睡眠效率或总分的内部编码与存储结构
+psqi,匹茨堡睡眠质量指数量表（PSQI）,total_score,总分,rating,number,1,单实例：occurrence_key 取 default,,,待实现：当前未提供 PSQI 作息时间、睡眠障碍、同伴观察、7 个成分分、睡眠效率或总分的内部编码与存储结构
 rbdsq,快速眼动睡眠期行为障碍量表（RBDSQ）,q1,我有时做很生动的梦,response,choice,1,单实例：occurrence_key 取 default,,,
 rbdsq,快速眼动睡眠期行为障碍量表（RBDSQ）,q2,我的梦里常出现攻击或暴力行为,response,choice,0,单实例：occurrence_key 取 default,,,
 rbdsq,快速眼动睡眠期行为障碍量表（RBDSQ）,q3,我睡着后所做的动作大部分与我的梦境一致,response,choice,0,单实例：occurrence_key 取 default,,,
