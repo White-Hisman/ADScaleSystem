@@ -1,160 +1,160 @@
 scale_code,scale_title,field_code,field_label,purpose,value_type,core,occurrence_rule,internal_code,internal_label,note
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r1[w01].recalled,单词回忆 · 测试 1 / 家庭 / 是否能回忆,response,choice,1,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r1[w02].recalled,单词回忆 · 测试 1 / 硬币 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r1[w03].recalled,单词回忆 · 测试 1 / 铁路 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r1[w04].recalled,单词回忆 · 测试 1 / 儿童 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r1[w05].recalled,单词回忆 · 测试 1 / 军队 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r1[w06].recalled,单词回忆 · 测试 1 / 旗子 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r1[w07].recalled,单词回忆 · 测试 1 / 皮肤 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r1[w08].recalled,单词回忆 · 测试 1 / 图书馆 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r1[w09].recalled,单词回忆 · 测试 1 / 麦子 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r1[w10].recalled,单词回忆 · 测试 1 / 海洋 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r1_missed,测试 1 未能回忆单词数,derived,number,0,单实例：occurrence_key 取 default,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r2[w01].recalled,单词回忆 · 测试 2 / 皮肤 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r2[w02].recalled,单词回忆 · 测试 2 / 儿童 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r2[w03].recalled,单词回忆 · 测试 2 / 家庭 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r2[w04].recalled,单词回忆 · 测试 2 / 军队 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r2[w05].recalled,单词回忆 · 测试 2 / 硬币 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r2[w06].recalled,单词回忆 · 测试 2 / 铁路 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r2[w07].recalled,单词回忆 · 测试 2 / 麦子 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r2[w08].recalled,单词回忆 · 测试 2 / 旗子 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r2[w09].recalled,单词回忆 · 测试 2 / 图书馆 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r2[w10].recalled,单词回忆 · 测试 2 / 海洋 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r2_missed,测试 2 未能回忆单词数,derived,number,0,单实例：occurrence_key 取 default,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r3[w01].recalled,单词回忆 · 测试 3 / 铁路 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r3[w02].recalled,单词回忆 · 测试 3 / 儿童 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r3[w03].recalled,单词回忆 · 测试 3 / 硬币 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r3[w04].recalled,单词回忆 · 测试 3 / 旗子 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r3[w05].recalled,单词回忆 · 测试 3 / 皮肤 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r3[w06].recalled,单词回忆 · 测试 3 / 图书馆 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r3[w07].recalled,单词回忆 · 测试 3 / 海洋 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r3[w08].recalled,单词回忆 · 测试 3 / 麦子 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r3[w09].recalled,单词回忆 · 测试 3 / 家庭 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r3[w10].recalled,单词回忆 · 测试 3 / 军队 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r3_missed,测试 3 未能回忆单词数,derived,number,0,单实例：occurrence_key 取 default,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q2_objects[n01].judgment,命名物体或手指 / 花（生长在花园里的） / 是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q2_objects[n02].judgment,命名物体或手指 / 椅子（用来坐的） / 是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q2_objects[n03].judgment,命名物体或手指 / 哨子（吹气时能发出声音的） / 是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q2_objects[n04].judgment,命名物体或手指 / 铅笔（用来写字的） / 是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q2_objects[n05].judgment,命名物体或手指 / 拨浪鼓（婴儿玩的） / 是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q2_objects[n06].judgment,命名物体或手指 / 假面具（隐藏你的脸的东西） / 是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q2_objects[n07].judgment,命名物体或手指 / 剪刀（裁纸用的） / 是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q2_objects[n08].judgment,命名物体或手指 / 梳子（用来整理头发的） / 是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q2_objects[n09].judgment,命名物体或手指 / 钱包（放钞票用的） / 是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q2_objects[n10].judgment,命名物体或手指 / 口琴（一种乐器） / 是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q2_objects[n11].judgment,命名物体或手指 / 听诊器（医生用来查你的心脏的） / 是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q2_objects[n12].judgment,命名物体或手指 / 夹具（夹食物用的） / 是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q2_objects[n13].judgment,命名物体或手指 / 拇指 / 是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q2_objects[n14].judgment,命名物体或手指 / 食指 / 是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q2_objects[n15].judgment,命名物体或手指 / 中指 / 是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q2_objects[n16].judgment,命名物体或手指 / 无名指 / 是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q2_objects[n17].judgment,命名物体或手指 / 小指 / 是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q3_step1,握拳,response,choice,0,单实例：occurrence_key 取 default,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q3_step2,指指屋顶，然后指指地板,response,choice,0,单实例：occurrence_key 取 default,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q3_step3,将铅笔放在卡片上面，然后再拿回来,response,choice,0,单实例：occurrence_key 取 default,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q3_step4,将手表放在铅笔的另一边并且将卡片翻过来,response,choice,0,单实例：occurrence_key 取 default,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q3_step5,用一只手的两个手指拍每个肩膀两次，并且眨眨眼睛,response,choice,0,单实例：occurrence_key 取 default,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q5_step1,叠信纸,response,choice,0,单实例：occurrence_key 取 default,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q5_step2,将信纸装进信封,response,choice,0,单实例：occurrence_key 取 default,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q5_step3,封好信封,response,choice,0,单实例：occurrence_key 取 default,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q5_step4,写好信封的地址,response,choice,0,单实例：occurrence_key 取 default,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q5_step5,说出贴邮票的地方,response,choice,0,单实例：occurrence_key 取 default,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q6_part1,你叫什么名字？,response,choice,0,单实例：occurrence_key 取 default,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q6_part2,现在是几月？,response,choice,0,单实例：occurrence_key 取 default,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q6_part3,今天是几号？,response,choice,0,单实例：occurrence_key 取 default,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q6_part4,现在是哪年？,response,choice,0,单实例：occurrence_key 取 default,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q6_part5,今天是星期几？,response,choice,0,单实例：occurrence_key 取 default,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q6_part6,现在是什么季节？,response,choice,0,单实例：occurrence_key 取 default,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q6_part7,这个地方叫什么名字？,response,choice,0,单实例：occurrence_key 取 default,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q6_part8,现在几点了？,response,choice,0,单实例：occurrence_key 取 default,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w01].seen,单词辨认 · 第 1 试 / 寂静（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w02].seen,单词辨认 · 第 1 试 / 肘 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w03].seen,单词辨认 · 第 1 试 / 女儿（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w04].seen,单词辨认 · 第 1 试 / 粉末 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w05].seen,单词辨认 · 第 1 试 / 运河 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w06].seen,单词辨认 · 第 1 试 / 前额（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w07].seen,单词辨认 · 第 1 试 / 老虎（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w08].seen,单词辨认 · 第 1 试 / 黎明（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w09].seen,单词辨认 · 第 1 试 / 龙 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w10].seen,单词辨认 · 第 1 试 / 卧室 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w11].seen,单词辨认 · 第 1 试 / 姐姐 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w12].seen,单词辨认 · 第 1 试 / 乞丐（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w13].seen,单词辨认 · 第 1 试 / 回声（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w14].seen,单词辨认 · 第 1 试 / 侄子 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w15].seen,单词辨认 · 第 1 试 / 义务 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w16].seen,单词辨认 · 第 1 试 / 村庄（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w17].seen,单词辨认 · 第 1 试 / 角落（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w18].seen,单词辨认 · 第 1 试 / 橄榄树 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w19].seen,单词辨认 · 第 1 试 / 音乐 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w20].seen,单词辨认 · 第 1 试 / 勇气（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w21].seen,单词辨认 · 第 1 试 / 容器（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w22].seen,单词辨认 · 第 1 试 / 丝带 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w23].seen,单词辨认 · 第 1 试 / 物体（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w24].seen,单词辨认 · 第 1 试 / 项链 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1_target_errors,第 1 试答错的目标词数,derived,number,0,单实例：occurrence_key 取 default,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w01].seen,单词辨认 · 第 2 试 / 气泡 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w02].seen,单词辨认 · 第 2 试 / 角落（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w03].seen,单词辨认 · 第 2 试 / 珠宝 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w04].seen,单词辨认 · 第 2 试 / 淋浴器 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w05].seen,单词辨认 · 第 2 试 / 村庄（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w06].seen,单词辨认 · 第 2 试 / 前额（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w07].seen,单词辨认 · 第 2 试 / 寂静（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w08].seen,单词辨认 · 第 2 试 / 老虎（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w09].seen,单词辨认 · 第 2 试 / 会议 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w10].seen,单词辨认 · 第 2 试 / 容器（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w11].seen,单词辨认 · 第 2 试 / 汽车 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w12].seen,单词辨认 · 第 2 试 / 洋葱 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w13].seen,单词辨认 · 第 2 试 / 乞丐（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w14].seen,单词辨认 · 第 2 试 / 警报 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w15].seen,单词辨认 · 第 2 试 / 回声（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w16].seen,单词辨认 · 第 2 试 / 勇气（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w17].seen,单词辨认 · 第 2 试 / 女儿（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w18].seen,单词辨认 · 第 2 试 / 物体（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w19].seen,单词辨认 · 第 2 试 / 器官 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w20].seen,单词辨认 · 第 2 试 / 饮料 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w21].seen,单词辨认 · 第 2 试 / 水盆 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w22].seen,单词辨认 · 第 2 试 / 夹克 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w23].seen,单词辨认 · 第 2 试 / 黎明（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w24].seen,单词辨认 · 第 2 试 / 市长 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2_target_errors,第 2 试答错的目标词数,derived,number,0,单实例：occurrence_key 取 default,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w01].seen,单词辨认 · 第 3 试 / 猴子 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w02].seen,单词辨认 · 第 3 试 / 寂静（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w03].seen,单词辨认 · 第 3 试 / 岛屿 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w04].seen,单词辨认 · 第 3 试 / 季节 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w05].seen,单词辨认 · 第 3 试 / 黎明（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w06].seen,单词辨认 · 第 3 试 / 针 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w07].seen,单词辨认 · 第 3 试 / 回声（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w08].seen,单词辨认 · 第 3 试 / 牛 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w09].seen,单词辨认 · 第 3 试 / 角落（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w10].seen,单词辨认 · 第 3 试 / 王国 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w11].seen,单词辨认 · 第 3 试 / 老虎（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w12].seen,单词辨认 · 第 3 试 / 物体（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w13].seen,单词辨认 · 第 3 试 / 乞丐（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w14].seen,单词辨认 · 第 3 试 / 喷泉 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w15].seen,单词辨认 · 第 3 试 / 村庄（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w16].seen,单词辨认 · 第 3 试 / 人民 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w17].seen,单词辨认 · 第 3 试 / 猎人 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w18].seen,单词辨认 · 第 3 试 / 前额（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w19].seen,单词辨认 · 第 3 试 / 投手 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w20].seen,单词辨认 · 第 3 试 / 容器（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w21].seen,单词辨认 · 第 3 试 / 女儿（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w22].seen,单词辨认 · 第 3 试 / 勇气（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w23].seen,单词辨认 · 第 3 试 / 贝壳 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w24].seen,单词辨认 · 第 3 试 / 百合 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3_target_errors,第 3 试答错的目标词数,derived,number,0,单实例：occurrence_key 取 default,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_score,单词回忆,derived,number,1,单实例：occurrence_key 取 default,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q2_score,命名物体或手指,derived,number,0,单实例：occurrence_key 取 default,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q3_score,指令,derived,number,0,单实例：occurrence_key 取 default,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q4_score,结构性练习,rating,number,0,单实例：occurrence_key 取 default,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q5_score,意向性练习,derived,number,0,单实例：occurrence_key 取 default,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q6_score,定向力,derived,number,0,单实例：occurrence_key 取 default,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_score,单词辨认,derived,number,0,单实例：occurrence_key 取 default,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q8_score,回忆测验指令,rating,number,0,单实例：occurrence_key 取 default,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q9_score,口头语言表达能力,rating,number,0,单实例：occurrence_key 取 default,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q10_score,找词困难,rating,number,0,单实例：occurrence_key 取 default,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q11_score,语言理解能力,rating,number,0,单实例：occurrence_key 取 default,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q12_score,注意力,rating,number,0,单实例：occurrence_key 取 default,,,
-adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,total_score,总分,derived,number,1,单实例：occurrence_key 取 default,,,
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r1[w01].recalled,单词回忆 · 测试 1 / 家庭 / 是否能回忆,response,choice,1,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r1[w02].recalled,单词回忆 · 测试 1 / 硬币 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r1[w03].recalled,单词回忆 · 测试 1 / 铁路 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r1[w04].recalled,单词回忆 · 测试 1 / 儿童 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r1[w05].recalled,单词回忆 · 测试 1 / 军队 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r1[w06].recalled,单词回忆 · 测试 1 / 旗子 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r1[w07].recalled,单词回忆 · 测试 1 / 皮肤 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r1[w08].recalled,单词回忆 · 测试 1 / 图书馆 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r1[w09].recalled,单词回忆 · 测试 1 / 麦子 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r1[w10].recalled,单词回忆 · 测试 1 / 海洋 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r1_missed,测试 1 未能回忆单词数,derived,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r2[w01].recalled,单词回忆 · 测试 2 / 皮肤 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r2[w02].recalled,单词回忆 · 测试 2 / 儿童 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r2[w03].recalled,单词回忆 · 测试 2 / 家庭 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r2[w04].recalled,单词回忆 · 测试 2 / 军队 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r2[w05].recalled,单词回忆 · 测试 2 / 硬币 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r2[w06].recalled,单词回忆 · 测试 2 / 铁路 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r2[w07].recalled,单词回忆 · 测试 2 / 麦子 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r2[w08].recalled,单词回忆 · 测试 2 / 旗子 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r2[w09].recalled,单词回忆 · 测试 2 / 图书馆 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r2[w10].recalled,单词回忆 · 测试 2 / 海洋 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r2_missed,测试 2 未能回忆单词数,derived,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r3[w01].recalled,单词回忆 · 测试 3 / 铁路 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r3[w02].recalled,单词回忆 · 测试 3 / 儿童 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r3[w03].recalled,单词回忆 · 测试 3 / 硬币 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r3[w04].recalled,单词回忆 · 测试 3 / 旗子 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r3[w05].recalled,单词回忆 · 测试 3 / 皮肤 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r3[w06].recalled,单词回忆 · 测试 3 / 图书馆 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r3[w07].recalled,单词回忆 · 测试 3 / 海洋 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r3[w08].recalled,单词回忆 · 测试 3 / 麦子 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r3[w09].recalled,单词回忆 · 测试 3 / 家庭 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r3[w10].recalled,单词回忆 · 测试 3 / 军队 / 是否能回忆,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_r3_missed,测试 3 未能回忆单词数,derived,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q2_objects[n01].judgment,命名物体或手指 / 花（生长在花园里的） / 是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q2_objects[n02].judgment,命名物体或手指 / 椅子（用来坐的） / 是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q2_objects[n03].judgment,命名物体或手指 / 哨子（吹气时能发出声音的） / 是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q2_objects[n04].judgment,命名物体或手指 / 铅笔（用来写字的） / 是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q2_objects[n05].judgment,命名物体或手指 / 拨浪鼓（婴儿玩的） / 是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q2_objects[n06].judgment,命名物体或手指 / 假面具（隐藏你的脸的东西） / 是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q2_objects[n07].judgment,命名物体或手指 / 剪刀（裁纸用的） / 是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q2_objects[n08].judgment,命名物体或手指 / 梳子（用来整理头发的） / 是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q2_objects[n09].judgment,命名物体或手指 / 钱包（放钞票用的） / 是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q2_objects[n10].judgment,命名物体或手指 / 口琴（一种乐器） / 是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q2_objects[n11].judgment,命名物体或手指 / 听诊器（医生用来查你的心脏的） / 是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q2_objects[n12].judgment,命名物体或手指 / 夹具（夹食物用的） / 是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q2_objects[n13].judgment,命名物体或手指 / 拇指 / 是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q2_objects[n14].judgment,命名物体或手指 / 食指 / 是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q2_objects[n15].judgment,命名物体或手指 / 中指 / 是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q2_objects[n16].judgment,命名物体或手指 / 无名指 / 是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q2_objects[n17].judgment,命名物体或手指 / 小指 / 是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q3_step1,握拳,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q3_step2,指指屋顶，然后指指地板,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q3_step3,将铅笔放在卡片上面，然后再拿回来,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q3_step4,将手表放在铅笔的另一边并且将卡片翻过来,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q3_step5,用一只手的两个手指拍每个肩膀两次，并且眨眨眼睛,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q5_step1,叠信纸,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q5_step2,将信纸装进信封,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q5_step3,封好信封,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q5_step4,写好信封的地址,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q5_step5,说出贴邮票的地方,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q6_part1,你叫什么名字？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q6_part2,现在是几月？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q6_part3,今天是几号？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q6_part4,现在是哪年？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q6_part5,今天是星期几？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q6_part6,现在是什么季节？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q6_part7,这个地方叫什么名字？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q6_part8,现在几点了？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w01].seen,单词辨认 · 第 1 试 / 寂静（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w02].seen,单词辨认 · 第 1 试 / 肘 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w03].seen,单词辨认 · 第 1 试 / 女儿（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w04].seen,单词辨认 · 第 1 试 / 粉末 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w05].seen,单词辨认 · 第 1 试 / 运河 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w06].seen,单词辨认 · 第 1 试 / 前额（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w07].seen,单词辨认 · 第 1 试 / 老虎（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w08].seen,单词辨认 · 第 1 试 / 黎明（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w09].seen,单词辨认 · 第 1 试 / 龙 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w10].seen,单词辨认 · 第 1 试 / 卧室 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w11].seen,单词辨认 · 第 1 试 / 姐姐 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w12].seen,单词辨认 · 第 1 试 / 乞丐（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w13].seen,单词辨认 · 第 1 试 / 回声（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w14].seen,单词辨认 · 第 1 试 / 侄子 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w15].seen,单词辨认 · 第 1 试 / 义务 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w16].seen,单词辨认 · 第 1 试 / 村庄（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w17].seen,单词辨认 · 第 1 试 / 角落（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w18].seen,单词辨认 · 第 1 试 / 橄榄树 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w19].seen,单词辨认 · 第 1 试 / 音乐 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w20].seen,单词辨认 · 第 1 试 / 勇气（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w21].seen,单词辨认 · 第 1 试 / 容器（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w22].seen,单词辨认 · 第 1 试 / 丝带 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w23].seen,单词辨认 · 第 1 试 / 物体（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1[w24].seen,单词辨认 · 第 1 试 / 项链 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r1_target_errors,第 1 试答错的目标词数,derived,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w01].seen,单词辨认 · 第 2 试 / 气泡 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w02].seen,单词辨认 · 第 2 试 / 角落（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w03].seen,单词辨认 · 第 2 试 / 珠宝 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w04].seen,单词辨认 · 第 2 试 / 淋浴器 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w05].seen,单词辨认 · 第 2 试 / 村庄（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w06].seen,单词辨认 · 第 2 试 / 前额（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w07].seen,单词辨认 · 第 2 试 / 寂静（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w08].seen,单词辨认 · 第 2 试 / 老虎（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w09].seen,单词辨认 · 第 2 试 / 会议 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w10].seen,单词辨认 · 第 2 试 / 容器（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w11].seen,单词辨认 · 第 2 试 / 汽车 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w12].seen,单词辨认 · 第 2 试 / 洋葱 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w13].seen,单词辨认 · 第 2 试 / 乞丐（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w14].seen,单词辨认 · 第 2 试 / 警报 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w15].seen,单词辨认 · 第 2 试 / 回声（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w16].seen,单词辨认 · 第 2 试 / 勇气（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w17].seen,单词辨认 · 第 2 试 / 女儿（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w18].seen,单词辨认 · 第 2 试 / 物体（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w19].seen,单词辨认 · 第 2 试 / 器官 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w20].seen,单词辨认 · 第 2 试 / 饮料 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w21].seen,单词辨认 · 第 2 试 / 水盆 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w22].seen,单词辨认 · 第 2 试 / 夹克 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w23].seen,单词辨认 · 第 2 试 / 黎明（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2[w24].seen,单词辨认 · 第 2 试 / 市长 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r2_target_errors,第 2 试答错的目标词数,derived,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w01].seen,单词辨认 · 第 3 试 / 猴子 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w02].seen,单词辨认 · 第 3 试 / 寂静（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w03].seen,单词辨认 · 第 3 试 / 岛屿 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w04].seen,单词辨认 · 第 3 试 / 季节 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w05].seen,单词辨认 · 第 3 试 / 黎明（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w06].seen,单词辨认 · 第 3 试 / 针 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w07].seen,单词辨认 · 第 3 试 / 回声（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w08].seen,单词辨认 · 第 3 试 / 牛 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w09].seen,单词辨认 · 第 3 试 / 角落（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w10].seen,单词辨认 · 第 3 试 / 王国 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w11].seen,单词辨认 · 第 3 试 / 老虎（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w12].seen,单词辨认 · 第 3 试 / 物体（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w13].seen,单词辨认 · 第 3 试 / 乞丐（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w14].seen,单词辨认 · 第 3 试 / 喷泉 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w15].seen,单词辨认 · 第 3 试 / 村庄（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w16].seen,单词辨认 · 第 3 试 / 人民 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w17].seen,单词辨认 · 第 3 试 / 猎人 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w18].seen,单词辨认 · 第 3 试 / 前额（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w19].seen,单词辨认 · 第 3 试 / 投手 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w20].seen,单词辨认 · 第 3 试 / 容器（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w21].seen,单词辨认 · 第 3 试 / 女儿（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w22].seen,单词辨认 · 第 3 试 / 勇气（目标词） / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w23].seen,单词辨认 · 第 3 试 / 贝壳 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3[w24].seen,单词辨认 · 第 3 试 / 百合 / 回答是否正确,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_r3_target_errors,第 3 试答错的目标词数,derived,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q1_score,单词回忆,derived,number,1,单实例：occurrence_key 取 default,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q2_score,命名物体或手指,derived,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q3_score,指令,derived,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q4_score,结构性练习,rating,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q5_score,意向性练习,derived,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q6_score,定向力,derived,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q7_score,单词辨认,derived,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q8_score,回忆测验指令,rating,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q9_score,口头语言表达能力,rating,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q10_score,找词困难,rating,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q11_score,语言理解能力,rating,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,q12_score,注意力,rating,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
+adas_cog,阿尔茨海默病评价量表—认知分表（ADAS-Cog）（第 1 套）,total_score,总分,derived,number,1,单实例：occurrence_key 取 default,,,待实现：当前未提供 ADAS-Cog 逐题作答、词语回忆/辨认、指令、定向、语言、结构练习、派生得分或总分的内部编码与存储结构
 avlt,听觉词汇学习测验（AVLT）,learning[n1].hits,三轮学习 / 第一次学习后回忆 / 回忆出的目标词,response,choices,1,多实例：occurrence_key 取 1..n，无前导零,,,
 avlt,听觉词汇学习测验（AVLT）,learning[n2].hits,三轮学习 / 第二次学习后回忆 / 回忆出的目标词,response,choices,0,多实例：occurrence_key 取 1..n，无前导零,,,
 avlt,听觉词汇学习测验（AVLT）,learning[n3].hits,三轮学习 / 第三次学习后回忆 / 回忆出的目标词,response,choices,0,多实例：occurrence_key 取 1..n，无前导零,,,
