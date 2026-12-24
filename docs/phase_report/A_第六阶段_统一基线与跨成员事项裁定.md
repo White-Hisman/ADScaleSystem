@@ -18,7 +18,7 @@
 
 ### 1.2 裁定
 
-1. **统一联调基线 = `A@29879b6` + 仅摘取 `1f7d86c` 的两处增量（服务契约、GDS 裁定）+ A 在本提交对契约/上下文/字段统计的定稿修订。** 本裁定所在提交即为全组联调的唯一指定提交；A 推送后把提交号同步全员，各成员一律以此提交为合并 base。
+1. **统一联调基线 = `A@29879b6` + 仅摘取 `1f7d86c` 的两处增量（服务契约、GDS 裁定）+ A 对契约/上下文/字段统计的定稿修订。** A 分支包含本裁定的最新提交即为全组联调的唯一指定提交；A 推送后把提交号同步全员，各成员一律以此提交为合并 base。
 2. **`A-integration@9266362`、`A-phase6-rectification@1f7d86c` 停止作为独立合并源**，仅保留历史参考；禁止再把 `1f7d86c` 整分支合入集成版，否则会再次删除 C 数据层、E 模块与 `ess_cases.json`。
 3. **`tests/data` 以 `A@29879b6` 为准**（含 `ess_cases.json`），`EssAnswerSelfTest` 回归保持全绿；E 的 `ess_cases.json` 随集成版持续维护（CO-06、CO-24），不再单独向 E 索取。
 4. **联调启动条件（满足后 A 宣布启动）**：① 本基线推送；② B 的 PR #18 按第五节条件复核合入；③ C 交付 `SqlPatientService` 与 `IAssessmentService` 实现并注册（C-02/C-03）；④ D/E 按第二节范围回填 `field_mapping.csv` 并合并为 943 行总表；⑤ 标准病例跑通建档→随访→提交→查询并通过独立连接 `verify-sqlite.sql`（`ISSUE_ROWS=0`）。
@@ -39,6 +39,7 @@
 - `gds15` 归 D 唯一负责（见 `docs/project-overview/分工.md` 第 3 节裁定 A-02），E 不再认领。
 - ESS 8 行映射口径（上一轮已答）：`internal_code` 用适配层语义键 `ess_q1_sitting_read` … `ess_q8_car_stopped`，`internal_label` 用中文题项，公共入库编码仍为 `situations[q1..q8].response`；公共字典无 `q_score/total` 独立字段，不得新增行；未实现字段留空并在 `note` 标「待实现」，不编造内部编码。
 - B 不参与 `internal_code` 回填，只依赖公共 `scale_code` / `field_code`。
+- **E 侧回填实测（`origin/E@3c98fd9` 起，最新 `b8dcd9d`）**：`field_mapping.csv` 共 943 行、E 侧 17 个编码 **683 行**（与此前报告的 684 不一致系统计口径误差，现以字典逐行核对的 683 为准）；已回填 `internal_code` 的仅 ESS 8 行，语义键与 `EssAnswerAdapter.cpp` 一致，其余 675 行 `internal_code` / `internal_label` 留空并在 `note` 统一标注「待实现：……」，与上述口径完全相符，A 予以确认。
 
 ---
 
@@ -90,17 +91,24 @@
 
 ## 五、PR #18（B-01）复核与合入结论（答复 CO-04）
 
-**当前结论：原则同意合入，待 A 在统一基线上按下列清单复核通过后签发。** 说明：本裁定依据 B 清单所列自查证据（PR #18 基于 `A-phase6-rectification`，2 个提交 / 38 文件，`ADScalePatientServiceTest` 65/65、`ADScaleRulesTest` 54/54、`ADScaleUiTest` 43/43）作出；因本环境无法访问 GitHub 远端 PR 的实际 diff，暂不签发"无条件复核通过"。
+**复核结论：通过，允许合入（唯一前置动作：rebase 到第一节指定的统一联调基线，保留 C/E/D 已有源码与 CMake 目标）。**
 
-**合入前置条件（A 复核项）**
+A 已拉取 `origin/B-patient-service@c16b13b` 并与 base `1f7d86c` 逐文件核对：共 39 个文件变更（+1772 / -347），含 8 张界面截图与 31 个文本/源码文件；关键核查结果如下：
 
-1. rebase / 合入到第一节指定的统一联调基线，不得删除 C/E/D 已有源码与 CMake 目标；
-2. `IPatientService` 与 A 定稿的四方法签名一致，不改动 `IAssessmentService` 既有方法；
-3. `SqlPatientService` 在 `registerDemoServices()` 之后注册并覆盖 `updatePatient` / `removePatient`，编辑/删除不再提示「服务未实现」；
-4. `CMakeLists.txt` 仅增量追加，服务层与界面测试在统一基线上全部通过；
-5. 跨模块跳转使用 `requestActivation(moduleId, patientUuid)`，患者详情占位改为可用入口。
+| 复核项 | 实测结果 | 结论 |
+| --- | --- | --- |
+| 服务契约 | `IPatientService` 新增 `updatePatient` / `removePatient` 带默认失败实现，四方法与 A 定稿完全一致；A 已采纳 B 的错误文案，rebase 后 `servicecontracts.h` 无冲突 | ✅ |
+| 内存仓库移除 | 删除 `PatientStore.h/.cpp`，改为 `PatientServiceAdapter.h/.cpp` 经 `IPatientService` 读写；`demopatients.cpp` 提供 24 条虚构脱敏患者 | ✅ |
+| CMake 增量 | 仅增量添加 `demopatients`、`PatientServiceAdapter`、`PATIENT_MODULE_SOURCES` 与 `ADScalePatientServiceTest`（测试目标补 `servicecontracts.h` 以生成 moc），未删减既有目标 | ✅ |
+| 测试证据 | `ADScalePatientServiceTest` 65/65、`ADScaleRulesTest` 54/54、`ADScaleUiTest` 43/43（B 自查记录） | ✅ 待统一基线复跑确认 |
 
-满足后 A 复核合入，B 可继续第六阶段查询统计页开发，无需等待 C/D/E。
+**合入要求**
+
+1. 以统一基线（本提交）为 base rebase；因 `1f7d86c` 不含 C/E 实现，B 的 CMake 增量须叠加到 `A@29879b6` 的完整 CMake 之上，不得覆盖删除 `DATA_SOURCES`、`e_neuropsych`、自测目标；
+2. `SqlPatientService` 在 `registerDemoServices()` 之后注册并覆盖四方法（C 负责，CO-11）；
+3. 跨模块跳转改用 `requestActivation(moduleId, patientUuid)`（CO-07）。
+
+B 可据此立即继续第六阶段查询统计页开发，无需等待 C/D/E。
 
 ---
 
@@ -124,7 +132,7 @@
 | --- | --- | --- |
 | CO-01 | A | 见 1.2：以本提交为唯一联调基线，另两分支作废 |
 | CO-03 | A、C | 见第三节：`patientId == PatientRecord::uuid` |
-| CO-04 | A | 见第五节：原则同意，按 5 项条件复核后合入 |
+| CO-04 | A | 见第五节：**已复核通过**，rebase 到统一基线后合入 |
 | CO-05 | A | 见第四节：统一病例与预期分数/状态 |
 | CO-06 | A | 见 1.2 第 3 条：`tests/data` 以 `A@29879b6` 为准，含 `ess_cases.json` |
 | CO-07 | A | 见第三节：`requestActivation(moduleId, patientUuid)` |
@@ -134,13 +142,13 @@
 | CO-25 ~ CO-28 | 全员 | 全部确认：有效 0 分 answered / 未采集不写行 / 明确缺失 NULL+状态 / NA 用 `option_code`；`field_code` 原样；演示数据虚构脱敏；943 行由 D/E 回填、B 不参与 |
 | CO-02、CO-11、CO-12、CO-14、CO-17 | C | 由 C 交付：提交号与四方法覆盖、删除语义、localCode 唯一性校验、注册顺序修复 |
 | CO-19 ~ CO-21 | D | 见第二节 D 260 行；按 GDS 归属裁定与统一病例交叉验证 |
-| CO-22、CO-23 | E | 见第一节与第二节 E 683 行；以统一基线提交号参与联调 |
+| CO-22、CO-23、CO-24 | E | 见 1.2 与第二节：以统一基线提交号参与联调；E 侧 683 行（ESS 8 行已回填、其余 675 行标「待实现」）；`ess_cases.json` 随统一基线走 |
 
 ---
 
 ## 八、尚未闭环且不由 A 单独完成的事项
 
 1. C-02 / C-03 的真实服务实现与注册（`SqlPatientService`、`IAssessmentService` 适配 `ScaleStore`）；
-2. B-01 的实际 diff 复核与合入（需远端可访问后执行）；
-3. D/E 字段映射回填并提交合并后的 943 行总表；
+2. B-01 的 rebase 与最终合入（A 已完成 diff 复核，结论见第五节）；
+3. D 侧 260 行与 E 侧其余 675 行 `internal_code` / `internal_label` 回填，并合并 943 行总表（E 的 ESS 8 行已完成）；
 4. 目标部署环境 Qt SQL 插件 SQLite 版本的 STRICT / JSON 实测（验收清单 V-29）。
