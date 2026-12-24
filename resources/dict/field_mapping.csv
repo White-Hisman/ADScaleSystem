@@ -381,130 +381,130 @@ bnt,波士顿命名测试（BNT）,cards[item_30].spontaneous,算盘 · 首次�
 bnt,波士顿命名测试（BNT）,cards[item_30].semantic_reply,算盘 · 提示后回答,response,text,0,多实例：occurrence_key 取 1..n，无前导零,,,
 bnt,波士顿命名测试（BNT）,cards[item_30].recognition,算盘 · 辨认,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
 bnt,波士顿命名测试（BNT）,total,命名总分,derived,number,1,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,im_1,他／她有记忆或思维的问题吗？,response,choice,1,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,im_1a,假如是，这个问题是经常的吗（而不是偶尔出现）？,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,im_2,他／她能回忆起最近发生的事情吗？,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,im_3,他／她能记住短的购物清单吗？,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,im_4,在过去的一年中他／她记忆力有减退吗？,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,im_5,他／她的记忆状况是否几年前就严重到妨碍他／她的日常活动能力（或退休前的活动）了？（别人的看法）,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,im_6,他／她会完全忘记几周内的大事吗（如来访、出行、聚会、婚礼等）？,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,im_7,他／她经常忘记重要事情的确切细节吗？,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,im_8,他／她经常完全忘记很早以前的重要事情吗（如生日、结婚日期、就业单位）？,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,im_9_week,知情者陈述 · 一周以内的事件,response,text,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,im_9_month,知情者陈述 · 一月以内的事件,response,text,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,im_birth_date,他／她是什么时候出生的？,response,text,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,im_birth_place,他／她在什么地方出生的？,response,text,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,im_school_name,他／她最后就读的学校 · 名称,response,text,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,im_school_place,他／她最后就读的学校 · 地点,response,text,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,im_school_grade,他／她最后就读的学校 · 年级,response,text,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,im_13,他／她主要的工作是什么？假如没有，配偶的主要工作是什么？,response,text,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,im_14,他／她最后的主要工作是什么？假如没有，配偶最后的主要工作是什么？,response,text,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,im_15,他／她（或配偶）何时退休的？为什么？,response,text,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,io_1,他／她是否经常准确知道当月的日期？,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,io_2,他／她是否经常准确知道月份？,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,io_3,他／她是否经常准确知道年份？,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,io_4,他／她是否经常准确知道星期几？,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,io_5,他／她判断时间关系有困难吗（如发生在过去互相关联的事情）？,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,io_6,在熟悉的街区，他／她是否能找到自己想去的地方？,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,io_7,在居住区以外的地方，他／她是否能从一个地方到另一个地方？,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,io_8,在室内，他／她是否能找到自己想去的地方？,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,ij_1,总的来说，他／她现在解决问题的能力如何？,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,ij_2,他／她处理少量钱财（如换零钱、找零钱）的能力如何？,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,ij_3,他／她处理复杂财务或生意交易（如收支平衡、付费）的能力如何？,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,ij_4,他／她是否能处理家庭中发生的紧急情况（如水管渗漏、着火）？,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,ij_4_reason,其它原因，请具体说明,response,text,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,ij_5,他／她能理解所处境况或别人对某一问题的解释吗？,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,ij_6,在社交场合或与他人交往时，他／她的行为适当吗？,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,ic_1,他／她仍在工作吗？,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,ic_2,记忆或思维障碍是他／她决定退休的原因吗？,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,ic_3,因为记忆或思维障碍，他／她在工作中有明显的困难吗？,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,ic_4,他／她过去骑自行车吗？,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,ic_5,他／她现在骑自行车吗？,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,ic_6,如果现在不骑，是否是因为记忆力或思维问题？,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,ic_7,假如他／她仍坚持骑自行车，是否会因为思维能力不佳而出现问题或危险？,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,ic_8,他／她能独立购买需要的东西吗？,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,ic_9,他／她在家庭以外能独立地进行活动吗？,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,ic_10,他／她是否经常被带去参加家庭以外的社会活动？,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,ic_10_reason,假如否，为什么？,response,text,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,ic_11,不经意的观察会觉得他／她的行为异常吗？,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,ic_12,他／她能很好地参加社交活动吗？,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,ih_1a,他／她做家务的能力出现了什么变化？,response,text,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,ih_1b,他／她还能把哪些事情做好？,response,text,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,ih_2a,他／她从事业余爱好的能力有什么改变？,response,text,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,ih_2b,他／她还能把哪些爱好的事情做好？,response,text,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,ih_3,有哪些家务和爱好他／她再也无法做好了？,response,text,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,ih_4,患者做家务的能力,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,ih_4_description,请描述患者做家务的能力,response,text,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,care_dressing,穿衣,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,care_grooming,清洁与修饰,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,care_eating,吃饭,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,care_continence,括约肌控制,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,ic_sufficient,以上是否能够得到足够的信息来评定受试者的社会活动缺损程度？,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,ic_notes,功能水平澄清注释,response,text,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,ih_5,家务能力判断,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,ih_sufficient,以上是否能够得到足够的信息来评定受试者的家务与爱好损害的程度？,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,pm_2_week,受试者陈述 · 一周以内的事件,response,text,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,pm_2_week_judgment,一周以内的事件的人工判定,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,pm_2_month,受试者陈述 · 一月以内的事件,response,text,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,pm_2_month_judgment,一月以内的事件的人工判定,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,po_1_judgment,定向 · 今天是几号？ · 判定,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,po_2_judgment,定向 · 今天是星期几？ · 判定,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,po_3_judgment,定向 · 现在是几月份？ · 判定,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,po_4_judgment,定向 · 今年是哪一年？ · 判定,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,po_5_judgment,定向 · 这个地方的名称是什么？ · 判定,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,po_6_judgment,定向 · 我们住在哪个城市或城镇？ · 判定,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,po_7_judgment,定向 · 现在几点了？ · 判定,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,po_8_judgment,定向 · 受试者知道陪他／她来的人是谁吗？ · 判定,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,pj_1,判断与解决问题 · 萝卜和菜花有什么相似之处？ · 判定,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,pj_2,判断与解决问题 · 书桌和书架有什么相似之处？ · 判定,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,pj_3,判断与解决问题 · 谎言和错误有什么不同之处？ · 判定,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,pj_4,判断与解决问题 · 河流和运河有什么不同之处？ · 判定,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,pj_5,判断与解决问题 · 1 元等于多少个 5 分？ · 判定,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,pj_6,判断与解决问题 · 六元七角五分等于多少个二角五分？ · 判定,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,pj_7,判断与解决问题 · 从 20 减去 3，再从每一个得数连续减 3，一直减下去。 · 判定,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,pj_8,判断与解决问题 · 当你到达一个陌生的城市，你如何找到你想到达的一个单位？ · 判定,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,pj_9,受试者对自身生活能力减退、处境及来检查原因的理解程度,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,pm_1,你在记忆或思维方面有问题吗？,response,choice,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,pm_learning1[name].correct,姓名和地址 · 第 1 遍 / 张丹 / 是否正确复述,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-cdr,临床痴呆评定量表（CDR）,pm_learning1[city].correct,姓名和地址 · 第 1 遍 / 北京市 / 是否正确复述,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-cdr,临床痴呆评定量表（CDR）,pm_learning1[street].correct,姓名和地址 · 第 1 遍 / 王府井街 / 是否正确复述,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-cdr,临床痴呆评定量表（CDR）,pm_learning1[house].correct,姓名和地址 · 第 1 遍 / 42 号 / 是否正确复述,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-cdr,临床痴呆评定量表（CDR）,pm_learning2[name].correct,姓名和地址 · 第 2 遍 / 张丹 / 是否正确复述,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-cdr,临床痴呆评定量表（CDR）,pm_learning2[city].correct,姓名和地址 · 第 2 遍 / 北京市 / 是否正确复述,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-cdr,临床痴呆评定量表（CDR）,pm_learning2[street].correct,姓名和地址 · 第 2 遍 / 王府井街 / 是否正确复述,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-cdr,临床痴呆评定量表（CDR）,pm_learning2[house].correct,姓名和地址 · 第 2 遍 / 42 号 / 是否正确复述,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-cdr,临床痴呆评定量表（CDR）,pm_learning3[name].correct,姓名和地址 · 第 3 遍 / 张丹 / 是否正确复述,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-cdr,临床痴呆评定量表（CDR）,pm_learning3[city].correct,姓名和地址 · 第 3 遍 / 北京市 / 是否正确复述,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-cdr,临床痴呆评定量表（CDR）,pm_learning3[street].correct,姓名和地址 · 第 3 遍 / 王府井街 / 是否正确复述,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-cdr,临床痴呆评定量表（CDR）,pm_learning3[house].correct,姓名和地址 · 第 3 遍 / 42 号 / 是否正确复述,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-cdr,临床痴呆评定量表（CDR）,patient_birth_date,你是什么时候出生的？,response,text,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,patient_birth_place,你在什么地方出生的？,response,text,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,pm_school_name,你最后就读的学校 · 名称,response,text,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,pm_school_place,你最后就读的学校 · 地点,response,text,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,pm_school_grade,你最后就读的学校 · 年级,response,text,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,pm_7,你主要的工作是什么？假如没有工作，配偶的主要工作是什么？,response,text,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,pm_8,你最后的主要工作是什么？假如没有工作，配偶最后的主要工作是什么？,response,text,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,pm_9,你（或配偶）何时退休的？为什么？,response,text,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,pm_recall[name].correct,姓名和地址 · 后续回忆 / 张丹 / 是否正确复述,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-cdr,临床痴呆评定量表（CDR）,pm_recall[city].correct,姓名和地址 · 后续回忆 / 北京市 / 是否正确复述,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-cdr,临床痴呆评定量表（CDR）,pm_recall[street].correct,姓名和地址 · 后续回忆 / 王府井街 / 是否正确复述,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-cdr,临床痴呆评定量表（CDR）,pm_recall[house].correct,姓名和地址 · 后续回忆 / 42 号 / 是否正确复述,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-cdr,临床痴呆评定量表（CDR）,po_1_answer,今天是几号？,response,text,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,po_2_answer,今天是星期几？,response,text,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,po_3_answer,现在是几月份？,response,text,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,po_4_answer,今年是哪一年？,response,text,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,po_5_answer,这个地方的名称是什么？,response,text,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,po_6_answer,我们住在哪个城市或城镇？,response,text,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,po_7_answer,现在几点了？,response,text,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,po_8_answer,受试者知道陪他／她来的人是谁吗？,response,text,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,memory_level,记忆力,rating,number,1,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,orientation_level,定向力,rating,number,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,judgment_level,判断与解决问题的能力,rating,number,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,community_level,社会事务,rating,number,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,home_level,家务与业余爱好,rating,number,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,care_level,个人自理能力,rating,number,0,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,global_cdr,整体 CDR,rating,number,1,单实例：occurrence_key 取 default,,,
-cdr,临床痴呆评定量表（CDR）,cdr_sb,CDR-SB,rating,number,1,单实例：occurrence_key 取 default,,,
+cdr,临床痴呆评定量表（CDR）,im_1,他／她有记忆或思维的问题吗？,response,choice,1,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,im_1a,假如是，这个问题是经常的吗（而不是偶尔出现）？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,im_2,他／她能回忆起最近发生的事情吗？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,im_3,他／她能记住短的购物清单吗？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,im_4,在过去的一年中他／她记忆力有减退吗？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,im_5,他／她的记忆状况是否几年前就严重到妨碍他／她的日常活动能力（或退休前的活动）了？（别人的看法）,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,im_6,他／她会完全忘记几周内的大事吗（如来访、出行、聚会、婚礼等）？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,im_7,他／她经常忘记重要事情的确切细节吗？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,im_8,他／她经常完全忘记很早以前的重要事情吗（如生日、结婚日期、就业单位）？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,im_9_week,知情者陈述 · 一周以内的事件,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,im_9_month,知情者陈述 · 一月以内的事件,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,im_birth_date,他／她是什么时候出生的？,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,im_birth_place,他／她在什么地方出生的？,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,im_school_name,他／她最后就读的学校 · 名称,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,im_school_place,他／她最后就读的学校 · 地点,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,im_school_grade,他／她最后就读的学校 · 年级,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,im_13,他／她主要的工作是什么？假如没有，配偶的主要工作是什么？,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,im_14,他／她最后的主要工作是什么？假如没有，配偶最后的主要工作是什么？,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,im_15,他／她（或配偶）何时退休的？为什么？,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,io_1,他／她是否经常准确知道当月的日期？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,io_2,他／她是否经常准确知道月份？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,io_3,他／她是否经常准确知道年份？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,io_4,他／她是否经常准确知道星期几？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,io_5,他／她判断时间关系有困难吗（如发生在过去互相关联的事情）？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,io_6,在熟悉的街区，他／她是否能找到自己想去的地方？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,io_7,在居住区以外的地方，他／她是否能从一个地方到另一个地方？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,io_8,在室内，他／她是否能找到自己想去的地方？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,ij_1,总的来说，他／她现在解决问题的能力如何？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,ij_2,他／她处理少量钱财（如换零钱、找零钱）的能力如何？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,ij_3,他／她处理复杂财务或生意交易（如收支平衡、付费）的能力如何？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,ij_4,他／她是否能处理家庭中发生的紧急情况（如水管渗漏、着火）？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,ij_4_reason,其它原因，请具体说明,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,ij_5,他／她能理解所处境况或别人对某一问题的解释吗？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,ij_6,在社交场合或与他人交往时，他／她的行为适当吗？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,ic_1,他／她仍在工作吗？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,ic_2,记忆或思维障碍是他／她决定退休的原因吗？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,ic_3,因为记忆或思维障碍，他／她在工作中有明显的困难吗？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,ic_4,他／她过去骑自行车吗？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,ic_5,他／她现在骑自行车吗？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,ic_6,如果现在不骑，是否是因为记忆力或思维问题？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,ic_7,假如他／她仍坚持骑自行车，是否会因为思维能力不佳而出现问题或危险？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,ic_8,他／她能独立购买需要的东西吗？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,ic_9,他／她在家庭以外能独立地进行活动吗？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,ic_10,他／她是否经常被带去参加家庭以外的社会活动？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,ic_10_reason,假如否，为什么？,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,ic_11,不经意的观察会觉得他／她的行为异常吗？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,ic_12,他／她能很好地参加社交活动吗？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,ih_1a,他／她做家务的能力出现了什么变化？,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,ih_1b,他／她还能把哪些事情做好？,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,ih_2a,他／她从事业余爱好的能力有什么改变？,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,ih_2b,他／她还能把哪些爱好的事情做好？,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,ih_3,有哪些家务和爱好他／她再也无法做好了？,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,ih_4,患者做家务的能力,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,ih_4_description,请描述患者做家务的能力,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,care_dressing,穿衣,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,care_grooming,清洁与修饰,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,care_eating,吃饭,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,care_continence,括约肌控制,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,ic_sufficient,以上是否能够得到足够的信息来评定受试者的社会活动缺损程度？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,ic_notes,功能水平澄清注释,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,ih_5,家务能力判断,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,ih_sufficient,以上是否能够得到足够的信息来评定受试者的家务与爱好损害的程度？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,pm_2_week,受试者陈述 · 一周以内的事件,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,pm_2_week_judgment,一周以内的事件的人工判定,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,pm_2_month,受试者陈述 · 一月以内的事件,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,pm_2_month_judgment,一月以内的事件的人工判定,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,po_1_judgment,定向 · 今天是几号？ · 判定,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,po_2_judgment,定向 · 今天是星期几？ · 判定,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,po_3_judgment,定向 · 现在是几月份？ · 判定,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,po_4_judgment,定向 · 今年是哪一年？ · 判定,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,po_5_judgment,定向 · 这个地方的名称是什么？ · 判定,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,po_6_judgment,定向 · 我们住在哪个城市或城镇？ · 判定,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,po_7_judgment,定向 · 现在几点了？ · 判定,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,po_8_judgment,定向 · 受试者知道陪他／她来的人是谁吗？ · 判定,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,pj_1,判断与解决问题 · 萝卜和菜花有什么相似之处？ · 判定,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,pj_2,判断与解决问题 · 书桌和书架有什么相似之处？ · 判定,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,pj_3,判断与解决问题 · 谎言和错误有什么不同之处？ · 判定,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,pj_4,判断与解决问题 · 河流和运河有什么不同之处？ · 判定,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,pj_5,判断与解决问题 · 1 元等于多少个 5 分？ · 判定,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,pj_6,判断与解决问题 · 六元七角五分等于多少个二角五分？ · 判定,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,pj_7,判断与解决问题 · 从 20 减去 3，再从每一个得数连续减 3，一直减下去。 · 判定,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,pj_8,判断与解决问题 · 当你到达一个陌生的城市，你如何找到你想到达的一个单位？ · 判定,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,pj_9,受试者对自身生活能力减退、处境及来检查原因的理解程度,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,pm_1,你在记忆或思维方面有问题吗？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,pm_learning1[name].correct,姓名和地址 · 第 1 遍 / 张丹 / 是否正确复述,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,pm_learning1[city].correct,姓名和地址 · 第 1 遍 / 北京市 / 是否正确复述,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,pm_learning1[street].correct,姓名和地址 · 第 1 遍 / 王府井街 / 是否正确复述,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,pm_learning1[house].correct,姓名和地址 · 第 1 遍 / 42 号 / 是否正确复述,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,pm_learning2[name].correct,姓名和地址 · 第 2 遍 / 张丹 / 是否正确复述,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,pm_learning2[city].correct,姓名和地址 · 第 2 遍 / 北京市 / 是否正确复述,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,pm_learning2[street].correct,姓名和地址 · 第 2 遍 / 王府井街 / 是否正确复述,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,pm_learning2[house].correct,姓名和地址 · 第 2 遍 / 42 号 / 是否正确复述,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,pm_learning3[name].correct,姓名和地址 · 第 3 遍 / 张丹 / 是否正确复述,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,pm_learning3[city].correct,姓名和地址 · 第 3 遍 / 北京市 / 是否正确复述,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,pm_learning3[street].correct,姓名和地址 · 第 3 遍 / 王府井街 / 是否正确复述,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,pm_learning3[house].correct,姓名和地址 · 第 3 遍 / 42 号 / 是否正确复述,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,patient_birth_date,你是什么时候出生的？,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,patient_birth_place,你在什么地方出生的？,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,pm_school_name,你最后就读的学校 · 名称,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,pm_school_place,你最后就读的学校 · 地点,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,pm_school_grade,你最后就读的学校 · 年级,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,pm_7,你主要的工作是什么？假如没有工作，配偶的主要工作是什么？,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,pm_8,你最后的主要工作是什么？假如没有工作，配偶最后的主要工作是什么？,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,pm_9,你（或配偶）何时退休的？为什么？,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,pm_recall[name].correct,姓名和地址 · 后续回忆 / 张丹 / 是否正确复述,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,pm_recall[city].correct,姓名和地址 · 后续回忆 / 北京市 / 是否正确复述,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,pm_recall[street].correct,姓名和地址 · 后续回忆 / 王府井街 / 是否正确复述,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,pm_recall[house].correct,姓名和地址 · 后续回忆 / 42 号 / 是否正确复述,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,po_1_answer,今天是几号？,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,po_2_answer,今天是星期几？,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,po_3_answer,现在是几月份？,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,po_4_answer,今年是哪一年？,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,po_5_answer,这个地方的名称是什么？,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,po_6_answer,我们住在哪个城市或城镇？,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,po_7_answer,现在几点了？,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,po_8_answer,受试者知道陪他／她来的人是谁吗？,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,memory_level,记忆力,rating,number,1,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,orientation_level,定向力,rating,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,judgment_level,判断与解决问题的能力,rating,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,community_level,社会事务,rating,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,home_level,家务与业余爱好,rating,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,care_level,个人自理能力,rating,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,global_cdr,整体 CDR,rating,number,1,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
+cdr,临床痴呆评定量表（CDR）,cdr_sb,CDR-SB,rating,number,1,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
 ecog,日常认知量表,informant_present,知情者是否在现场,response,choice,0,单实例：occurrence_key 取 default,,,
 ecog,日常认知量表,informant_relation,知情者与患者的关系,response,choice,0,单实例：occurrence_key 取 default,,,
 ecog,日常认知量表,informant_relation_other,其他知情者关系,response,text,0,单实例：occurrence_key 取 default,,,
