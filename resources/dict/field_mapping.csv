@@ -681,37 +681,37 @@ mes,记忆与执行功能量表（MES）,gestures_score,左右手动作小计,de
 mes,记忆与执行功能量表（MES）,stop_score,敲／不敲得分,derived,number,0,单实例：occurrence_key 取 default,,,
 mes,记忆与执行功能量表（MES）,long_score,长延迟回忆得分,derived,number,0,单实例：occurrence_key 取 default,,,
 mes,记忆与执行功能量表（MES）,total_score,MES 总分,derived,number,1,单实例：occurrence_key 取 default,,,
-mmse,简明精神状态检查（MMSE）,score_01,哪一年？,response,number,1,单实例：occurrence_key 取 default,,,
-mmse,简明精神状态检查（MMSE）,score_02,什么季节？,response,number,0,单实例：occurrence_key 取 default,,,
-mmse,简明精神状态检查（MMSE）,score_03,几月份？,response,number,0,单实例：occurrence_key 取 default,,,
-mmse,简明精神状态检查（MMSE）,score_04,几号？,response,number,0,单实例：occurrence_key 取 default,,,
-mmse,简明精神状态检查（MMSE）,score_05,星期几？,response,number,0,单实例：occurrence_key 取 default,,,
-mmse,简明精神状态检查（MMSE）,score_06,什么城市？,response,number,0,单实例：occurrence_key 取 default,,,
-mmse,简明精神状态检查（MMSE）,score_07,城区？,response,number,0,单实例：occurrence_key 取 default,,,
-mmse,简明精神状态检查（MMSE）,score_08,街道？,response,number,0,单实例：occurrence_key 取 default,,,
-mmse,简明精神状态检查（MMSE）,score_09,第几层楼？,response,number,0,单实例：occurrence_key 取 default,,,
-mmse,简明精神状态检查（MMSE）,score_10,什么地方？,response,number,0,单实例：occurrence_key 取 default,,,
-mmse,简明精神状态检查（MMSE）,score_11,学习（第一遍） · 皮球,response,number,0,单实例：occurrence_key 取 default,,,
-mmse,简明精神状态检查（MMSE）,score_12,学习（第一遍） · 国旗,response,number,0,单实例：occurrence_key 取 default,,,
-mmse,简明精神状态检查（MMSE）,score_13,学习（第一遍） · 树木,response,number,0,单实例：occurrence_key 取 default,,,
-mmse,简明精神状态检查（MMSE）,score_14,连续减 7 · 第 1 次得分,response,number,0,单实例：occurrence_key 取 default,,,
-mmse,简明精神状态检查（MMSE）,score_15,连续减 7 · 第 2 次得分,response,number,0,单实例：occurrence_key 取 default,,,
-mmse,简明精神状态检查（MMSE）,score_16,连续减 7 · 第 3 次得分,response,number,0,单实例：occurrence_key 取 default,,,
-mmse,简明精神状态检查（MMSE）,score_17,连续减 7 · 第 4 次得分,response,number,0,单实例：occurrence_key 取 default,,,
-mmse,简明精神状态检查（MMSE）,score_18,连续减 7 · 第 5 次得分,response,number,0,单实例：occurrence_key 取 default,,,
-mmse,简明精神状态检查（MMSE）,score_19,延迟回忆 · 皮球,response,number,0,单实例：occurrence_key 取 default,,,
-mmse,简明精神状态检查（MMSE）,score_20,延迟回忆 · 国旗,response,number,0,单实例：occurrence_key 取 default,,,
-mmse,简明精神状态检查（MMSE）,score_21,延迟回忆 · 树木,response,number,0,单实例：occurrence_key 取 default,,,
-mmse,简明精神状态检查（MMSE）,score_22,（检查者出示手表）这叫什么？,response,number,0,单实例：occurrence_key 取 default,,,
-mmse,简明精神状态检查（MMSE）,score_23,（检查者出示铅笔）这叫什么？,response,number,0,单实例：occurrence_key 取 default,,,
-mmse,简明精神状态检查（MMSE）,score_24,我说一句话，我说完以后您重复一遍，好吗？“大家齐心协力拉紧绳”,response,number,0,单实例：occurrence_key 取 default,,,
-mmse,简明精神状态检查（MMSE）,score_25,请您念一念这句话，并按这句话的意思去做。,response,number,0,单实例：occurrence_key 取 default,,,
-mmse,简明精神状态检查（MMSE）,score_26,右手拿纸,response,number,0,单实例：occurrence_key 取 default,,,
-mmse,简明精神状态检查（MMSE）,score_27,双手对折,response,number,0,单实例：occurrence_key 取 default,,,
-mmse,简明精神状态检查（MMSE）,score_28,放到左腿上,response,number,0,单实例：occurrence_key 取 default,,,
-mmse,简明精神状态检查（MMSE）,score_29,（指着纸上空白处）请您写一个完整的句子，要表达一定意义,response,number,0,单实例：occurrence_key 取 default,,,
-mmse,简明精神状态检查（MMSE）,score_30,（出示临摹图）请您照着这个样子把它画下来,response,number,0,单实例：occurrence_key 取 default,,,
-mmse,简明精神状态检查（MMSE）,total,总分,derived,number,1,单实例：occurrence_key 取 default,,,
+mmse,简明精神状态检查（MMSE）,score_01,哪一年？,response,number,1,单实例：occurrence_key 取 default,,,待实现：当前 MMSE 模型仅提供 orientation/memory/attention/language 聚合值及 calcScore()，未提供逐题答案或总分存储字段
+mmse,简明精神状态检查（MMSE）,score_02,什么季节？,response,number,0,单实例：occurrence_key 取 default,,,待实现：当前 MMSE 模型仅提供 orientation/memory/attention/language 聚合值及 calcScore()，未提供逐题答案或总分存储字段
+mmse,简明精神状态检查（MMSE）,score_03,几月份？,response,number,0,单实例：occurrence_key 取 default,,,待实现：当前 MMSE 模型仅提供 orientation/memory/attention/language 聚合值及 calcScore()，未提供逐题答案或总分存储字段
+mmse,简明精神状态检查（MMSE）,score_04,几号？,response,number,0,单实例：occurrence_key 取 default,,,待实现：当前 MMSE 模型仅提供 orientation/memory/attention/language 聚合值及 calcScore()，未提供逐题答案或总分存储字段
+mmse,简明精神状态检查（MMSE）,score_05,星期几？,response,number,0,单实例：occurrence_key 取 default,,,待实现：当前 MMSE 模型仅提供 orientation/memory/attention/language 聚合值及 calcScore()，未提供逐题答案或总分存储字段
+mmse,简明精神状态检查（MMSE）,score_06,什么城市？,response,number,0,单实例：occurrence_key 取 default,,,待实现：当前 MMSE 模型仅提供 orientation/memory/attention/language 聚合值及 calcScore()，未提供逐题答案或总分存储字段
+mmse,简明精神状态检查（MMSE）,score_07,城区？,response,number,0,单实例：occurrence_key 取 default,,,待实现：当前 MMSE 模型仅提供 orientation/memory/attention/language 聚合值及 calcScore()，未提供逐题答案或总分存储字段
+mmse,简明精神状态检查（MMSE）,score_08,街道？,response,number,0,单实例：occurrence_key 取 default,,,待实现：当前 MMSE 模型仅提供 orientation/memory/attention/language 聚合值及 calcScore()，未提供逐题答案或总分存储字段
+mmse,简明精神状态检查（MMSE）,score_09,第几层楼？,response,number,0,单实例：occurrence_key 取 default,,,待实现：当前 MMSE 模型仅提供 orientation/memory/attention/language 聚合值及 calcScore()，未提供逐题答案或总分存储字段
+mmse,简明精神状态检查（MMSE）,score_10,什么地方？,response,number,0,单实例：occurrence_key 取 default,,,待实现：当前 MMSE 模型仅提供 orientation/memory/attention/language 聚合值及 calcScore()，未提供逐题答案或总分存储字段
+mmse,简明精神状态检查（MMSE）,score_11,学习（第一遍） · 皮球,response,number,0,单实例：occurrence_key 取 default,,,待实现：当前 MMSE 模型仅提供 orientation/memory/attention/language 聚合值及 calcScore()，未提供逐题答案或总分存储字段
+mmse,简明精神状态检查（MMSE）,score_12,学习（第一遍） · 国旗,response,number,0,单实例：occurrence_key 取 default,,,待实现：当前 MMSE 模型仅提供 orientation/memory/attention/language 聚合值及 calcScore()，未提供逐题答案或总分存储字段
+mmse,简明精神状态检查（MMSE）,score_13,学习（第一遍） · 树木,response,number,0,单实例：occurrence_key 取 default,,,待实现：当前 MMSE 模型仅提供 orientation/memory/attention/language 聚合值及 calcScore()，未提供逐题答案或总分存储字段
+mmse,简明精神状态检查（MMSE）,score_14,连续减 7 · 第 1 次得分,response,number,0,单实例：occurrence_key 取 default,,,待实现：当前 MMSE 模型仅提供 orientation/memory/attention/language 聚合值及 calcScore()，未提供逐题答案或总分存储字段
+mmse,简明精神状态检查（MMSE）,score_15,连续减 7 · 第 2 次得分,response,number,0,单实例：occurrence_key 取 default,,,待实现：当前 MMSE 模型仅提供 orientation/memory/attention/language 聚合值及 calcScore()，未提供逐题答案或总分存储字段
+mmse,简明精神状态检查（MMSE）,score_16,连续减 7 · 第 3 次得分,response,number,0,单实例：occurrence_key 取 default,,,待实现：当前 MMSE 模型仅提供 orientation/memory/attention/language 聚合值及 calcScore()，未提供逐题答案或总分存储字段
+mmse,简明精神状态检查（MMSE）,score_17,连续减 7 · 第 4 次得分,response,number,0,单实例：occurrence_key 取 default,,,待实现：当前 MMSE 模型仅提供 orientation/memory/attention/language 聚合值及 calcScore()，未提供逐题答案或总分存储字段
+mmse,简明精神状态检查（MMSE）,score_18,连续减 7 · 第 5 次得分,response,number,0,单实例：occurrence_key 取 default,,,待实现：当前 MMSE 模型仅提供 orientation/memory/attention/language 聚合值及 calcScore()，未提供逐题答案或总分存储字段
+mmse,简明精神状态检查（MMSE）,score_19,延迟回忆 · 皮球,response,number,0,单实例：occurrence_key 取 default,,,待实现：当前 MMSE 模型仅提供 orientation/memory/attention/language 聚合值及 calcScore()，未提供逐题答案或总分存储字段
+mmse,简明精神状态检查（MMSE）,score_20,延迟回忆 · 国旗,response,number,0,单实例：occurrence_key 取 default,,,待实现：当前 MMSE 模型仅提供 orientation/memory/attention/language 聚合值及 calcScore()，未提供逐题答案或总分存储字段
+mmse,简明精神状态检查（MMSE）,score_21,延迟回忆 · 树木,response,number,0,单实例：occurrence_key 取 default,,,待实现：当前 MMSE 模型仅提供 orientation/memory/attention/language 聚合值及 calcScore()，未提供逐题答案或总分存储字段
+mmse,简明精神状态检查（MMSE）,score_22,（检查者出示手表）这叫什么？,response,number,0,单实例：occurrence_key 取 default,,,待实现：当前 MMSE 模型仅提供 orientation/memory/attention/language 聚合值及 calcScore()，未提供逐题答案或总分存储字段
+mmse,简明精神状态检查（MMSE）,score_23,（检查者出示铅笔）这叫什么？,response,number,0,单实例：occurrence_key 取 default,,,待实现：当前 MMSE 模型仅提供 orientation/memory/attention/language 聚合值及 calcScore()，未提供逐题答案或总分存储字段
+mmse,简明精神状态检查（MMSE）,score_24,我说一句话，我说完以后您重复一遍，好吗？“大家齐心协力拉紧绳”,response,number,0,单实例：occurrence_key 取 default,,,待实现：当前 MMSE 模型仅提供 orientation/memory/attention/language 聚合值及 calcScore()，未提供逐题答案或总分存储字段
+mmse,简明精神状态检查（MMSE）,score_25,请您念一念这句话，并按这句话的意思去做。,response,number,0,单实例：occurrence_key 取 default,,,待实现：当前 MMSE 模型仅提供 orientation/memory/attention/language 聚合值及 calcScore()，未提供逐题答案或总分存储字段
+mmse,简明精神状态检查（MMSE）,score_26,右手拿纸,response,number,0,单实例：occurrence_key 取 default,,,待实现：当前 MMSE 模型仅提供 orientation/memory/attention/language 聚合值及 calcScore()，未提供逐题答案或总分存储字段
+mmse,简明精神状态检查（MMSE）,score_27,双手对折,response,number,0,单实例：occurrence_key 取 default,,,待实现：当前 MMSE 模型仅提供 orientation/memory/attention/language 聚合值及 calcScore()，未提供逐题答案或总分存储字段
+mmse,简明精神状态检查（MMSE）,score_28,放到左腿上,response,number,0,单实例：occurrence_key 取 default,,,待实现：当前 MMSE 模型仅提供 orientation/memory/attention/language 聚合值及 calcScore()，未提供逐题答案或总分存储字段
+mmse,简明精神状态检查（MMSE）,score_29,（指着纸上空白处）请您写一个完整的句子，要表达一定意义,response,number,0,单实例：occurrence_key 取 default,,,待实现：当前 MMSE 模型仅提供 orientation/memory/attention/language 聚合值及 calcScore()，未提供逐题答案或总分存储字段
+mmse,简明精神状态检查（MMSE）,score_30,（出示临摹图）请您照着这个样子把它画下来,response,number,0,单实例：occurrence_key 取 default,,,待实现：当前 MMSE 模型仅提供 orientation/memory/attention/language 聚合值及 calcScore()，未提供逐题答案或总分存储字段
+mmse,简明精神状态检查（MMSE）,total,总分,derived,number,1,单实例：occurrence_key 取 default,,,待实现：当前 MMSE 模型仅提供 orientation/memory/attention/language 聚合值及 calcScore()，未提供逐题答案或总分存储字段
 mocab,蒙特利尔认知评估量表基础量表中文版（MoCA-B）,timing.started_at,施测时间 / 开始时间,response,time,0,单实例：occurrence_key 取 default,,,
 mocab,蒙特利尔认知评估量表基础量表中文版（MoCA-B）,timing.ended_at,施测时间 / 结束时间,response,time,0,单实例：occurrence_key 取 default,,,
 mocab,蒙特利尔认知评估量表基础量表中文版（MoCA-B）,timing.elapsed,施测时间 / 总用时,response,duration,0,单实例：occurrence_key 取 default,,,
