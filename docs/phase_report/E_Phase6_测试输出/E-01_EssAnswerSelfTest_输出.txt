@@ -1,0 +1,10 @@
+ESS-01 PASS  validCount=7 totalScore=10 rows=8 submitOk=true
+ESS-02 PASS  validCount=8 totalScore=0 rows=8 submitOk=true
+ESS-03 PASS  validCount=7 totalScore=16 rows=8 submitOk=true
+ESS-04 PASS  validCount=6 totalScore=9 rows=6 submitOk=false
+ESS-05 PASS  validCount=0 totalScore=0 rows=8 submitOk=false
+ESS-AD-06 非法选项码 PASS  rejected=true error=第 1 题：“4”不是字典中的选项码
+ESS-AD-07 单题往返 PASS  roundTrip=true invalidRejected=true
+ESS-AD-08 字段反序 PASS  reversedFields=true
+ESS-AD-09 响应上下文缺失 PASS  missingHospitalRejected=true invalidRevisionRejected=true
+合计 9 例：通过 9 例，失败 0 例

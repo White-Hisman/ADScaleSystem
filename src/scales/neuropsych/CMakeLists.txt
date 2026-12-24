@@ -1,6 +1,16 @@
 add_library(e_neuropsych STATIC
     mmse_model.h
     mmse_model.cpp
+    common/NeuropsychScaleCatalog.h
+    common/NeuropsychScaleCatalog.cpp
+    common/NeuropsychAnswerAdapter.h
+    common/NeuropsychAnswerAdapter.cpp
+    common/NeuropsychScoring.h
+    common/NeuropsychScoring.cpp
+    common/NeuropsychScalePage.h
+    common/NeuropsychScalePage.cpp
+    common/NeuropsychModulePage.h
+    common/NeuropsychModulePage.cpp
     ess/EssData.h
     ess/EssData.cpp
     ess/EssAnswerAdapter.h
@@ -17,4 +27,5 @@ target_link_libraries(e_neuropsych
     PUBLIC
         Qt6::Core
         Qt6::Widgets
+        Qt6::Sql
 )

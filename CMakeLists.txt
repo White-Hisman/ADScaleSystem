@@ -545,6 +545,80 @@ target_compile_definitions(EssAnswerSelfTest
         ESS_FIELDS="${CMAKE_CURRENT_SOURCE_DIR}/resources/dict/fields.csv"
 )
 
+# ---------------------------------------------------------------------------
+# E 模块第六阶段整改 E-02/E-03：字典驱动适配层自测。
+# 覆盖 17 个公共编码的字段总量、core 字段、合法样例转统一明细与回读、
+# NA/未知选项、0 分有效值、多选顺序、计时字段与 MMSE 总分规则。
+# ---------------------------------------------------------------------------
+qt_add_executable(ENeuropsychAdapterSelfTest
+    tests/neuropsych/ENeuropsychAdapterSelfTest.cpp
+    tests/neuropsych/NeuropsychTestSupport.h
+    src/scales/neuropsych/common/NeuropsychScaleCatalog.cpp
+    src/scales/neuropsych/common/NeuropsychAnswerAdapter.cpp
+    src/scales/neuropsych/common/NeuropsychScoring.cpp
+    src/ui/forms/FieldSpec.cpp
+    src/ui/forms/AnswerValue.cpp
+)
+
+target_include_directories(ENeuropsychAdapterSelfTest PRIVATE src)
+
+target_link_libraries(ENeuropsychAdapterSelfTest PRIVATE Qt::Core)
+
+target_compile_definitions(ENeuropsychAdapterSelfTest
+    PRIVATE
+        NEUROPSYCH_FIELDS="${CMAKE_CURRENT_SOURCE_DIR}/resources/dict/fields.csv"
+        NEUROPSYCH_MAPPING="${CMAKE_CURRENT_SOURCE_DIR}/resources/dict/field_mapping.csv"
+)
+
+# ---------------------------------------------------------------------------
+# E 模块第六阶段整改 E-02：统一库流水线 + 字典驱动页面集成自测。
+# 17 个量表逐量走 ScaleStore（草稿→提交→回读→更正），并用真实页面验证
+# 保存草稿、提交、载入、只读锁定以及 NA 选项 option_code 的落库。
+# ---------------------------------------------------------------------------
+qt_add_executable(ENeuropsychIntegrationSelfTest
+    tests/neuropsych/ENeuropsychIntegrationSelfTest.cpp
+    tests/neuropsych/NeuropsychTestSupport.h
+    src/app/modulecontext.h
+    src/app/modulecontext.cpp
+    src/common/appsettings.h
+    src/common/appsettings.cpp
+    src/common/apptypes.cpp
+    src/data/DbConnection.h
+    src/data/DbConnection.cpp
+    src/data/ScaleStore.h
+    src/data/ScaleStore.cpp
+    ${FORM_SOURCES}
+    ${FORM_THEME_SOURCES}
+)
+
+qt_add_resources(ENeuropsychIntegrationSelfTest "e_integration_db_resources"
+    PREFIX "/db"
+    BASE src/data
+    FILES src/data/schema.sql
+    FILES src/data/scale_schema.sql
+)
+
+qt_add_resources(ENeuropsychIntegrationSelfTest "e_integration_dictionary"
+    PREFIX "/"
+    BASE resources
+    FILES resources/dict/fields.csv
+)
+
+target_include_directories(ENeuropsychIntegrationSelfTest PRIVATE src)
+
+target_link_libraries(ENeuropsychIntegrationSelfTest
+    PRIVATE
+        Qt::Core
+        Qt::Widgets
+        Qt::Sql
+        e_neuropsych
+)
+
+target_compile_definitions(ENeuropsychIntegrationSelfTest
+    PRIVATE
+        NEUROPSYCH_FIELDS="${CMAKE_CURRENT_SOURCE_DIR}/resources/dict/fields.csv"
+)
+
 include(GNUInstallDirs)
 
 install(TARGETS ADScaleSystem
