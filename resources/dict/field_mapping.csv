@@ -846,21 +846,21 @@ psqi,匹茨堡睡眠质量指数量表（PSQI）,sleep_disturbances_score,睡眠
 psqi,匹茨堡睡眠质量指数量表（PSQI）,sleeping_medication_score,催眠药物得分,rating,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 PSQI 作息时间、睡眠障碍、同伴观察、7 个成分分、睡眠效率或总分的内部编码与存储结构
 psqi,匹茨堡睡眠质量指数量表（PSQI）,daytime_dysfunction_score,日间功能障碍得分,rating,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 PSQI 作息时间、睡眠障碍、同伴观察、7 个成分分、睡眠效率或总分的内部编码与存储结构
 psqi,匹茨堡睡眠质量指数量表（PSQI）,total_score,总分,rating,number,1,单实例：occurrence_key 取 default,,,待实现：当前未提供 PSQI 作息时间、睡眠障碍、同伴观察、7 个成分分、睡眠效率或总分的内部编码与存储结构
-rbdsq,快速眼动睡眠期行为障碍量表（RBDSQ）,q1,我有时做很生动的梦,response,choice,1,单实例：occurrence_key 取 default,,,
-rbdsq,快速眼动睡眠期行为障碍量表（RBDSQ）,q2,我的梦里常出现攻击或暴力行为,response,choice,0,单实例：occurrence_key 取 default,,,
-rbdsq,快速眼动睡眠期行为障碍量表（RBDSQ）,q3,我睡着后所做的动作大部分与我的梦境一致,response,choice,0,单实例：occurrence_key 取 default,,,
-rbdsq,快速眼动睡眠期行为障碍量表（RBDSQ）,q4,我知道睡着时我的手或脚会动,response,choice,0,单实例：occurrence_key 取 default,,,
-rbdsq,快速眼动睡眠期行为障碍量表（RBDSQ）,q5,患者睡着时曾伤到或险些伤到自己或床伴,response,choice,0,单实例：occurrence_key 取 default,,,
-rbdsq,快速眼动睡眠期行为障碍量表（RBDSQ）,q6,患者过去或现在睡着时，是否出现过以下任一种情况？,response,choice,0,单实例：occurrence_key 取 default,,,
-rbdsq,快速眼动睡眠期行为障碍量表（RBDSQ）,q6_1,患者睡着时说梦话、大声哭喊、咒骂或大笑,response,choice,0,单实例：occurrence_key 取 default,,,
-rbdsq,快速眼动睡眠期行为障碍量表（RBDSQ）,q6_2,患者睡着时突发肢体大动作，如打斗,response,choice,0,单实例：occurrence_key 取 default,,,
-rbdsq,快速眼动睡眠期行为障碍量表（RBDSQ）,q6_3,患者睡着时做出不必要的手势或复杂动作，如挥手、敬礼、拍蚊子或把手伸到床外,response,choice,0,单实例：occurrence_key 取 default,,,
-rbdsq,快速眼动睡眠期行为障碍量表（RBDSQ）,q6_4,患者睡着时有东西掉下床，如床头灯、书或眼镜,response,choice,0,单实例：occurrence_key 取 default,,,
-rbdsq,快速眼动睡眠期行为障碍量表（RBDSQ）,q7,我曾被自己睡着后做出的动作惊醒,response,choice,0,单实例：occurrence_key 取 default,,,
-rbdsq,快速眼动睡眠期行为障碍量表（RBDSQ）,q8,醒后梦的大部分内容我记得很清楚,response,choice,0,单实例：occurrence_key 取 default,,,
-rbdsq,快速眼动睡眠期行为障碍量表（RBDSQ）,q9,我的睡眠常受上述情况影响,response,choice,0,单实例：occurrence_key 取 default,,,
-rbdsq,快速眼动睡眠期行为障碍量表（RBDSQ）,q10,我曾患或正患神经系统疾病（如脑卒中，脑外伤后帕金森综合征，不安腿综合征，发作性睡病，抑郁，癫痫，脑炎等）,response,choice,0,单实例：occurrence_key 取 default,,,
-rbdsq,快速眼动睡眠期行为障碍量表（RBDSQ）,total_score,总分（0–13 分）,rating,number,1,单实例：occurrence_key 取 default,,,
+rbdsq,快速眼动睡眠期行为障碍量表（RBDSQ）,q1,我有时做很生动的梦,response,choice,1,单实例：occurrence_key 取 default,,,待实现：当前未提供 RBDSQ 是非题项、q6 子项、总分或相关存储结构
+rbdsq,快速眼动睡眠期行为障碍量表（RBDSQ）,q2,我的梦里常出现攻击或暴力行为,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 RBDSQ 是非题项、q6 子项、总分或相关存储结构
+rbdsq,快速眼动睡眠期行为障碍量表（RBDSQ）,q3,我睡着后所做的动作大部分与我的梦境一致,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 RBDSQ 是非题项、q6 子项、总分或相关存储结构
+rbdsq,快速眼动睡眠期行为障碍量表（RBDSQ）,q4,我知道睡着时我的手或脚会动,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 RBDSQ 是非题项、q6 子项、总分或相关存储结构
+rbdsq,快速眼动睡眠期行为障碍量表（RBDSQ）,q5,患者睡着时曾伤到或险些伤到自己或床伴,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 RBDSQ 是非题项、q6 子项、总分或相关存储结构
+rbdsq,快速眼动睡眠期行为障碍量表（RBDSQ）,q6,患者过去或现在睡着时，是否出现过以下任一种情况？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 RBDSQ 是非题项、q6 子项、总分或相关存储结构
+rbdsq,快速眼动睡眠期行为障碍量表（RBDSQ）,q6_1,患者睡着时说梦话、大声哭喊、咒骂或大笑,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 RBDSQ 是非题项、q6 子项、总分或相关存储结构
+rbdsq,快速眼动睡眠期行为障碍量表（RBDSQ）,q6_2,患者睡着时突发肢体大动作，如打斗,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 RBDSQ 是非题项、q6 子项、总分或相关存储结构
+rbdsq,快速眼动睡眠期行为障碍量表（RBDSQ）,q6_3,患者睡着时做出不必要的手势或复杂动作，如挥手、敬礼、拍蚊子或把手伸到床外,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 RBDSQ 是非题项、q6 子项、总分或相关存储结构
+rbdsq,快速眼动睡眠期行为障碍量表（RBDSQ）,q6_4,患者睡着时有东西掉下床，如床头灯、书或眼镜,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 RBDSQ 是非题项、q6 子项、总分或相关存储结构
+rbdsq,快速眼动睡眠期行为障碍量表（RBDSQ）,q7,我曾被自己睡着后做出的动作惊醒,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 RBDSQ 是非题项、q6 子项、总分或相关存储结构
+rbdsq,快速眼动睡眠期行为障碍量表（RBDSQ）,q8,醒后梦的大部分内容我记得很清楚,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 RBDSQ 是非题项、q6 子项、总分或相关存储结构
+rbdsq,快速眼动睡眠期行为障碍量表（RBDSQ）,q9,我的睡眠常受上述情况影响,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 RBDSQ 是非题项、q6 子项、总分或相关存储结构
+rbdsq,快速眼动睡眠期行为障碍量表（RBDSQ）,q10,我曾患或正患神经系统疾病（如脑卒中，脑外伤后帕金森综合征，不安腿综合征，发作性睡病，抑郁，癫痫，脑炎等）,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 RBDSQ 是非题项、q6 子项、总分或相关存储结构
+rbdsq,快速眼动睡眠期行为障碍量表（RBDSQ）,total_score,总分（0–13 分）,rating,number,1,单实例：occurrence_key 取 default,,,待实现：当前未提供 RBDSQ 是非题项、q6 子项、总分或相关存储结构
 scd_q9,主观认知下降自测表（SCD-Q9）,q1,你认为自己有记忆问题吗？,response,choice,1,单实例：occurrence_key 取 default,,,
 scd_q9,主观认知下降自测表（SCD-Q9）,q2,你回忆 3-5 天前的对话有困难吗？,response,choice,0,单实例：occurrence_key 取 default,,,
 scd_q9,主观认知下降自测表（SCD-Q9）,q3,你觉得自己近两年有记忆问题吗？,response,choice,0,单实例：occurrence_key 取 default,,,
