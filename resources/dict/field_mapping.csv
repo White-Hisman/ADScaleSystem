@@ -505,22 +505,22 @@ cdr,临床痴呆评定量表（CDR）,home_level,家务与业余爱好,rating,nu
 cdr,临床痴呆评定量表（CDR）,care_level,个人自理能力,rating,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
 cdr,临床痴呆评定量表（CDR）,global_cdr,整体 CDR,rating,number,1,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
 cdr,临床痴呆评定量表（CDR）,cdr_sb,CDR-SB,rating,number,1,单实例：occurrence_key 取 default,,,待实现：当前未提供 CDR 逐题答案、知情者/受试者陈述、分级判定、global_cdr 或 cdr_sb 的内部编码与存储结构
-ecog,日常认知量表,informant_present,知情者是否在现场,response,choice,0,单实例：occurrence_key 取 default,,,
-ecog,日常认知量表,informant_relation,知情者与患者的关系,response,choice,0,单实例：occurrence_key 取 default,,,
-ecog,日常认知量表,informant_relation_other,其他知情者关系,response,text,0,单实例：occurrence_key 取 default,,,
-ecog,日常认知量表,q1,记得自己把东西放在哪里,response,choice,1,单实例：occurrence_key 取 default,,,
-ecog,日常认知量表,q2,记得今天是几号或星期几,response,choice,0,单实例：occurrence_key 取 default,,,
-ecog,日常认知量表,q3,能听懂口头的指令,response,choice,0,单实例：occurrence_key 取 default,,,
-ecog,日常认知量表,q4,在与人交谈中能正确表达自己的想法,response,choice,0,单实例：occurrence_key 取 default,,,
-ecog,日常认知量表,q5,能看着地图找到一个新地方,response,choice,0,单实例：occurrence_key 取 default,,,
-ecog,日常认知量表,q6,到去过很多次的地方时，能认得路,response,choice,0,单实例：occurrence_key 取 default,,,
-ecog,日常认知量表,q7,能预计天气的变化，并根据变化调整自己的计划,response,choice,0,单实例：occurrence_key 取 default,,,
-ecog,日常认知量表,q8,对可能要发生的事情预先做好应对计划（未雨绸缪）,response,choice,0,单实例：occurrence_key 取 default,,,
-ecog,日常认知量表,q9,保持工作和生活环境的整洁,response,choice,0,单实例：occurrence_key 取 default,,,
-ecog,日常认知量表,q10,准确、有条不紊地记账而不出错,response,choice,0,单实例：occurrence_key 取 default,,,
-ecog,日常认知量表,q11,能同时做两件事（比如一边看电视一边打毛线）,response,choice,0,单实例：occurrence_key 取 default,,,
-ecog,日常认知量表,q12,烧饭或工作的同时能说话,response,choice,0,单实例：occurrence_key 取 default,,,
-ecog,日常认知量表,item_sum,表内总分,derived,number,1,单实例：occurrence_key 取 default,,,
+ecog,日常认知量表,informant_present,知情者是否在现场,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前仅存在通用表单字典演示，未提供 ECOG 知情者信息、12 项日常认知作答、NA 缺失状态、总分或存储结构
+ecog,日常认知量表,informant_relation,知情者与患者的关系,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前仅存在通用表单字典演示，未提供 ECOG 知情者信息、12 项日常认知作答、NA 缺失状态、总分或存储结构
+ecog,日常认知量表,informant_relation_other,其他知情者关系,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前仅存在通用表单字典演示，未提供 ECOG 知情者信息、12 项日常认知作答、NA 缺失状态、总分或存储结构
+ecog,日常认知量表,q1,记得自己把东西放在哪里,response,choice,1,单实例：occurrence_key 取 default,,,待实现：当前仅存在通用表单字典演示，未提供 ECOG 知情者信息、12 项日常认知作答、NA 缺失状态、总分或存储结构
+ecog,日常认知量表,q2,记得今天是几号或星期几,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前仅存在通用表单字典演示，未提供 ECOG 知情者信息、12 项日常认知作答、NA 缺失状态、总分或存储结构
+ecog,日常认知量表,q3,能听懂口头的指令,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前仅存在通用表单字典演示，未提供 ECOG 知情者信息、12 项日常认知作答、NA 缺失状态、总分或存储结构
+ecog,日常认知量表,q4,在与人交谈中能正确表达自己的想法,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前仅存在通用表单字典演示，未提供 ECOG 知情者信息、12 项日常认知作答、NA 缺失状态、总分或存储结构
+ecog,日常认知量表,q5,能看着地图找到一个新地方,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前仅存在通用表单字典演示，未提供 ECOG 知情者信息、12 项日常认知作答、NA 缺失状态、总分或存储结构
+ecog,日常认知量表,q6,到去过很多次的地方时，能认得路,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前仅存在通用表单字典演示，未提供 ECOG 知情者信息、12 项日常认知作答、NA 缺失状态、总分或存储结构
+ecog,日常认知量表,q7,能预计天气的变化，并根据变化调整自己的计划,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前仅存在通用表单字典演示，未提供 ECOG 知情者信息、12 项日常认知作答、NA 缺失状态、总分或存储结构
+ecog,日常认知量表,q8,对可能要发生的事情预先做好应对计划（未雨绸缪）,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前仅存在通用表单字典演示，未提供 ECOG 知情者信息、12 项日常认知作答、NA 缺失状态、总分或存储结构
+ecog,日常认知量表,q9,保持工作和生活环境的整洁,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前仅存在通用表单字典演示，未提供 ECOG 知情者信息、12 项日常认知作答、NA 缺失状态、总分或存储结构
+ecog,日常认知量表,q10,准确、有条不紊地记账而不出错,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前仅存在通用表单字典演示，未提供 ECOG 知情者信息、12 项日常认知作答、NA 缺失状态、总分或存储结构
+ecog,日常认知量表,q11,能同时做两件事（比如一边看电视一边打毛线）,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前仅存在通用表单字典演示，未提供 ECOG 知情者信息、12 项日常认知作答、NA 缺失状态、总分或存储结构
+ecog,日常认知量表,q12,烧饭或工作的同时能说话,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前仅存在通用表单字典演示，未提供 ECOG 知情者信息、12 项日常认知作答、NA 缺失状态、总分或存储结构
+ecog,日常认知量表,item_sum,表内总分,derived,number,1,单实例：occurrence_key 取 default,,,待实现：当前仅存在通用表单字典演示，未提供 ECOG 知情者信息、12 项日常认知作答、NA 缺失状态、总分或存储结构
 ess,爱泼沃斯嗜睡量表,situations[q1].response,八种情境下打瞌睡的可能性 / 坐着阅读书刊时,response,choice,1,多实例：occurrence_key 取 1..n，无前导零,ess_q1_sitting_read,情境 1：坐着阅读书刊,原始应答；本地按 answers[0..7] 顺序存储，入库映射为公共字段
 ess,爱泼沃斯嗜睡量表,situations[q2].response,八种情境下打瞌睡的可能性 / 看电视时,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,ess_q2_watching_tv,情境 2：看电视,原始应答；本地按 answers[0..7] 顺序存储，入库映射为公共字段
 ess,爱泼沃斯嗜睡量表,situations[q3].response,八种情境下打瞌睡的可能性 / 在沉闷公共场所坐着不动时(如剧场、开会),response,choice,0,多实例：occurrence_key 取 1..n，无前导零,ess_q3_sitting_public,情境 3：沉闷公共场所坐着不动,原始应答；本地按 answers[0..7] 顺序存储，入库映射为公共字段
