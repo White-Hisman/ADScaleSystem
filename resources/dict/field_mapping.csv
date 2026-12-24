@@ -937,8 +937,8 @@ stt,形状连线测验,a_practice_elapsed,A 练习耗时,response,duration,0,单
 stt,形状连线测验,a_test_elapsed,A 正式耗时,response,duration,1,单实例：occurrence_key 取 default,,,
 stt,形状连线测验,b_practice_elapsed,B 练习耗时,response,duration,0,单实例：occurrence_key 取 default,,,
 stt,形状连线测验,b_test_elapsed,B 正式耗时,response,duration,1,单实例：occurrence_key 取 default,,,
-vft,动物词语流畅性,animals[seconds_01_15].words,动物名称原答 / 1–15 秒 / 按口述顺序逐词记录,response,texts,1,多实例：occurrence_key 取 1..n，无前导零,,,
-vft,动物词语流畅性,animals[seconds_16_30].words,动物名称原答 / 16–30 秒 / 按口述顺序逐词记录,response,texts,1,多实例：occurrence_key 取 1..n，无前导零,,,
-vft,动物词语流畅性,animals[seconds_31_45].words,动物名称原答 / 31–45 秒 / 按口述顺序逐词记录,response,texts,1,多实例：occurrence_key 取 1..n，无前导零,,,
-vft,动物词语流畅性,animals[seconds_46_60].words,动物名称原答 / 46–60 秒 / 按口述顺序逐词记录,response,texts,1,多实例：occurrence_key 取 1..n，无前导零,,,
-vft,动物词语流畅性,correct_count,词语流畅性得分（正确数量）,rating,number,1,单实例：occurrence_key 取 default,,,
+vft,动物词语流畅性,animals[seconds_01_15].words,动物名称原答 / 1–15 秒 / 按口述顺序逐词记录,response,texts,1,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 VFT 分段词语原答、正确词数或评分的内部编码与存储结构
+vft,动物词语流畅性,animals[seconds_16_30].words,动物名称原答 / 16–30 秒 / 按口述顺序逐词记录,response,texts,1,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 VFT 分段词语原答、正确词数或评分的内部编码与存储结构
+vft,动物词语流畅性,animals[seconds_31_45].words,动物名称原答 / 31–45 秒 / 按口述顺序逐词记录,response,texts,1,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 VFT 分段词语原答、正确词数或评分的内部编码与存储结构
+vft,动物词语流畅性,animals[seconds_46_60].words,动物名称原答 / 46–60 秒 / 按口述顺序逐词记录,response,texts,1,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 VFT 分段词语原答、正确词数或评分的内部编码与存储结构
+vft,动物词语流畅性,correct_count,词语流畅性得分（正确数量）,rating,number,1,单实例：occurrence_key 取 default,,,待实现：当前未提供 VFT 分段词语原答、正确词数或评分的内部编码与存储结构
