@@ -634,17 +634,17 @@ hamd17,汉密尔顿抑郁量表 17 项（HAMD）,score_15,疑病,rating,number,0
 hamd17,汉密尔顿抑郁量表 17 项（HAMD）,score_16,体重减轻,rating,number,0,单实例：occurrence_key 取 default,,,
 hamd17,汉密尔顿抑郁量表 17 项（HAMD）,score_17,自知力,rating,number,0,单实例：occurrence_key 取 default,,,
 hamd17,汉密尔顿抑郁量表 17 项（HAMD）,total,总分,derived,number,1,单实例：occurrence_key 取 default,,,
-handedness,爱丁堡利手量表,movements[write].hand,各项动作的用手情况 / 写字 / 用手情况,response,choice,1,多实例：occurrence_key 取 1..n，无前导零,,,
-handedness,爱丁堡利手量表,movements[draw].hand,各项动作的用手情况 / 画画 / 用手情况,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-handedness,爱丁堡利手量表,movements[throw].hand,各项动作的用手情况 / 扔东西 / 用手情况,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-handedness,爱丁堡利手量表,movements[scissors].hand,各项动作的用手情况 / 用剪子 / 用手情况,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-handedness,爱丁堡利手量表,movements[brush].hand,各项动作的用手情况 / 刷牙 / 用手情况,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-handedness,爱丁堡利手量表,movements[knife].hand,各项动作的用手情况 / 用刀子 / 用手情况,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-handedness,爱丁堡利手量表,movements[spoon].hand,各项动作的用手情况 / 用勺子 / 用手情况,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-handedness,爱丁堡利手量表,movements[comb].hand,各项动作的用手情况 / 梳头 / 用手情况,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-handedness,爱丁堡利手量表,movements[match].hand,各项动作的用手情况 / 划火柴 / 用手情况,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-handedness,爱丁堡利手量表,movements[lid].hand,各项动作的用手情况 / 打开瓶盖 / 用手情况,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-handedness,爱丁堡利手量表,laterality_index,利手指数（量表得分）,derived,number,1,单实例：occurrence_key 取 default,,,
+handedness,爱丁堡利手量表,movements[write].hand,各项动作的用手情况 / 写字 / 用手情况,response,choice,1,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供利手动作作答、HAND 内部编码、利手指数或相关存储结构
+handedness,爱丁堡利手量表,movements[draw].hand,各项动作的用手情况 / 画画 / 用手情况,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供利手动作作答、HAND 内部编码、利手指数或相关存储结构
+handedness,爱丁堡利手量表,movements[throw].hand,各项动作的用手情况 / 扔东西 / 用手情况,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供利手动作作答、HAND 内部编码、利手指数或相关存储结构
+handedness,爱丁堡利手量表,movements[scissors].hand,各项动作的用手情况 / 用剪子 / 用手情况,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供利手动作作答、HAND 内部编码、利手指数或相关存储结构
+handedness,爱丁堡利手量表,movements[brush].hand,各项动作的用手情况 / 刷牙 / 用手情况,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供利手动作作答、HAND 内部编码、利手指数或相关存储结构
+handedness,爱丁堡利手量表,movements[knife].hand,各项动作的用手情况 / 用刀子 / 用手情况,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供利手动作作答、HAND 内部编码、利手指数或相关存储结构
+handedness,爱丁堡利手量表,movements[spoon].hand,各项动作的用手情况 / 用勺子 / 用手情况,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供利手动作作答、HAND 内部编码、利手指数或相关存储结构
+handedness,爱丁堡利手量表,movements[comb].hand,各项动作的用手情况 / 梳头 / 用手情况,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供利手动作作答、HAND 内部编码、利手指数或相关存储结构
+handedness,爱丁堡利手量表,movements[match].hand,各项动作的用手情况 / 划火柴 / 用手情况,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供利手动作作答、HAND 内部编码、利手指数或相关存储结构
+handedness,爱丁堡利手量表,movements[lid].hand,各项动作的用手情况 / 打开瓶盖 / 用手情况,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供利手动作作答、HAND 内部编码、利手指数或相关存储结构
+handedness,爱丁堡利手量表,laterality_index,利手指数（量表得分）,derived,number,1,单实例：occurrence_key 取 default,,,待实现：当前未提供利手动作作答、HAND 内部编码、利手指数或相关存储结构
 logical_memory,逻辑记忆测试,immediate_story,即时回忆故事单元判定,response,choices,1,单实例：occurrence_key 取 default,,,
 logical_memory,逻辑记忆测试,immediate_theme,即时回忆主题单元判定,response,choices,0,单实例：occurrence_key 取 default,,,
 logical_memory,逻辑记忆测试,delayed_story,30 分钟后回忆故事单元判定,response,choices,1,单实例：occurrence_key 取 default,,,
