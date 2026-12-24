@@ -6,7 +6,7 @@
 #include <QWidget>
 
 class FormField;
-class PatientStore;
+class PatientServiceAdapter;
 class PageHeader;
 class SectionCard;
 
@@ -21,7 +21,7 @@ class PatientFormPage : public QWidget
     Q_OBJECT
 
 public:
-    explicit PatientFormPage(PatientStore *store, QWidget *parent = nullptr);
+    explicit PatientFormPage(PatientServiceAdapter *store, QWidget *parent = nullptr);
 
     void startCreate();
     void startEdit(const QString &code);
@@ -40,7 +40,7 @@ private:
     Patient collect() const;
     void clearErrors();
 
-    PatientStore *m_store = nullptr;
+    PatientServiceAdapter *m_repo = nullptr;
     PageHeader *m_header = nullptr;
     QLabel *m_codeValue = nullptr;
     QLabel *m_summary = nullptr;

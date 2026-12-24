@@ -4,7 +4,8 @@
 #include "PatientFormPage.h"
 #include "PatientListPage.h"
 #include "PatientQueryPage.h"
-#include "PatientStore.h"
+#include "PatientServiceAdapter.h"
+#include "services/servicecontracts.h"
 #include "ui/theme/Theme.h"
 
 #include <QAbstractButton>
@@ -17,31 +18,60 @@
 #include <QStackedWidget>
 #include <QVBoxLayout>
 
+PatientModuleWindow::PatientModuleWindow(ads::IPatientService *service, bool embedded, QWidget *parent)
+    : QWidget(parent)
+{
+    setup(service, embedded);
+}
+
 PatientModuleWindow::PatientModuleWindow(bool embedded, QWidget *parent)
     : QWidget(parent)
-    , m_store(new PatientStore())
-    , m_embedded(embedded)
 {
+    setup(nullptr, embedded);
+}
+
+bool PatientModuleWindow::hasPatientService() const
+{
+    return m_repo && m_repo->isAvailable();
+}
+
+void PatientModuleWindow::setup(ads::IPatientService *service, bool embedded)
+{
+    // 唯一的患者数据入口：由 ModuleContext 注入的 IPatientService。
+    m_repo = new PatientServiceAdapter(service);
+    m_embedded = embedded;
+
     setObjectName(QStringLiteral("contentArea"));
 
     m_stack = new QStackedWidget(this);
     m_stack->setObjectName(QStringLiteral("contentArea"));
 
-    m_listPage = new PatientListPage(m_store, this);
-    m_queryPage = new PatientQueryPage(m_store, this);
-    m_formPage = new PatientFormPage(m_store, this);
-    m_detailPage = new PatientDetailPage(m_store, this);
+    m_listPage = new PatientListPage(m_repo, this);
+    m_queryPage = new PatientQueryPage(m_repo, this);
+    m_formPage = new PatientFormPage(m_repo, this);
+    m_detailPage = new PatientDetailPage(m_repo, this);
 
     m_stack->addWidget(m_listPage);
     m_stack->addWidget(m_queryPage);
     m_stack->addWidget(m_formPage);
     m_stack->addWidget(m_detailPage);
 
+    // 服务未接入时的显式提示：界面不再静默显示空列表。
+    m_serviceNotice = new QLabel(this);
+    m_serviceNotice->setObjectName(QStringLiteral("errorSummary"));
+    m_serviceNotice->setWordWrap(true);
+    m_serviceNotice->setText(
+        QStringLiteral("未接入患者数据服务（IPatientService）：患者列表、查询、新增、编辑与删除"
+                       "均从服务读取，请由数据层注册患者服务后使用。"));
+    m_serviceNotice->setVisible(!m_repo->isAvailable());
+
     if (m_embedded) {
         auto *layout = new QVBoxLayout(this);
         layout->setContentsMargins(0, 0, 0, 0);
         layout->setSpacing(0);
         layout->addWidget(buildTabStrip());
+        if (m_serviceNotice->isVisible())
+            layout->addWidget(m_serviceNotice);
         layout->addWidget(m_stack, 1);
     } else {
         setWindowTitle(QStringLiteral("老年痴呆症量表输入系统 · 患者管理"));
@@ -49,7 +79,13 @@ PatientModuleWindow::PatientModuleWindow(bool embedded, QWidget *parent)
         layout->setContentsMargins(0, 0, 0, 0);
         layout->setSpacing(0);
         layout->addWidget(buildSideBar());
-        layout->addWidget(m_stack, 1);
+        auto *right = new QVBoxLayout();
+        right->setContentsMargins(0, 0, 0, 0);
+        right->setSpacing(0);
+        if (m_serviceNotice->isVisible())
+            right->addWidget(m_serviceNotice);
+        right->addWidget(m_stack, 1);
+        layout->addLayout(right, 1);
     }
 
     connect(m_listPage, &PatientListPage::addRequested, this, &PatientModuleWindow::openCreate);
@@ -70,6 +106,7 @@ PatientModuleWindow::PatientModuleWindow(bool embedded, QWidget *parent)
     });
 
     connect(m_detailPage, &PatientDetailPage::editRequested, this, &PatientModuleWindow::openEdit);
+    connect(m_detailPage, &PatientDetailPage::removedRequested, this, &PatientModuleWindow::backToList);
     connect(m_detailPage, &PatientDetailPage::backRequested, this, [this]() {
         m_stack->setCurrentIndex(m_detailReturn);
         syncNav(m_detailReturn);
@@ -111,7 +148,8 @@ QWidget *PatientModuleWindow::buildSideBar()
     m_nav->setCurrentRow(0);
     m_nav->setFocusPolicy(Qt::NoFocus);
 
-    auto *footnote = new QLabel(QStringLiteral("阶段三演示版本\n数据为内存示例，未接数据库"), sideBar);
+    auto *footnote = new QLabel(
+        QStringLiteral("患者数据经 IPatientService 读写\n持久化由数据服务提供（演示模式为虚构数据）"), sideBar);
     footnote->setObjectName(QStringLiteral("muted"));
     footnote->setWordWrap(true);
 
@@ -195,6 +233,11 @@ void PatientModuleWindow::showQuery()
 PatientFormPage *PatientModuleWindow::formPage() const
 {
     return m_formPage;
+}
+
+PatientDetailPage *PatientModuleWindow::detailPage() const
+{
+    return m_detailPage;
 }
 
 void PatientModuleWindow::openCreate()

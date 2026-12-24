@@ -70,7 +70,10 @@ public:
     virtual ServiceResult removeVisit(const QString &uuid) = 0;
 };
 
-// 患者数据服务契约（B/C 负责，阶段三仅声明）。
+// 患者数据服务契约（B 使用，C 提供数据库实现）。
+// 说明：B 的患者管理界面只通过本接口读写患者数据（经 PatientServiceAdapter），
+//       不直接依赖任何内存仓库；C 在 SqlPatientService 中实现四个方法后，
+//       界面即与数据库通路贯通。
 class IPatientService : public QObject
 {
     Q_OBJECT
@@ -80,6 +83,22 @@ public:
 
     virtual QVector<PatientRecord> listPatients() const = 0;
     virtual ServiceResult addPatient(const PatientRecord &patient) = 0;
+
+    // 编辑与删除：为保证接口扩展不破坏既有实现，这里给出返回失败的默认实现；
+    // 真实实现（C）与演示实现必须覆盖，否则界面会收到明确的“未实现”错误提示。
+    virtual ServiceResult updatePatient(const PatientRecord &patient)
+    {
+        Q_UNUSED(patient)
+        return ServiceResult::failure(
+            QStringLiteral("患者数据服务未实现 updatePatient()，暂时无法编辑患者"));
+    }
+
+    virtual ServiceResult removePatient(const QString &uuid)
+    {
+        Q_UNUSED(uuid)
+        return ServiceResult::failure(
+            QStringLiteral("患者数据服务未实现 removePatient()，暂时无法删除患者"));
+    }
 };
 
 // =============================================================================
