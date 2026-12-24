@@ -9,7 +9,7 @@
 ## 1. 核对口径
 
 - E 侧负责 17 个公共 `scale_code`：`mmse`、`mocab`、`cdr`、`adas_cog`、`handedness`、`logical_memory`、`stt`、`avlt`、`vft`、`bnt`、`mes`、`faq`、`npi`、`ecog`、`psqi`、`rbdsq`、`ess`。
-- 按当前 `fields.csv` 逐行分组统计：**E 侧共 683 行**（全字典 943 行 = D 侧 260 行 + E 侧 683 行）。第五阶段部分核对记录曾写 639 / 684；以本次实际统计为准，差异已报 A/C 复核。
+- 按当前 `fields.csv` 逐行分组统计：**E 侧共 683 行**（全字典 943 行 = D 侧 260 行 + E 侧 683 行）。A 已于 2026-12-24 书面确认 **D 260 / E 683**，并更正原 304/639 的误记。
 - `field_code` 原样保留点号、方括号、斜杠与大小写；不新增、不改名、不合并任何公共字段。
 - **内部编码口径**：E-02 新增的通用字典驱动适配层（`NeuropsychAnswerAdapter` + `NeuropsychScalePage`）直接以公共 `field_code` 作为本地语义键（`FieldAnswer::fieldCode`），因此 `internal_code = field_code`、`internal_label = field_label`；不再另造一套别名，避免界面键与公共路径漂移。ESS 专用 `EssAnswerAdapter` 保留既有 `ess_q1_sitting_read` … `ess_q8_car_stopped` 内码，见第 4 节。
 - `occurrence_key`：E 侧所有统一明细行均为 `default`。字段路径中的 `[w01]`、`[immediate_1]`、`[n1]`、`[item_01]`、`[seconds_01_15]` 等方括号实例序号**属于 `field_code` 本身**（与《统一接入实施指南》2.5 的 VFT 示例一致），不再另写数字 `occurrence_key`。`field_mapping.csv` 的 `occurrence_rule` 列只是 C 的生成提示，不作为写入值。
@@ -897,6 +897,5 @@
 
 - `field_mapping.csv`：E 侧 683/683 行 `internal_code`、`internal_label` 非空；`scale_code`/`field_code` 与 `fields.csv` 集合一致，`purpose`/`value_type`/`core` 与字典逐行一致。
 - `ENeuropsychAdapterSelfTest`：207 项通过，覆盖 17 个量表字段总量（683）、45 个 E 侧 core、缺失选项、0 分有效、多选顺序、计时字段、MMSE 总分、非法明细拒绝与字段映射 683 行回填核对。
-- `ENeuropsychIntegrationSelfTest`：353 项通过，覆盖 17 个量表从适配层 → 草稿 → 提交 → 回读、更正 revision 2、页面按需创建、页面草稿/提交/载入/只读与 ECOG NA 选项。
+- `ENeuropsychIntegrationSelfTest`：355 项通过，覆盖 17 个量表从适配层 → 草稿 → 提交 → 回读、更正 revision 2、页面按需创建、页面草稿/提交/载入/只读、ECOG NA 选项及 `currentPatientUuid()` 患者上下文预填。
 - 发布包 `verify-sqlite.sql` 独立连接验收需使用 A/C 持有的 v1.0.0 发布包脚本；本轮仓库中未见该脚本，待联调时按 A/C 指定版本复跑（本报告不替代该验收）。
-

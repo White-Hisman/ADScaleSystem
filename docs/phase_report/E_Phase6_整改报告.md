@@ -2,8 +2,8 @@
 
 **负责：** E（神经心理量表负责人）
 **日期：** 2026-12-24
-**分支：** `E`（整改基线 `origin/A` @ `29879b6`，阶段标签 `v0.5.0-phase5`）
-**依据：** 《第六阶段联调前问题整改清单》（A，2026-12-24）E-01、E-02、E-03；《AD 量表统一结果数据库统一接入实施指南》；`docs/project-overview/分工.md`
+**分支：** `E`（整改起点 `origin/A@29879b6`；已合并统一联调基线 `origin/A@ff58536`，其中 `v0.6.0-phase6-rc1` 标签指向 `de7fd86`）
+**依据：** 《第六阶段联调前问题整改清单》（A，2026-12-24）E-01、E-02、E-03；《AD 量表统一结果数据库统一接入实施指南》；`docs/phase_report/A_第六阶段_统一基线与跨成员事项裁定.md`；`docs/project-overview/分工.md`
 
 ---
 
@@ -12,16 +12,16 @@
 | 整改项 | 结论 | 关键证据 |
 | --- | --- | --- |
 | **E-01** 恢复与 `origin/A` 一致的临床代码基线 | ✅ 已闭环 | `git diff origin/A E -- src/scales/clinical/` 为空；`ScaleFormSelfTest` 20 例 / 424 断言通过、`GeneralInfoSelfTest` 21/21 通过；CMake 中 `SCALEFORM_SOURCES`、`ScaleFormDemo`、`ScaleFormSelfTest` 等目标存在 |
-| **E-02** 补齐 16 个量表页面、适配层、统一库接入与测试 | ✅ 已交付整改版本 | 新增 `src/scales/neuropsych/common/` 通用字典驱动页面与适配层，17 个公共 `scale_code` 全部可从导航进入并录入；`ScaleStore` 草稿/提交/回读/更正链路通过集成自测 353 项 |
+| **E-02** 补齐 16 个量表页面、适配层、统一库接入与测试 | ✅ 已交付整改版本 | 新增 `src/scales/neuropsych/common/` 通用字典驱动页面与适配层，17 个公共 `scale_code` 全部可从导航进入并录入；`ScaleStore` 草稿/提交/回读/更正链路通过集成自测 355 项 |
 | **E-03** E 侧字段映射回填与字段级映射表 | ✅ 已交付整改版本 | `field_mapping.csv` E 侧 **683/683 行**两列已填且无“待实现”；新增 `docs/system-design/E-神经心理字段映射表.md`；适配层自测 207 项通过 |
 
-**E 侧三个整改项已完成代码与文档交付；仍需 A/C 复核后并入集成基线。** 另有四项需 A/C 确认的口径与待补验收事项列在第六节。
+**E 侧三个整改项已完成代码与文档交付，已合并统一联调基线 `origin/A@ff58536`（含 `v0.6.0-phase6-rc1` / `de7fd86`）并推送 `origin/E`；待 A 复核合入。** 行数口径已按 A 的书面裁定对齐，其余待确认事项见第六节。
 
 ---
 
 ## 二、E-01：分支基线恢复（已闭环）
 
-- 当前 `E` 相对 `origin/A` 只改了 E 自己的文件：`resources/dict/field_mapping.csv`、`docs/requirements/AD量表统一结果数据库/E-03-字段映射回填说明.md`，以及本次新增的 `src/scales/neuropsych/common/`、`tests/neuropsych/`、E 侧映射表与测试输出；**未改** `src/scales/clinical/`、`src/data/`、`src/services/` 或 `src/main.cpp`。
+- 已将统一联调基线 `origin/A@ff58536`（`de7fd86` = `v0.6.0-phase6-rc1`）合并进 `E`。合并后 `git diff origin/A E -- src/scales/clinical/` 为空，`src/scales/clinical/` 与统一基线一致；E 自己的改动只在 `src/scales/neuropsych/`、E 的 CMake 自测目标、E 侧文档与 `field_mapping.csv` 的 E 行，未改 `src/data/`、`src/services/` 或 `src/main.cpp`。
 - 基线构建（`cmake --build build --parallel 8`，Qt 6.5.3 MinGW 64）全目标通过。
 - 回归结果（均为整改后重新构建后运行）：
   - `GeneralInfoSelfTest`：21/21 通过，退出码 0；
@@ -61,6 +61,7 @@ tests/neuropsych/ENeuropsychIntegrationSelfTest.cpp         # 353 项通过
 
 - 由 B 的 `PagedFormView` 按 `fields.csv` 生成分页录入：`choice`、`choices`、`number`、`text`、`texts`、`date`、`time`、`duration` 八种类型；进度、错误定位、缺失状态框、计时控件沿用 B。
 - 页面顶部可编辑脱敏上下文：医院编码、患者标识、答卷标识、评估日期；默认值来自当前医院/操作人员配置或虚构演示值。
+- 统一病例与跨模块患者上下文：默认医院编码 / 患者标识为 `HOSP-DEMO-001` / `PT-DEMO-0001`；若从患者详情通过 `ModuleContext::requestActivation(moduleId, patientUuid)` 进入，则用 `currentPatientUuid()` 预填患者 UUID（与 `patientId` 等价，A 裁定 CO-07 / CO-18；集成自测 U36/U37）。
 - **保存草稿** → `ScaleStore::saveDraft`，只写本地扩展表 `t_scale_session` / `t_scale_draft_result`，不写统一表。
 - **提交** → 先经 B `PagedFormView` 校验 + E 适配层复核（至少一个 `core=1` 已采集，所有已采集值合法），再 `ScaleStore::submitResponse` 在同一事务写 `scale_response` / `scale_result`。
 - **已提交只读**：字段行禁用、保存/提交/清空按钮禁用；可“新建空白答卷”或从“已保存答卷”下拉载入草稿/已提交卷；载入后恢复答案与状态；可再次提交草稿。
@@ -104,17 +105,21 @@ B 的 `FieldRow::snapshot()` 在“选项自带缺失状态”（例如 ECOG 选
 | --- | --- |
 | `cmake --build build --parallel 8`（全量） | 全部目标构建通过 |
 | `ENeuropsychAdapterSelfTest` | **207 项通过，0 失败**，退出码 0 |
-| `ENeuropsychIntegrationSelfTest` | **353 项通过，0 失败**，退出码 0 |
+| `ENeuropsychIntegrationSelfTest` | **355 项通过，0 失败**，退出码 0 |
 | `EssAnswerSelfTest` | 9/9 通过，退出码 0 |
 | `GeneralInfoSelfTest` | 21/21 通过，退出码 0 |
 | `ScaleFormSelfTest` | 20 例 / 424 断言通过，退出码 0 |
 | `ADScaleFormsTest` / `ADScaleFormsUiTest` | 103/103、12/12 通过（基线回归） |
-| `ADScaleRulesTest` / `ADScaleUiTest` | 53/53、33/33 通过（基线回归） |
+| `ADScaleRulesTest` / `ADScaleUiTest` | 54/54、43/43 通过（基线回归） |
+| `ADScalePatientServiceTest` | 65/65 通过（统一基线 B-01 服务直连回归） |
+| `ClinicalIntegrationSelfTest` | PASS：292 checks / 11 tabs / 9 scales / 11 submissions / 260 fields（统一基线 D 侧回归） |
 | `ScaleStoreSelfTest` / `DbSelfTest`（完整权限下） | 24/24、60/60 通过（基线回归） |
+
+**合并统一联调基线后，全量 13 套自测全部退出码 0。**
 
 **自测覆盖：**
 - 适配层 207 项：17 个 `scale_code` 的字典字段数（683）、core 数（45）、每量表态统一明细生成与回读往返、`ecog`/`faq` NA、`cdr` 9=unknown、有效 0 分、未施测 NULL 行、VFT 词语顺序与重复、AVLT 多选顺序/去重、`mocab` time/duration、STT 练习耗时排除、MMSE 总分、非法 JSON/purpose/字段回读拒绝、响应上下文校验、E-03 映射 683 行核对。
-- 集成 353 项：17 个量表逐量 `answers → ScaleResultRecord → ScaleStore::saveDraft`（不写统一表）→ `submitResponse` → `listResults` 回读 → 会话状态 → 幂等重试；MMSE 更正 revision 1→2 且旧明细替换、旧修订再提交判 Conflict；`NeuropsychModulePage` 的 17 个页面按需创建、字段数/页数/首 core 行一致；真实 `NeuropsychScalePage` 的 MMSE 草稿→提交→新建→载入→只读、ESS 草稿载入后继续提交、ECOG 真实 `ChoiceEditor` 选 NA 的 `option_code` 落库。
+- 集成 355 项：17 个量表逐量 `answers → ScaleResultRecord → ScaleStore::saveDraft`（不写统一表）→ `submitResponse` → `listResults` 回读 → 会话状态 → 幂等重试；MMSE 更正 revision 1→2 且旧明细替换、旧修订再提交判 Conflict；`NeuropsychModulePage` 的 17 个页面按需创建、字段数/页数/首 core 行一致；真实 `NeuropsychScalePage` 的 MMSE 草稿→提交→新建→载入→只读、ESS 草稿载入后继续提交、ECOG 真实 `ChoiceEditor` 选 NA 的 `option_code` 落库；默认病例及 `currentPatientUuid()` 预填（U36/U37）。
 
 输出文件：
 - `docs/phase_report/E_Phase6_测试输出/README.txt`
@@ -124,13 +129,21 @@ B 的 `FieldRow::snapshot()` 在“选项自带缺失状态”（例如 ECOG 选
 
 ---
 
-## 六、需 A/C 确认与遗留事项
+## 六、协调口径与遗留事项
 
-1. **行数口径冲突（需 A/C 确认）**：整改清单写 E 侧 639 行、D 侧 304 行，但当前发布包同版 `fields.csv` 实际按 `scale_code` 分组是 **E 侧 683、D 侧 260**（合计 943）。第五阶段 A 核对记录也沿用 304/639，而 D 的 12/24 交付物清单已指出 304/639 需复核。本次 E-03 按实际 683 行完成；请 A 统一修正验收范围。
-2. **occurrence_rule 口径（需 C/A 确认）**：`field_mapping.csv` 当前对含方括号字段的 `occurrence_rule` 写“occurrence_key 取 1..n，无前导零”，但统一接入指南 2.5 的 VFT 示例明确 `animals[seconds_01_15].words` 的 `occurrence_key=default`，且字段路径已含实例序号。E 适配层按指南对所有 E 明细写 `default`；建议 C 修订 `occurrence_rule` 生成文案，避免联调误判。
-3. **发布包独立验收（待 A/C）**：`verify-sqlite.sql` 脚本/发布包 `D:/AD量表统一结果数据库-v1.0.0.zip` 本机仓库与 D 盘根目录均未找到，无法本轮用独立连接执行并给出 `ISSUE_ROWS=0` 的发布包原文结果；集成自测已检查自制业务不变量（见上），但不替代发布包验收。请 A/C 提供脚本后由 E/C 在联调时复跑。
-4. **未新增的高级交互/本地扩展**：现有字典未定义 MoCA-B 单题计时（H15-03、H15-07）及 BNT/MoCA-B 图片资源字段；两张 v1.0.0 公共表也不承载此类信息。本轮未自行新增本地表/列或图片映射字段（避免修改公共结构）。如 A 要求单题计时落 `t_scale_session` / `t_scale_draft_result`，请 C 先给出本地扩展字段约定后再接。原需求中的 CDR 自动综合算法、CDR-SB 计算、ADAS-Cog 自动评分、PSQI 分档算法等未见可逐项复核数据字典公式，本轮不擅自计算，由评定者按公共字段录入。
-5. **E 模块主入口仍由 `main.cpp` 的 `settings.setDemoMode(true)` 启动**：患者/随访等模块仍为演示服务；E 的量表页面已直接使用 SQLite 统一结果层。页面上下文目前为可编辑的脱敏标识，`IAssessmentService` 与患者主数据映射需 A/C 后续联调。
+**已由 A 裁定 / 已对齐：**
+
+1. **统一联调基线**：A 已发布 `v0.6.0-phase6-rc1`（`de7fd86`，`origin/A@ff58536` 含后续裁定文档同步），E 分支已合并该基线并全量构建、13 套自测通过；不再使用已作废的 `A-integration` / `A-phase6-rectification` 整分支。
+2. **行数口径**：A 已在《A_第六阶段_统一基线与跨成员事项裁定》及修订后的 `A_Phase5_字段映射核对记录` 中书面确认 **D 260 / E 683**（原 304/639 作废）。本次映射合并采用「D 260 行取基线回填 + E 683 行取 E 整改回填」，总表 943 行两列均非空。
+3. **患者上下文**：A 裁定 `patientId == PatientRecord::uuid`，跨模块跳转使用 `requestActivation(moduleId, patientUuid)` + `currentPatientUuid()`；E 页面已按此预填患者 UUID（CO-03 / CO-07 / CO-18）。
+4. **`ess_cases.json`**：按 A 裁定随统一基线走，E 未删除；`EssAnswerSelfTest` 合并后仍 9/9 通过（CO-06 / CO-24）。E 侧 17 个公共 `scale_code` 清单及页面覆盖情况已写入第四节与 E-03 映射表（CO-23）。
+
+**仍需 A/C 确认或后续处理：**
+
+1. **occurrence_rule 口径（需 C/A 确认）**：`field_mapping.csv` 当前对含方括号字段的 `occurrence_rule` 写“occurrence_key 取 1..n，无前导零”，但统一接入指南 2.5 的 VFT 示例明确 `animals[seconds_01_15].words` 的 `occurrence_key=default`，且字段路径已含实例序号。E 适配层按指南对所有 E 明细写 `default`；建议 C 修订 `occurrence_rule` 生成文案，避免联调误判。
+2. **发布包独立验收（待 A/C）**：`verify-sqlite.sql` 脚本/发布包 `D:/AD量表统一结果数据库-v1.0.0.zip` 本机仓库与 D 盘根目录均未找到，无法本轮用独立连接执行并给出 `ISSUE_ROWS=0` 的发布包原文结果；集成自测已检查自制业务不变量（见上），但不替代发布包验收。请 A/C 提供脚本后由 E/C 在联调时复跑。
+3. **未新增的高级交互/本地扩展**：现有字典未定义 MoCA-B 单题计时（H15-03、H15-07）及 BNT/MoCA-B 图片资源字段；两张 v1.0.0 公共表也不承载此类信息。本轮未自行新增本地表/列或图片映射字段（避免修改公共结构）。如 A 要求单题计时落 `t_scale_session` / `t_scale_draft_result`，请 C 先给出本地扩展字段约定后再接。原需求中的 CDR 自动综合算法、CDR-SB 计算、ADAS-Cog 自动评分、PSQI 分档算法等未见可逐项复核数据字典公式，本轮不擅自计算，由评定者按公共字段录入。
+4. **E 模块主入口仍由 `main.cpp` 的 `settings.setDemoMode(true)` 启动**：患者/随访等模块仍为演示服务；E 的量表页面已直接使用 SQLite 统一结果层。页面上下文目前为可编辑的脱敏标识（默认统一病例值，支持 `currentPatientUuid()` 预填），`IAssessmentService` 与患者主数据映射需 A/C 后续联调。
 
 ---
 

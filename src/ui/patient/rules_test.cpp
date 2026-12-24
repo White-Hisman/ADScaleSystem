@@ -1,6 +1,7 @@
 #include "Patient.h"
 #include "PatientRules.h"
-#include "PatientStore.h"
+#include "PatientServiceAdapter.h"
+#include "services/demoservices.h"
 
 #include <QCoreApplication>
 #include <QTextStream>
@@ -125,8 +126,12 @@ int main(int argc, char *argv[])
     expectEmpty(QStringLiteral("建档日期：过去通过"),
                 PatientRules::createdError(QDate(2026, 1, 6), today));
 
-    out() << "== 内存仓库 ==" << Qt::endl;
-    PatientStore store;
+    out() << "== 服务适配层（IPatientService） ==" << Qt::endl;
+    // 整改后患者数据统一经 IPatientService 读取：这里用演示服务做数据源，
+    // 校验适配层在服务通路上的查询、新增与编辑结果与整改前一致。
+    ads::DemoPatientService service;
+    PatientServiceAdapter store(&service);
+    check(QStringLiteral("适配层：已接入服务"), store.isAvailable());
     check(QStringLiteral("仓库：种子共 24 条"), store.count() == 24,
           QString::number(store.count()));
     check(QStringLiteral("仓库：在访 20 条"), store.activeCount() == 20,

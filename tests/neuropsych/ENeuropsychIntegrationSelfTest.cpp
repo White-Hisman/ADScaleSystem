@@ -8,6 +8,7 @@
 
 #include "NeuropsychTestSupport.h"
 
+#include "app/modulecontext.h"
 #include "data/DbConnection.h"
 #include "data/ScaleStore.h"
 #include "scales/neuropsych/common/NeuropsychAnswerAdapter.h"
@@ -568,6 +569,18 @@ int main(int argc, char *argv[])
         check(p != nullptr && p->form() && p->form()->sheet()->count() == 156
                   && p->form()->pageCount() == 32,
               QStringLiteral("U35 资源字典打开 ADAS-Cog 页面（156 字段 / 32 页）"));
+        check(p != nullptr && p->patientId() == QLatin1String("PT-DEMO-0001"),
+              QStringLiteral("U36 无患者上下文时默认患者标识为统一病例 PT-DEMO-0001"),
+              p ? p->patientId() : QString());
+
+        // A 裁定 CO-07 / CO-18：患者详情跳转通过 currentPatientUuid() 传患者 UUID。
+        ads::ModuleContext patientContext;
+        patientContext.setCurrentPatientUuid(QStringLiteral("PT-CTX-0001"));
+        ads::neuropsych::NeuropsychModulePage contextModule(&patientContext, nullptr);
+        ads::neuropsych::NeuropsychScalePage *cp = contextModule.openScale(QStringLiteral("mmse"));
+        check(cp != nullptr && cp->patientId() == QLatin1String("PT-CTX-0001"),
+              QStringLiteral("U37 量表页面从 ModuleContext::currentPatientUuid() 预填患者 UUID"),
+              cp ? cp->patientId() : QString());
     }
 
     out() << "\n========================================\n";

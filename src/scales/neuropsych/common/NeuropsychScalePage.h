@@ -50,6 +50,7 @@ public:
     QString savedState() const;
     int revision() const;
     QString responseId() const;
+    QString patientId() const;
     QString statusMessage() const;
     QString lastError() const;
     bool lastPersistOk() const;

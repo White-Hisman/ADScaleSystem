@@ -68,9 +68,14 @@ NeuropsychScalePage::NeuropsychScalePage(const QString &scaleCode,
         ? m_context->settings()->currentHospitalId()
         : QString();
     if (hospital.trimmed().isEmpty())
-        hospital = QStringLiteral("DEMO-H01");
+        hospital = QStringLiteral("HOSP-DEMO-001");
     m_hospitalEdit->setText(hospital);
-    m_patientEdit->setText(QStringLiteral("DEMO-P001"));
+    // A 裁定 CO-07 / CO-18：患者上下文用 currentPatientUuid() 传递，
+    // patientId 与 PatientRecord::uuid 直接等价。
+    QString patient = m_context ? m_context->currentPatientUuid() : QString();
+    if (patient.trimmed().isEmpty())
+        patient = QStringLiteral("PT-DEMO-0001");
+    m_patientEdit->setText(patient);
     m_dateEdit->setDate(QDate::currentDate());
     m_responseEdit->setText(generateResponseId());
 
@@ -213,6 +218,11 @@ int NeuropsychScalePage::revision() const
 QString NeuropsychScalePage::responseId() const
 {
     return m_responseEdit ? m_responseEdit->text().trimmed() : QString();
+}
+
+QString NeuropsychScalePage::patientId() const
+{
+    return m_patientEdit ? m_patientEdit->text().trimmed() : QString();
 }
 
 QString NeuropsychScalePage::statusMessage() const

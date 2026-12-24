@@ -37,6 +37,8 @@ set(SERVICE_SOURCES
     src/services/servicecontracts.h
     src/services/demoservices.h
     src/services/demoservices.cpp
+    src/services/demopatients.h
+    src/services/demopatients.cpp
 )
 
 set(APP_SOURCES
@@ -60,6 +62,10 @@ set(APP_SOURCES
 
 # D 负责的临床资料与量表模块：IModule 适配层 + 一般资料页面初版。
 set(CLINICAL_SOURCES
+    src/scales/clinical/ClinicalDictionary.cpp
+    src/scales/clinical/ClinicalDictionary.h
+    src/scales/clinical/ClinicalAnswers.cpp
+    src/scales/clinical/ClinicalAnswers.h
     src/scales/clinical/ClinicalModule.h
     src/scales/clinical/ClinicalModule.cpp
     src/scales/clinical/ClinicalRecordStore.cpp
@@ -77,6 +83,8 @@ set(CLINICAL_SOURCES
 
 # 患者管理模块（B）：主题、通用控件、四个页面与查询界面。
 # PatientModule 是接入主窗口的适配层，PatientModuleWindow 是可独立运行的演示壳。
+# B-01 整改后患者数据统一经 IPatientService 读写（PatientServiceAdapter），
+# 不再包含内存仓库 PatientStore。
 set(PATIENT_UI_SOURCES
     src/ui/theme/Theme.h
     src/ui/theme/Theme.cpp
@@ -86,8 +94,8 @@ set(PATIENT_UI_SOURCES
     src/ui/patient/Patient.cpp
     src/ui/patient/PatientRules.h
     src/ui/patient/PatientRules.cpp
-    src/ui/patient/PatientStore.h
-    src/ui/patient/PatientStore.cpp
+    src/ui/patient/PatientServiceAdapter.h
+    src/ui/patient/PatientServiceAdapter.cpp
     src/ui/patient/PatientListPage.h
     src/ui/patient/PatientListPage.cpp
     src/ui/patient/PatientFormPage.h
@@ -98,6 +106,11 @@ set(PATIENT_UI_SOURCES
     src/ui/patient/PatientQueryPage.cpp
     src/ui/patient/PatientModuleWindow.h
     src/ui/patient/PatientModuleWindow.cpp
+)
+
+# IModule 适配层只挂在主程序上（依赖 ModuleContext），演示壳与测试直接构造
+# PatientModuleWindow 并注入患者服务，避免测试被 APP 层依赖牵连。
+set(PATIENT_MODULE_SOURCES
     src/ui/patient/PatientModule.h
     src/ui/patient/PatientModule.cpp
 )
@@ -153,6 +166,7 @@ qt_add_executable(ADScaleSystem
     ${APP_SOURCES}
     ${CLINICAL_SOURCES}
     ${PATIENT_UI_SOURCES}
+    ${PATIENT_MODULE_SOURCES}
     ${FORM_SOURCES}
     ${DATA_SOURCES}
 )
@@ -161,6 +175,12 @@ qt_add_resources(ADScaleSystem "app_resources"
     PREFIX "/"
     BASE resources
     FILES resources/styles/app.qss
+)
+
+qt_add_resources(ADScaleSystem "clinical_mapping"
+    PREFIX "/"
+    BASE resources
+    FILES resources/dict/field_mapping.csv
 )
 
 qt_add_resources(ADScaleSystem "app_dictionary"
@@ -262,6 +282,11 @@ qt_add_executable(ADScalePatientDemo
     MACOSX_BUNDLE
 
     src/ui/patient/demo_main.cpp
+    src/services/servicecontracts.h
+    src/services/demoservices.h
+    src/services/demoservices.cpp
+    src/services/demopatients.h
+    src/services/demopatients.cpp
     ${PATIENT_UI_SOURCES}
 )
 
@@ -301,23 +326,53 @@ target_compile_definitions(GeneralInfoSelfTest
 )
 
 # 校验规则单元测试：纯控制台，不加载界面。
+# 整改后患者数据经 IPatientService 读取，用例以演示服务作为数据源。
 qt_add_executable(ADScaleRulesTest
     src/ui/patient/rules_test.cpp
     src/ui/patient/Patient.h
     src/ui/patient/Patient.cpp
     src/ui/patient/PatientRules.h
     src/ui/patient/PatientRules.cpp
-    src/ui/patient/PatientStore.h
-    src/ui/patient/PatientStore.cpp
+    src/ui/patient/PatientServiceAdapter.h
+    src/ui/patient/PatientServiceAdapter.cpp
+    src/services/servicecontracts.h
+    src/services/demoservices.h
+    src/services/demoservices.cpp
+    src/services/demopatients.h
+    src/services/demopatients.cpp
 )
 
 target_include_directories(ADScaleRulesTest PRIVATE src)
 
 target_link_libraries(ADScaleRulesTest PRIVATE Qt::Core)
 
+# 患者服务层用例（B-01 整改新增）：验证界面适配层完全经 IPatientService 读写，
+# 覆盖字段映射、增删改查、失败传播与接口向后兼容。
+qt_add_executable(ADScalePatientServiceTest
+    src/ui/patient/service_test.cpp
+    src/ui/patient/Patient.h
+    src/ui/patient/Patient.cpp
+    src/ui/patient/PatientServiceAdapter.h
+    src/ui/patient/PatientServiceAdapter.cpp
+    src/services/servicecontracts.h
+    src/services/demoservices.h
+    src/services/demoservices.cpp
+    src/services/demopatients.h
+    src/services/demopatients.cpp
+)
+
+target_include_directories(ADScalePatientServiceTest PRIVATE src)
+
+target_link_libraries(ADScalePatientServiceTest PRIVATE Qt::Core)
+
 # 界面交互测试：向真实控件注入鼠标事件。
 qt_add_executable(ADScaleUiTest
     src/ui/patient/ui_test.cpp
+    src/services/servicecontracts.h
+    src/services/demoservices.h
+    src/services/demoservices.cpp
+    src/services/demopatients.h
+    src/services/demopatients.cpp
     ${PATIENT_UI_SOURCES}
 )
 
@@ -620,6 +675,25 @@ target_compile_definitions(ENeuropsychIntegrationSelfTest
 )
 
 include(GNUInstallDirs)
+
+# D：用真实临床页面、字典和 ScaleStore 验证草稿、提交与回读。
+qt_add_executable(ClinicalIntegrationSelfTest
+    tests/clinical/ClinicalIntegrationSelfTest.cpp
+    ${CLINICAL_SOURCES} ${SCALEFORM_SOURCES} ${DATA_SOURCES}
+    ${COMMON_SOURCES} ${SERVICE_SOURCES}
+    src/app/modulecontext.cpp src/app/modulecontext.h
+    src/ui/forms/FieldSpec.cpp src/ui/forms/AnswerValue.cpp
+)
+qt_add_resources(ClinicalIntegrationSelfTest "clinical_test_dict"
+    PREFIX "/" BASE resources
+    FILES resources/dict/fields.csv resources/dict/field_mapping.csv
+)
+qt_add_resources(ClinicalIntegrationSelfTest "clinical_test_db"
+    PREFIX "/db" BASE src/data
+    FILES src/data/schema.sql src/data/scale_schema.sql
+)
+target_include_directories(ClinicalIntegrationSelfTest PRIVATE src)
+target_link_libraries(ClinicalIntegrationSelfTest PRIVATE Qt::Widgets Qt::Sql)
 
 install(TARGETS ADScaleSystem
     BUNDLE DESTINATION .

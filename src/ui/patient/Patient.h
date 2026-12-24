@@ -70,6 +70,7 @@ inline const QStringList &ageGroupOptions()
 
 struct Patient
 {
+    QString uuid;   // 全局唯一 ID，来自患者数据服务，用于编辑与删除定位记录
     QString code;
     QString name;
     QString gender;

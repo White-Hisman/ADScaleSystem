@@ -1,4 +1,5 @@
 #include "PatientModuleWindow.h"
+#include "services/demoservices.h"
 #include "ui/widgets/CommonWidgets.h"
 
 #include <QApplication>
@@ -89,7 +90,9 @@ int main(int argc, char *argv[])
 {
     QApplication app(argc, argv);
 
-    PatientModuleWindow window;
+    // 界面只通过 IPatientService 取数据：这里注入演示患者服务（虚构数据）。
+    ads::DemoPatientService service;
+    PatientModuleWindow window(&service);
     window.resize(1440, 900);
     window.show();
     QTest::qWait(300);
@@ -240,6 +243,60 @@ int main(int argc, char *argv[])
         nav->setCurrentRow(0);
         QTest::qWait(120);
         check(QStringLiteral("导航切回患者管理"), visibleTable(&window) != nullptr);
+    }
+
+    out() << "== 服务通路与删除 ==" << Qt::endl;
+    check(QStringLiteral("窗口已接入患者数据服务"), window.hasPatientService());
+
+    // 未注册服务时：界面给出明确提示，而不是静默显示空列表。
+    PatientModuleWindow bare;
+    bare.resize(1000, 700);
+    bare.show();
+    QTest::qWait(200);
+    bool noticeShown = false;
+    const auto bareLabels = bare.findChildren<QLabel *>();
+    for (QLabel *label : bareLabels) {
+        if (label->isVisible() && label->text().contains(QStringLiteral("未接入患者数据服务")))
+            noticeShown = true;
+    }
+    check(QStringLiteral("未接入服务时给出明确提示"), noticeShown);
+    check(QStringLiteral("未接入服务时 hasPatientService 为 false"), !bare.hasPatientService());
+    QTableWidget *bareTable = visibleTable(&bare);
+    check(QStringLiteral("未接入服务时列表为空"), bareTable == nullptr || bareTable->rowCount() == 0,
+          bareTable ? QString::number(bareTable->rowCount()) : QStringLiteral("无表格"));
+    bare.close();
+
+    // 删除走真实服务：两步确认后记录从服务中移除，列表回到 23 条。
+    window.showList();
+    QTest::qWait(150);
+    window.openDetail(QStringLiteral("AD2026-0001"), 0);
+    QTest::qWait(150);
+
+    QPushButton *removeButton = findButton(&window, QStringLiteral("删除患者"));
+    check(QStringLiteral("详情页有「删除患者」按钮"), removeButton != nullptr);
+    if (removeButton) {
+        click(removeButton);
+        check(QStringLiteral("首次点击进入确认态"),
+              removeButton->text() == QStringLiteral("确认删除"), removeButton->text());
+        check(QStringLiteral("确认态下尚未删除，仍停留详情页"),
+              findButton(&window, QStringLiteral("返回列表")) != nullptr);
+
+        click(removeButton);
+        check(QStringLiteral("二次点击后退回列表"), visibleTable(&window) != nullptr);
+
+        QLabel *subtitle = nullptr;
+        const auto listLabels = window.findChildren<QLabel *>();
+        for (QLabel *label : listLabels) {
+            if (label->isVisible() && label->text().contains(QStringLiteral("位患者")))
+                subtitle = label;
+        }
+        check(QStringLiteral("删除后服务内剩 23 位患者"),
+              subtitle && subtitle->text().contains(QStringLiteral("共 23 位患者")),
+              subtitle ? subtitle->text() : QStringLiteral("无副标题"));
+        check(QStringLiteral("删除后首行变为 AD2026-0002"),
+              visibleTable(&window) && cellText(visibleTable(&window), 0, 0)
+                  == QStringLiteral("AD2026-0002"),
+              visibleTable(&window) ? cellText(visibleTable(&window), 0, 0) : QString());
     }
 
     out() << Qt::endl;

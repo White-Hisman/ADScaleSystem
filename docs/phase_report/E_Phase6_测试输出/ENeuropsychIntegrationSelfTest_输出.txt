@@ -363,8 +363,10 @@
 [PASS] U33 默认构造从 :/dict/fields.csv 加载字典成功
 [PASS] U34 资源字典提供 17 个 E 侧 scale_code
 [PASS] U35 资源字典打开 ADAS-Cog 页面（156 字段 / 32 页）
-QTemporaryDir: Unable to remove "C:\\Users\\USER01\\AppData\\Local\\Temp\\ADScaleSystemSelfTest-mjvDLW" most likely due to the presence of read-only files.
+[PASS] U36 无患者上下文时默认患者标识为统一病例 PT-DEMO-0001
+[PASS] U37 量表页面从 ModuleContext::currentPatientUuid() 预填患者 UUID
+QTemporaryDir: Unable to remove "C:\\Users\\USER01\\AppData\\Local\\Temp\\ADScaleSystemSelfTest-iKRzqc" most likely due to the presence of read-only files.
 
 ========================================
-E 侧第六阶段集成自测：通过 353 项，失败 0 项
+E 侧第六阶段集成自测：通过 355 项，失败 0 项
 全部通过，退出码 0。

@@ -1,6 +1,6 @@
 #include "PatientDetailPage.h"
 
-#include "PatientStore.h"
+#include "PatientServiceAdapter.h"
 #include "ui/theme/Theme.h"
 #include "ui/widgets/CommonWidgets.h"
 
@@ -32,9 +32,9 @@ void clearLayout(QLayout *layout)
 
 }
 
-PatientDetailPage::PatientDetailPage(PatientStore *store, QWidget *parent)
+PatientDetailPage::PatientDetailPage(PatientServiceAdapter *store, QWidget *parent)
     : QWidget(parent)
-    , m_store(store)
+    , m_repo(store)
 {
     buildUi();
 }
@@ -47,10 +47,20 @@ void PatientDetailPage::buildUi()
 
     m_header = new PageHeader(QStringLiteral("患者详情"), QString(), this);
     QPushButton *editButton = m_header->addAction(QStringLiteral("编辑资料"), true);
+    m_removeButton = m_header->addAction(QStringLiteral("删除患者"));
     QPushButton *backButton = m_header->addAction(QStringLiteral("返回列表"));
     connect(editButton, &QPushButton::clicked, this, [this]() {
         if (!m_code.isEmpty())
             emit editRequested(m_code);
+    });
+    // 删除走两步确认（再次点击同一按钮），避免误删，也不依赖模态对话框，便于自动化测试。
+    connect(m_removeButton, &QPushButton::clicked, this, [this]() {
+        if (!m_confirmingRemove) {
+            m_confirmingRemove = true;
+            m_removeButton->setText(QStringLiteral("确认删除"));
+            return;
+        }
+        doRemove();
     });
     connect(backButton, &QPushButton::clicked, this, &PatientDetailPage::backRequested);
 
@@ -141,11 +151,18 @@ QWidget *PatientDetailPage::buildAssistColumn()
 
 void PatientDetailPage::showPatient(const QString &code)
 {
-    const Patient value = m_store->get(code);
-    if (value.code.isEmpty())
+    const Patient value = m_repo->get(code);
+    if (value.code.isEmpty()) {
+        m_header->setTitle(QStringLiteral("患者详情"));
+        m_header->setSubtitle(m_repo->lastError().isEmpty()
+                                  ? QStringLiteral("未找到病历号为 %1 的患者").arg(code)
+                                  : m_repo->lastError());
         return;
+    }
 
     m_code = value.code;
+    m_confirmingRemove = false;
+    m_removeButton->setText(QStringLiteral("删除患者"));
 
     m_header->setTitle(value.name);
     m_header->setSubtitle(QStringLiteral("%1 · %2 · %3 岁 · %4")
@@ -271,4 +288,21 @@ void PatientDetailPage::showPatient(const QString &code)
 QString PatientDetailPage::currentCode() const
 {
     return m_code;
+}
+
+void PatientDetailPage::doRemove()
+{
+    QString error;
+    if (!m_repo->remove(m_code, &error)) {
+        m_confirmingRemove = false;
+        m_removeButton->setText(QStringLiteral("删除患者"));
+        m_hintLabel->setText(QStringLiteral("删除失败：%1").arg(
+            error.isEmpty() ? QStringLiteral("患者数据服务未响应") : error));
+        return;
+    }
+
+    m_confirmingRemove = false;
+    m_removeButton->setText(QStringLiteral("删除患者"));
+    m_code.clear();
+    emit removedRequested();
 }
