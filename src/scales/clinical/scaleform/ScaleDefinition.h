@@ -53,6 +53,7 @@ struct ScaleItem
     bool hasRange = false;
     int decimals = 0;
     QString unit;
+    QList<ScaleOption> missingOptions; // 明确缺失与未采集分开记录
     QString textPattern; // 文本题有明确格式时使用
 
     // 条件显示：父条目取值为 visibleValues 之一时显示；父条目为空表示无条件。
@@ -95,6 +96,7 @@ struct ScaleDefinition
     QString description;
     QString instructions;
     QList<ScaleSection> sections;
+    QStringList coreItems;
 
     bool hasTotal = false;
     QString totalCode;     //!< 总分字段编码，如 SCD_Q9_TOTAL

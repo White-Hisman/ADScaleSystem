@@ -60,6 +60,10 @@ set(APP_SOURCES
 
 # D 负责的临床资料与量表模块：IModule 适配层 + 一般资料页面初版。
 set(CLINICAL_SOURCES
+    src/scales/clinical/ClinicalDictionary.cpp
+    src/scales/clinical/ClinicalDictionary.h
+    src/scales/clinical/ClinicalAnswers.cpp
+    src/scales/clinical/ClinicalAnswers.h
     src/scales/clinical/ClinicalModule.h
     src/scales/clinical/ClinicalModule.cpp
     src/scales/clinical/ClinicalRecordStore.cpp
@@ -161,6 +165,12 @@ qt_add_resources(ADScaleSystem "app_resources"
     PREFIX "/"
     BASE resources
     FILES resources/styles/app.qss
+)
+
+qt_add_resources(ADScaleSystem "clinical_mapping"
+    PREFIX "/"
+    BASE resources
+    FILES resources/dict/field_mapping.csv
 )
 
 qt_add_resources(ADScaleSystem "app_dictionary"
@@ -546,6 +556,25 @@ target_compile_definitions(EssAnswerSelfTest
 )
 
 include(GNUInstallDirs)
+
+# D：用真实临床页面、字典和 ScaleStore 验证草稿、提交与回读。
+qt_add_executable(ClinicalIntegrationSelfTest
+    tests/clinical/ClinicalIntegrationSelfTest.cpp
+    ${CLINICAL_SOURCES} ${SCALEFORM_SOURCES} ${DATA_SOURCES}
+    ${COMMON_SOURCES} ${SERVICE_SOURCES}
+    src/app/modulecontext.cpp src/app/modulecontext.h
+    src/ui/forms/FieldSpec.cpp src/ui/forms/AnswerValue.cpp
+)
+qt_add_resources(ClinicalIntegrationSelfTest "clinical_test_dict"
+    PREFIX "/" BASE resources
+    FILES resources/dict/fields.csv resources/dict/field_mapping.csv
+)
+qt_add_resources(ClinicalIntegrationSelfTest "clinical_test_db"
+    PREFIX "/db" BASE src/data
+    FILES src/data/schema.sql src/data/scale_schema.sql
+)
+target_include_directories(ClinicalIntegrationSelfTest PRIVATE src)
+target_link_libraries(ClinicalIntegrationSelfTest PRIVATE Qt::Widgets Qt::Sql)
 
 install(TARGETS ADScaleSystem
     BUNDLE DESTINATION .
