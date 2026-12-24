@@ -521,14 +521,14 @@ ecog,日常认知量表,q10,准确、有条不紊地记账而不出错,response,
 ecog,日常认知量表,q11,能同时做两件事（比如一边看电视一边打毛线）,response,choice,0,单实例：occurrence_key 取 default,,,
 ecog,日常认知量表,q12,烧饭或工作的同时能说话,response,choice,0,单实例：occurrence_key 取 default,,,
 ecog,日常认知量表,item_sum,表内总分,derived,number,1,单实例：occurrence_key 取 default,,,
-ess,爱泼沃斯嗜睡量表,situations[q1].response,八种情境下打瞌睡的可能性 / 坐着阅读书刊时,response,choice,1,多实例：occurrence_key 取 1..n，无前导零,,,
-ess,爱泼沃斯嗜睡量表,situations[q2].response,八种情境下打瞌睡的可能性 / 看电视时,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-ess,爱泼沃斯嗜睡量表,situations[q3].response,八种情境下打瞌睡的可能性 / 在沉闷公共场所坐着不动时(如剧场、开会),response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-ess,爱泼沃斯嗜睡量表,situations[q4].response,八种情境下打瞌睡的可能性 / 连续乘坐汽车 1 小时无间断,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-ess,爱泼沃斯嗜睡量表,situations[q5].response,八种情境下打瞌睡的可能性 / 条件允许情况下，下午躺下休息时,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-ess,爱泼沃斯嗜睡量表,situations[q6].response,八种情境下打瞌睡的可能性 / 坐着与人谈话时,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-ess,爱泼沃斯嗜睡量表,situations[q7].response,八种情境下打瞌睡的可能性 / 未饮酒午餐后安静地坐着,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
-ess,爱泼沃斯嗜睡量表,situations[q8].response,八种情境下打瞌睡的可能性 / 遇到堵车，在停车的几分钟里,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,
+ess,爱泼沃斯嗜睡量表,situations[q1].response,八种情境下打瞌睡的可能性 / 坐着阅读书刊时,response,choice,1,多实例：occurrence_key 取 1..n，无前导零,ess_q1_sitting_read,情境 1：坐着阅读书刊,原始应答；本地按 answers[0..7] 顺序存储，入库映射为公共字段
+ess,爱泼沃斯嗜睡量表,situations[q2].response,八种情境下打瞌睡的可能性 / 看电视时,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,ess_q2_watching_tv,情境 2：看电视,原始应答；本地按 answers[0..7] 顺序存储，入库映射为公共字段
+ess,爱泼沃斯嗜睡量表,situations[q3].response,八种情境下打瞌睡的可能性 / 在沉闷公共场所坐着不动时(如剧场、开会),response,choice,0,多实例：occurrence_key 取 1..n，无前导零,ess_q3_sitting_public,情境 3：沉闷公共场所坐着不动,原始应答；本地按 answers[0..7] 顺序存储，入库映射为公共字段
+ess,爱泼沃斯嗜睡量表,situations[q4].response,八种情境下打瞌睡的可能性 / 连续乘坐汽车 1 小时无间断,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,ess_q4_car_passenger,情境 4：连续乘坐汽车 1 小时,原始应答；本地按 answers[0..7] 顺序存储，入库映射为公共字段
+ess,爱泼沃斯嗜睡量表,situations[q5].response,八种情境下打瞌睡的可能性 / 条件允许情况下，下午躺下休息时,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,ess_q5_lying_afternoon,情境 5：下午躺下休息,原始应答；本地按 answers[0..7] 顺序存储，入库映射为公共字段
+ess,爱泼沃斯嗜睡量表,situations[q6].response,八种情境下打瞌睡的可能性 / 坐着与人谈话时,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,ess_q6_sitting_talking,情境 6：坐着与人谈话,原始应答；本地按 answers[0..7] 顺序存储，入库映射为公共字段
+ess,爱泼沃斯嗜睡量表,situations[q7].response,八种情境下打瞌睡的可能性 / 未饮酒午餐后安静地坐着,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,ess_q7_sitting_after_lunch,情境 7：未饮酒午餐后安静坐着,原始应答；本地按 answers[0..7] 顺序存储，入库映射为公共字段
+ess,爱泼沃斯嗜睡量表,situations[q8].response,八种情境下打瞌睡的可能性 / 遇到堵车，在停车的几分钟里,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,ess_q8_car_stopped,情境 8：堵车停车几分钟,原始应答；本地按 answers[0..7] 顺序存储，入库映射为公共字段
 exam_diagnosis,检查、诊断与随访,g1,梅毒抗体是否阳性,clinical,choice,1,单实例：occurrence_key 取 default,,,
 exam_diagnosis,检查、诊断与随访,g2,同型半胱氨酸是否异常,clinical,choice,1,单实例：occurrence_key 取 default,,,
 exam_diagnosis,检查、诊断与随访,g3,是否有叶酸缺乏,clinical,choice,0,单实例：occurrence_key 取 default,,,
