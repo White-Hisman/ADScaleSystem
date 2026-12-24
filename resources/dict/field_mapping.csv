@@ -645,14 +645,14 @@ handedness,爱丁堡利手量表,movements[comb].hand,各项动作的用手情�
 handedness,爱丁堡利手量表,movements[match].hand,各项动作的用手情况 / 划火柴 / 用手情况,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供利手动作作答、HAND 内部编码、利手指数或相关存储结构
 handedness,爱丁堡利手量表,movements[lid].hand,各项动作的用手情况 / 打开瓶盖 / 用手情况,response,choice,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供利手动作作答、HAND 内部编码、利手指数或相关存储结构
 handedness,爱丁堡利手量表,laterality_index,利手指数（量表得分）,derived,number,1,单实例：occurrence_key 取 default,,,待实现：当前未提供利手动作作答、HAND 内部编码、利手指数或相关存储结构
-logical_memory,逻辑记忆测试,immediate_story,即时回忆故事单元判定,response,choices,1,单实例：occurrence_key 取 default,,,
-logical_memory,逻辑记忆测试,immediate_theme,即时回忆主题单元判定,response,choices,0,单实例：occurrence_key 取 default,,,
-logical_memory,逻辑记忆测试,delayed_story,30 分钟后回忆故事单元判定,response,choices,1,单实例：occurrence_key 取 default,,,
-logical_memory,逻辑记忆测试,delayed_theme,30 分钟后回忆主题单元判定,response,choices,0,单实例：occurrence_key 取 default,,,
-logical_memory,逻辑记忆测试,immediate_story_score,即时回忆故事单元得分,derived,number,1,单实例：occurrence_key 取 default,,,
-logical_memory,逻辑记忆测试,immediate_theme_score,即时回忆主题单元得分,derived,number,0,单实例：occurrence_key 取 default,,,
-logical_memory,逻辑记忆测试,delayed_theme_score,延迟回忆主题单元得分,derived,number,0,单实例：occurrence_key 取 default,,,
-logical_memory,逻辑记忆测试,delayed_result,最终得分（30 分钟后正确回忆的故事单元数，满分 25 分）,derived,number,1,单实例：occurrence_key 取 default,,,
+logical_memory,逻辑记忆测试,immediate_story,即时回忆故事单元判定,response,choices,1,单实例：occurrence_key 取 default,,,待实现：当前未提供逻辑记忆故事单元判定、即时/延迟得分、最终得分或相关存储结构
+logical_memory,逻辑记忆测试,immediate_theme,即时回忆主题单元判定,response,choices,0,单实例：occurrence_key 取 default,,,待实现：当前未提供逻辑记忆故事单元判定、即时/延迟得分、最终得分或相关存储结构
+logical_memory,逻辑记忆测试,delayed_story,30 分钟后回忆故事单元判定,response,choices,1,单实例：occurrence_key 取 default,,,待实现：当前未提供逻辑记忆故事单元判定、即时/延迟得分、最终得分或相关存储结构
+logical_memory,逻辑记忆测试,delayed_theme,30 分钟后回忆主题单元判定,response,choices,0,单实例：occurrence_key 取 default,,,待实现：当前未提供逻辑记忆故事单元判定、即时/延迟得分、最终得分或相关存储结构
+logical_memory,逻辑记忆测试,immediate_story_score,即时回忆故事单元得分,derived,number,1,单实例：occurrence_key 取 default,,,待实现：当前未提供逻辑记忆故事单元判定、即时/延迟得分、最终得分或相关存储结构
+logical_memory,逻辑记忆测试,immediate_theme_score,即时回忆主题单元得分,derived,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供逻辑记忆故事单元判定、即时/延迟得分、最终得分或相关存储结构
+logical_memory,逻辑记忆测试,delayed_theme_score,延迟回忆主题单元得分,derived,number,0,单实例：occurrence_key 取 default,,,待实现：当前未提供逻辑记忆故事单元判定、即时/延迟得分、最终得分或相关存储结构
+logical_memory,逻辑记忆测试,delayed_result,最终得分（30 分钟后正确回忆的故事单元数，满分 25 分）,derived,number,1,单实例：occurrence_key 取 default,,,待实现：当前未提供逻辑记忆故事单元判定、即时/延迟得分、最终得分或相关存储结构
 mes,记忆与执行功能量表（MES）,learning[n1].points,三轮句子学习 / 第 1 轮正确要点 / 正确要点,response,choices,1,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 MES 句子学习、厨房词语、矛盾刺激、动作手势、延迟回忆、派生计分或总分的内部编码与存储结构
 mes,记忆与执行功能量表（MES）,learning[n2].points,三轮句子学习 / 第 2 轮正确要点 / 正确要点,response,choices,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 MES 句子学习、厨房词语、矛盾刺激、动作手势、延迟回忆、派生计分或总分的内部编码与存储结构
 mes,记忆与执行功能量表（MES）,learning[n3].points,三轮句子学习 / 第 3 轮正确要点 / 正确要点,response,choices,0,多实例：occurrence_key 取 1..n，无前导零,,,待实现：当前未提供 MES 句子学习、厨房词语、矛盾刺激、动作手势、延迟回忆、派生计分或总分的内部编码与存储结构
