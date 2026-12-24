@@ -556,20 +556,20 @@ exam_diagnosis,检查、诊断与随访,plasma,是否做了血浆 AD 标记物�
 exam_diagnosis,检查、诊断与随访,plasma_result,血浆 AD 标记物检查结果（如已知）,clinical,text,0,单实例：occurrence_key 取 default,,,
 exam_diagnosis,检查、诊断与随访,j,诊断,diagnosis,choice,1,单实例：occurrence_key 取 default,,,
 exam_diagnosis,检查、诊断与随访,k_date,预计随访时间,follow_up,date,0,单实例：occurrence_key 取 default,,,
-faq,功能活动问卷（FAQ）,informant_present,知情者是否在现场？,response,choice,0,单实例：occurrence_key 取 default,,,
-faq,功能活动问卷（FAQ）,informant_relation,知情者与患者的关系,response,choice,0,单实例：occurrence_key 取 default,,,
-faq,功能活动问卷（FAQ）,informant_relation_other,请填写知情者与患者的具体关系,response,text,0,单实例：occurrence_key 取 default,,,
-faq,功能活动问卷（FAQ）,q1,使用电话或手机,response,choice,1,单实例：occurrence_key 取 default,,,
-faq,功能活动问卷（FAQ）,q2,整理家庭物品井井有条、不凌乱,response,choice,0,单实例：occurrence_key 取 default,,,
-faq,功能活动问卷（FAQ）,q3,自行购物（如购买衣服、食品及家庭用品）,response,choice,0,单实例：occurrence_key 取 default,,,
-faq,功能活动问卷（FAQ）,q4,参加需技巧性的游戏或活动（如：打扑克、下棋、打麻将、绘画、摄影、集邮、书法、木工）,response,choice,0,单实例：occurrence_key 取 default,,,
-faq,功能活动问卷（FAQ）,q5,使用各种电器（如电视、空调、微波炉、电饭煲）,response,choice,0,单实例：occurrence_key 取 default,,,
-faq,功能活动问卷（FAQ）,q6,准备和烧一顿饭菜（包括加工蔬菜、使用炉子、调味品用量恰当）,response,choice,0,单实例：occurrence_key 取 default,,,
-faq,功能活动问卷（FAQ）,q7,关心和了解新鲜事物（国家大事或邻居中发生的重要事情）,response,choice,0,单实例：occurrence_key 取 default,,,
-faq,功能活动问卷（FAQ）,q8,持续一小时以上注意力集中地看电视或小说，或收听收音机并能理解、评论或讨论其内容,response,choice,0,单实例：occurrence_key 取 default,,,
-faq,功能活动问卷（FAQ）,q9,记得重要的时间点（如领退休金日期、按时服药、接送幼儿等）,response,choice,0,单实例：occurrence_key 取 default,,,
-faq,功能活动问卷（FAQ）,q10,独自外出活动或走亲访友（指较远距离、如相当于三站公共车辆的距离）,response,choice,0,单实例：occurrence_key 取 default,,,
-faq,功能活动问卷（FAQ）,total,总分,derived,number,1,单实例：occurrence_key 取 default,,,
+faq,功能活动问卷（FAQ）,informant_present,知情者是否在现场？,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 FAQ 知情者信息、10 项日常功能作答、总分或相关存储结构
+faq,功能活动问卷（FAQ）,informant_relation,知情者与患者的关系,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 FAQ 知情者信息、10 项日常功能作答、总分或相关存储结构
+faq,功能活动问卷（FAQ）,informant_relation_other,请填写知情者与患者的具体关系,response,text,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 FAQ 知情者信息、10 项日常功能作答、总分或相关存储结构
+faq,功能活动问卷（FAQ）,q1,使用电话或手机,response,choice,1,单实例：occurrence_key 取 default,,,待实现：当前未提供 FAQ 知情者信息、10 项日常功能作答、总分或相关存储结构
+faq,功能活动问卷（FAQ）,q2,整理家庭物品井井有条、不凌乱,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 FAQ 知情者信息、10 项日常功能作答、总分或相关存储结构
+faq,功能活动问卷（FAQ）,q3,自行购物（如购买衣服、食品及家庭用品）,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 FAQ 知情者信息、10 项日常功能作答、总分或相关存储结构
+faq,功能活动问卷（FAQ）,q4,参加需技巧性的游戏或活动（如：打扑克、下棋、打麻将、绘画、摄影、集邮、书法、木工）,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 FAQ 知情者信息、10 项日常功能作答、总分或相关存储结构
+faq,功能活动问卷（FAQ）,q5,使用各种电器（如电视、空调、微波炉、电饭煲）,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 FAQ 知情者信息、10 项日常功能作答、总分或相关存储结构
+faq,功能活动问卷（FAQ）,q6,准备和烧一顿饭菜（包括加工蔬菜、使用炉子、调味品用量恰当）,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 FAQ 知情者信息、10 项日常功能作答、总分或相关存储结构
+faq,功能活动问卷（FAQ）,q7,关心和了解新鲜事物（国家大事或邻居中发生的重要事情）,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 FAQ 知情者信息、10 项日常功能作答、总分或相关存储结构
+faq,功能活动问卷（FAQ）,q8,持续一小时以上注意力集中地看电视或小说，或收听收音机并能理解、评论或讨论其内容,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 FAQ 知情者信息、10 项日常功能作答、总分或相关存储结构
+faq,功能活动问卷（FAQ）,q9,记得重要的时间点（如领退休金日期、按时服药、接送幼儿等）,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 FAQ 知情者信息、10 项日常功能作答、总分或相关存储结构
+faq,功能活动问卷（FAQ）,q10,独自外出活动或走亲访友（指较远距离、如相当于三站公共车辆的距离）,response,choice,0,单实例：occurrence_key 取 default,,,待实现：当前未提供 FAQ 知情者信息、10 项日常功能作答、总分或相关存储结构
+faq,功能活动问卷（FAQ）,total,总分,derived,number,1,单实例：occurrence_key 取 default,,,待实现：当前未提供 FAQ 知情者信息、10 项日常功能作答、总分或相关存储结构
 gds15,老年抑郁量表 15 项,q1,你对你的生活基本满意吗？,response,choice,1,单实例：occurrence_key 取 default,,,
 gds15,老年抑郁量表 15 项,q2,你是否已经放弃了许多爱好与兴趣,response,choice,0,单实例：occurrence_key 取 default,,,
 gds15,老年抑郁量表 15 项,q3,你是否觉得生活空虚？,response,choice,0,单实例：occurrence_key 取 default,,,
