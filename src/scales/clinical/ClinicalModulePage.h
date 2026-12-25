@@ -32,6 +32,7 @@ private:
         VisitRecord visit;
     };
 
+    void activatePatient(const QString &uuid);
     void refreshVisits();
     void openRecord();
     void save(bool submit);
@@ -45,6 +46,9 @@ private:
     clinical::ClinicalRecordKey m_key;
     clinical::ClinicalRecord m_record;
     QList<Encounter> m_encounters;
+    QString m_patientFilter;
+    QString m_emptyReason;
+    QPushButton *m_showAll;
     QComboBox *m_visit;
     QTabBar *m_tabs;
     QComboBox *m_slot;

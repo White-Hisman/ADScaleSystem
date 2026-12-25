@@ -17,6 +17,7 @@
 #include <QMessageBox>
 #include <QLineEdit>
 #include <QTimer>
+#include <QScopeGuard>
 #include <QStackedWidget>
 #include <QTabBar>
 #include <QTemporaryDir>
@@ -73,15 +74,22 @@ QVariantMap general()
 }
 }
 
+bool runClinicalHandoff();
+
 int main(int argc, char **argv)
 {
     QApplication app(argc, argv);
     QTemporaryDir tmp;
     CHECK(tmp.isValid());
-    const auto path = argc == 2 ? app.arguments().at(1) : tmp.filePath("sample.sqlite");
+    const bool phase6 = app.arguments().contains("--phase6");
+    auto args = app.arguments().mid(1);
+    args.removeAll("--phase6");
+    CHECK(args.size() <= 1);
+    const auto path = args.isEmpty() ? tmp.filePath("sample.sqlite") : args.first();
     CHECK(!QFileInfo::exists(path)); // 自测绝不覆盖现有库
     auto &db = ads::DbConnection::instance();
     CHECK(db.open(path));
+    const auto closeDatabase = qScopeGuard([&db] { db.close(); });
     ads::ScaleStore sql;
     CHECK(sql.installUnifiedSchema(&error));
     const auto &dict = ClinicalDictionary::instance();
@@ -251,6 +259,12 @@ int main(int argc, char **argv)
         CHECK(encodeAnswers("present_illness", sections, true, rows, error));
         CHECK(rows.size() == 1 && rows.first().valueJson.isEmpty()
               && rows.first().answerState == answerStateCode(state));
+    }
+    if (phase6) {
+        CHECK(runClinicalHandoff());
+        CHECK(sql.listSessions().size() == 13);
+        qInfo() << "PASS" << checks << "checks / 11 tabs / 9 scales / 13 submissions / 260 fields" << path;
+        return 0;
     }
     qInfo() << "PASS" << checks << "checks / 11 tabs / 9 scales / 11 submissions / 260 fields" << path;
     return 0;

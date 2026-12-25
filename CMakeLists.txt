@@ -605,10 +605,16 @@ include(GNUInstallDirs)
 # D：用真实临床页面、字典和 ScaleStore 验证草稿、提交与回读。
 qt_add_executable(ClinicalIntegrationSelfTest
     tests/clinical/ClinicalIntegrationSelfTest.cpp
+    tests/clinical/ClinicalHandoff.cpp
+    ${PATIENT_UI_SOURCES}
     ${CLINICAL_SOURCES} ${SCALEFORM_SOURCES} ${DATA_SOURCES}
     ${COMMON_SOURCES} ${SERVICE_SOURCES}
     src/app/modulecontext.cpp src/app/modulecontext.h
     src/ui/forms/FieldSpec.cpp src/ui/forms/AnswerValue.cpp
+)
+qt_add_resources(ClinicalIntegrationSelfTest "clinical_test_cases"
+    PREFIX "/cases" BASE tests/data
+    FILES tests/data/scdq9_cases.json
 )
 qt_add_resources(ClinicalIntegrationSelfTest "clinical_test_dict"
     PREFIX "/" BASE resources

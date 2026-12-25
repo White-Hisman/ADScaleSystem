@@ -105,7 +105,7 @@ ScaleDefinition ClinicalDictionary::build(const QString &page, const QString &ti
     if (page == "PRESENT_ILLNESS")
         d.description = "主诉、认知障碍表现和精神行为症状至少记录一项。";
     if (page == "STRUCTURED_INTERVIEW")
-        d.description = "初答的记忆力和语言至少记录一项。受访者各项回答是时，展开该项的追问。";
+        d.description = "请至少记录记忆力、语言与找词困难中的一项。选择“是”后填写该项追问。";
     if (page == "EXAM_DIAGNOSIS")
         d.description = "G1、G2、J 至少记录一项。未查请选择“未查”，未采集时保留空白。";
     if (page == "GDS") {
@@ -117,7 +117,7 @@ ScaleDefinition ClinicalDictionary::build(const QString &page, const QString &ti
     } else if (page == "SCENARIO") {
         d.instructions = "请逐段阅读情景，再选择主人公遇到困难的程度。";
     } else if (page == "EXAM_DIAGNOSIS") {
-        d.instructions = "化验检查按近 1 年结果填写。诊断照录医生意见，预计随访时间按原表填写。";
+        d.instructions = "化验检查按近 1 年结果填写。诊断照录医生意见，预计随访时间按原表填写。自由文本请去除姓名、证件号码及联系方式。";
     }
     for (const auto &f : fields.fieldsOf(scale)) {
         if (f.purpose == "derived")

@@ -38,14 +38,23 @@ ClinicalModulePage::ClinicalModulePage(ModuleContext *context, QWidget *parent)
     header->addWidget(title);
     header->addSpacing(10);
     m_visit = new QComboBox;
+    m_visit->setObjectName("clinicalVisit");
     m_visit->setAccessibleName(tr("患者及随访"));
     m_visit->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
     header->addWidget(m_visit, 1);
     auto *refresh = new QPushButton(tr("刷新随访"));
     header->addWidget(refresh);
+    m_showAll = new QPushButton(tr("全部患者"));
+    header->addWidget(m_showAll);
+    connect(m_showAll, &QPushButton::clicked, this, [this] {
+        if (confirmDiscard()) {
+            m_context->setCurrentPatientUuid({});
+            m_patientFilter.clear();
+            refreshVisits();
+        }
+    });
     layout->addLayout(header);
     auto *notice = new QLabel(tr("仅使用虚构资料。草稿保存在本地，提交后写入统一结果库。基线请先保存既往史和个人史，再回一般资料提交。"));
-    notice->setWordWrap(true);
     notice->setObjectName("hint");
     notice->setWordWrap(true);
     layout->addWidget(notice);
@@ -107,6 +116,7 @@ ClinicalModulePage::ClinicalModulePage(ModuleContext *context, QWidget *parent)
 
     auto *actions = new QHBoxLayout;
     m_status = new QLabel;
+    m_status->setObjectName("clinicalStatus");
     m_status->setTextFormat(Qt::PlainText);
     m_status->setWordWrap(true);
     actions->addWidget(m_status, 1);
@@ -149,6 +159,25 @@ ClinicalModulePage::ClinicalModulePage(ModuleContext *context, QWidget *parent)
     connect(m_visit, &QComboBox::currentIndexChanged, this, switchRecord);
     connect(m_tabs, &QTabBar::currentChanged, this, switchRecord);
     connect(m_slot, &QComboBox::currentIndexChanged, this, switchRecord);
+    // MainWindow 缓存页面。首次构造和后续按患者跳转都需要处理。
+    connect(context, &ModuleContext::activateModuleRequested, this, [this](const QString &module) {
+        if (module == "scale-clinical")
+            activatePatient(m_context->currentPatientUuid());
+    });
+    activatePatient(context->currentPatientUuid());
+}
+
+void ClinicalModulePage::activatePatient(const QString &uuid)
+{
+    if (m_dirty) {
+        if (uuid == m_key.patientUuid || uuid.isEmpty())
+            return;
+        if (!confirmDiscard()) {
+            m_context->setCurrentPatientUuid(m_key.patientUuid);
+            return;
+        }
+    }
+    m_patientFilter = uuid;
     refreshVisits();
 }
 
@@ -159,11 +188,21 @@ void ClinicalModulePage::refreshVisits()
     m_encounters.clear();
     auto *patients = m_context->service<IPatientService>();
     auto *visits = m_context->service<IVisitService>();
-    if (patients && visits) {
+    m_showAll->setVisible(!m_patientFilter.isEmpty());
+    m_emptyReason = tr("没有可用的随访，请先登记患者和随访，再刷新列表。");
+    if (!patients || !visits) {
+        m_emptyReason = tr("患者或随访服务未注册，暂时无法加载临床记录。");
+    } else {
+        if (!m_patientFilter.isEmpty())
+            m_emptyReason = tr("找不到指定患者，请返回患者管理核对患者全局 ID。");
+        int selected = -1;
+        int latest = -1;
         const auto list = patients->listPatients();
         for (const auto &p : list) {
-            if (p.uuid.isEmpty())
+            if (p.uuid.isEmpty() || (!m_patientFilter.isEmpty() && p.uuid != m_patientFilter))
                 continue;
+            if (!m_patientFilter.isEmpty())
+                m_emptyReason = tr("患者 %1 尚无可用随访，请登记随访后点击“刷新随访”。").arg(p.localCode);
             const auto records = visits->listVisits(p.uuid);
             for (const auto &v : records) {
                 if (v.uuid.isEmpty() || v.patientUuid != p.uuid)
@@ -173,9 +212,13 @@ void ClinicalModulePage::refreshVisits()
                                     visitTypeName(v.type), v.date.toString(Qt::ISODate)), v.uuid);
                 m_visit->setItemData(m_visit->count() - 1, v.uuid, Qt::ToolTipRole);
                 if (v.uuid == m_key.visitUuid && p.uuid == m_key.patientUuid)
-                    m_visit->setCurrentIndex(m_visit->count() - 1);
+                    selected = m_encounters.size() - 1;
+                if (!m_patientFilter.isEmpty() && (latest < 0 || v.date > m_encounters.at(latest).visit.date))
+                    latest = m_encounters.size() - 1;
             }
         }
+        if (selected >= 0 || latest >= 0)
+            m_visit->setCurrentIndex(selected >= 0 ? selected : latest);
     }
     openRecord();
 }
@@ -208,13 +251,20 @@ void ClinicalModulePage::openRecord()
     m_operator->clear();
     m_assessor->clear();
     if (m_visitIndex < 0) {
-        showMessage(tr("没有可用的随访，请先登记患者和随访，再刷新列表。"), true);
+        m_key = {};
+        m_record = {};
+        showMessage(m_emptyReason, true);
         m_loading = false;
         return;
     }
     const auto &entry = m_encounters.at(m_visitIndex);
     m_key = {entry.patient.hospitalId, entry.patient.uuid, entry.visit.uuid, code,
              code == "HAMD" ? m_slotIndex + 1 : 1, entry.visit.date};
+    if (entry.patient.hospitalId.trimmed().isEmpty()) {
+        showMessage(tr("该患者缺少医院编码，请在患者服务中补齐后刷新随访。暂时无法录入。"), true);
+        m_loading = false;
+        return;
+    }
     QString error;
     if (!m_store.load(m_key, m_record, error)) {
         showMessage(error, true);

@@ -1,0 +1,261 @@
+﻿scale_code,field_code,label,source_page,source_no,core,purpose,value_type,unit,minimum,maximum,decimals,allow_empty,exclusive,options,levels,internal_code,internal_label,occurrence_key,样例明细数,样例状态,字段及存储检查
+baseline_profile,start_date,开始日期,基线 P1,,0,response,date,,,,,,,,,GENERAL_START_DATE,开始日期,default,1,answered,通过
+baseline_profile,cover_diagnosis,封面诊断,基线 P1,,0,clinical,text,,,,,,,,,GENERAL_DIAGNOSIS,诊断,default,1,answered,通过
+baseline_profile,cover_note,备注,基线 P1,,0,response,text,,,,,,,,,GENERAL_REMARK,备注,default,1,answered,通过
+baseline_profile,a1,性别,基线 P3,A1,1,response,choice,,,,,,,"[[""1"",""男"",null],[""2"",""女"",null]]",,GENERAL_A1_GENDER,性别,default,1,answered,通过
+baseline_profile,a2,年龄,基线 P3,A2,1,response,number,岁,0,,0,,,,,GENERAL_A2_AGE,年龄,default,1,answered,通过
+baseline_profile,a3,出生日期,基线 P3,A3,0,response,date,,,,,,,,,GENERAL_A3_BIRTH_DATE,出生日期,default,1,answered,通过
+baseline_profile,a4,身高,基线 P3,A4,0,response,number,cm,0,,,,,,,GENERAL_A4_HEIGHT,身高,default,1,answered,通过
+baseline_profile,a5,体重,基线 P3,A5,0,response,number,kg,0,,,,,,,GENERAL_A5_WEIGHT,体重,default,1,answered,通过
+baseline_profile,a6,受教育程度（包括职业教育及函授等）,基线 P3,A6,0,response,number,年,0,,,,,,,GENERAL_A6_EDUCATION_YEARS,受教育年限,default,1,answered,通过
+baseline_profile,a7,职业,基线 P3,A7,0,response,choice,,,,,,,"[[""1"",""干部"",null],[""2"",""工人"",null],[""3"",""农民"",null],[""4"",""个体商业人员"",null],[""5"",""其他（请填写）"",null]]",,GENERAL_A7_OCCUPATION,职业,default,1,answered,通过
+baseline_profile,a7_other,其他职业,基线 P3,,0,response,text,,,,,,,,,GENERAL_A7_OTHER,其他职业,default,1,answered,通过
+baseline_profile,a7_1,工作性质,基线 P3,A7.1,0,response,choice,,,,,,,"[[""1"",""脑力劳动者"",null],[""2"",""体力劳动者"",null],[""3"",""脑力+体力"",null],[""4"",""其他"",null]]",,GENERAL_A7_1_OCCUPATION_TYPE,工作性质,default,1,answered,通过
+baseline_profile,a8,婚姻状况,基线 P3,A8,0,response,choice,,,,,,,"[[""1"",""已婚（配偶健在）"",null],[""2"",""未婚"",null],[""3"",""离异"",null],[""4"",""丧偶"",null],[""5"",""再婚"",null]]",,GENERAL_A8_MARITAL,婚姻状况,default,1,answered,通过
+baseline_profile,a9_1,近一年来您和谁住在一起,基线 P3,A9.1,0,response,choice,,,,,,,"[[""1"",""一个人住"",null],[""2"",""和家人一起住"",null]]",,GENERAL_A9_1_LIVING,近一年居住安排,default,1,answered,通过
+baseline_profile,a9_2,和您一起居住的有以下哪些人,基线 P3,A9.2,0,response,choices,,,,,0,"[""6""]","[[""1"",""配偶"",null],[""2"",""子女"",null],[""3"",""孙子女"",null],[""4"",""父母"",null],[""5"",""其他"",null],[""6"",""不适用（NA）"",null]]",,GENERAL_A9_2_CORESIDENTS,同住人员,default,1,answered,通过
+baseline_profile,a9_3,您有健在的兄弟姐妹吗,基线 P3,A9.3,0,response,choice,,,,,,,"[[""1"",""无"",null],[""2"",""有"",null]]",,GENERAL_A9_3_SIBLINGS,是否有健在兄弟姐妹,default,1,answered,通过
+baseline_profile,a9_4,您有多少关系密切，可以得到支持和帮助的朋友？,基线 P3,A9.4,0,response,choice,,,,,,,"[[""1"",""一个也没有"",null],[""2"",""1-2 个"",null],[""3"",""3-5 个"",null],[""4"",""6 个或 6 个以上"",null]]",,GENERAL_A9_4_FRIENDS,可获支持的密切朋友数,default,1,answered,通过
+baseline_profile,a9_5,您与邻居,基线 P3,A9.5,0,response,choice,,,,,,,"[[""1"",""相互之间从不关心，只是点头之交"",null],[""2"",""遇到困难可能稍微关心"",null],[""3"",""有些邻居很关心您"",null],[""4"",""大多数邻居都很关心"",null]]",,GENERAL_A9_5_NEIGHBORS,与邻居关系,default,1,answered,通过
+baseline_profile,a10,病例来源,基线 P3,A10,0,response,choice,,,,,,,"[[""1"",""社区"",null],[""2"",""医院"",null]]",,GENERAL_A10_CASE_SOURCE,病例来源,default,1,answered,通过
+baseline_profile,b1,是否有脑血管病史,基线 P4,B1,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PAST_B1_CVD,脑血管病史,default,1,answered,通过
+baseline_profile,b1_1,病程,基线 P4,B1.1,0,response,number,年,0,,0,,,,,PAST_B1_1_CVD_YEARS,脑血管病患病年限,default,1,answered,通过
+baseline_profile,b1_2,属于哪种类型,基线 P4,B1.2,0,response,choice,,,,,,,"[[""1"",""多发脑梗死"",null],[""2"",""关键部位梗死"",null],[""3"",""腔隙性脑梗死、白质变性"",null],[""4"",""脑出血"",null],[""5"",""其他"",null]]",,PAST_B1_2_CVD_TYPE,脑血管病类型,default,1,answered,通过
+baseline_profile,b1_3,脑血管病是否规律服药,基线 P4,B1.3,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PAST_B1_3_CVD_MED,脑血管病规律服药,default,1,answered,通过
+baseline_profile,b1_4,脑血管病病情是否稳定,基线 P4,B1.4,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PAST_B1_4_CVD_STABLE,脑血管病情稳定,default,1,answered,通过
+baseline_profile,b1_5,脑血管病是否导致急性认知障碍,基线 P4,B1.5,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PAST_B1_5_CVD_ACUTE_COG,脑血管病致急性认知障碍,default,1,answered,通过
+baseline_profile,b2,是否有高血压病史,基线 P4,B2,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PAST_B2_HTN,高血压史,default,1,answered,通过
+baseline_profile,b2_1,患高血压,基线 P4,B2.1,0,response,number,年,0,,0,,,,,PAST_B2_1_HTN_YEARS,高血压年限,default,1,answered,通过
+baseline_profile,b2_2.systolic,最高血压 / 收缩压,基线 P4,B2.2,0,response,number,mmHg,0,,0,,,,,PAST_B2_2_MAX_BP,最高血压 / 收缩压,default,1,answered,通过
+baseline_profile,b2_2.diastolic,最高血压 / 舒张压,基线 P4,B2.2,0,response,number,mmHg,0,,0,,,,,PAST_B2_2_MAX_BP,最高血压 / 舒张压,default,1,answered,通过
+baseline_profile,b2_3,高血压是否规律服药,基线 P4,B2.3,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PAST_B2_3_HTN_MED,高血压规律服药,default,1,answered,通过
+baseline_profile,b2_4.systolic,平素血压水平 / 收缩压,基线 P4,B2.4,0,response,number,mmHg,0,,0,,,,,PAST_B2_4_USUAL_BP,平素血压水平 / 收缩压,default,1,answered,通过
+baseline_profile,b2_4.diastolic,平素血压水平 / 舒张压,基线 P4,B2.4,0,response,number,mmHg,0,,0,,,,,PAST_B2_4_USUAL_BP,平素血压水平 / 舒张压,default,1,answered,通过
+baseline_profile,b2_5,血压是否稳定,基线 P4,B2.5,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PAST_B2_5_HTN_STABLE,血压稳定,default,1,answered,通过
+baseline_profile,b3,是否有糖尿病病史,基线 P4,B3,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PAST_B3_DIABETES,糖尿病史,default,1,answered,通过
+baseline_profile,b3_1,患糖尿病,基线 P4,B3.1,0,response,number,年,0,,0,,,,,PAST_B3_1_DIAB_YEARS,糖尿病年限,default,1,answered,通过
+baseline_profile,b3_2,糖尿病是否规律服药,基线 P4,B3.2,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PAST_B3_2_DIAB_MED,糖尿病规律服药,default,1,answered,通过
+baseline_profile,b3_3,血糖是否稳定,基线 P4,B3.3,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PAST_B3_3_DIAB_STABLE,血糖稳定,default,1,answered,通过
+baseline_profile,b4,是否有冠心病病史,基线 P4,B4,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PAST_B4_CAD,冠心病史,default,1,answered,通过
+baseline_profile,b4_1,患冠心病,基线 P4,B4.1,0,response,number,年,0,,0,,,,,PAST_B4_1_CAD_YEARS,冠心病年限,default,1,answered,通过
+baseline_profile,b4_2,冠心病是否规律服药,基线 P4,B4.2,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PAST_B4_2_CAD_MED,冠心病规律服药,default,1,answered,通过
+baseline_profile,b4_3,冠心病病情是否稳定,基线 P4,B4.3,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PAST_B4_3_CAD_STABLE,冠心病稳定,default,1,answered,通过
+baseline_profile,b4_4,是否有心功能不全,基线 P4,B4.4,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PAST_B4_4_HEART_FAILURE,心功能不全,default,1,answered,通过
+baseline_profile,b5,是否有高脂血症史,基线 P5,B5,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PAST_B5_HYPERLIPID,高脂血症史,default,1,answered,通过
+baseline_profile,b5_1,患高脂血症,基线 P5,B5.1,0,response,number,年,0,,0,,,,,PAST_B5_1_HYPERLIPID_YEARS,高脂血症年限,default,1,answered,通过
+baseline_profile,b5_2,高脂血症是否规律服药,基线 P5,B5.2,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PAST_B5_2_HYPERLIPID_MED,高脂血症规律服药,default,1,answered,通过
+baseline_profile,b5_3,高脂血症病情是否稳定,基线 P5,B5.3,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PAST_B5_3_HYPERLIPID_STABLE,高脂血症稳定,default,1,answered,通过
+baseline_profile,b6,是否有贫血病史,基线 P5,B6,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PAST_B6_ANEMIA,贫血史,default,1,answered,通过
+baseline_profile,b6_1,患贫血,基线 P5,CB.1,0,response,number,年,0,,0,,,,,PAST_B6_1_ANEMIA_YEARS,贫血年限,default,1,answered,通过
+baseline_profile,b6_2,贫血是否规律服药,基线 P5,CB.2,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PAST_B6_2_ANEMIA_MED,贫血规律服药,default,1,answered,通过
+baseline_profile,b6_3,贫血病情是否稳定,基线 P5,CB.3,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PAST_B6_3_ANEMIA_STABLE,贫血稳定,default,1,answered,通过
+baseline_profile,b7,是否有CO中毒史,基线 P5,B7,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PAST_B7_CO,CO中毒史,default,1,answered,通过
+baseline_profile,b7_1,突发 CO 中毒（年）,基线 P5,B7.1,0,response,number,年,0,,0,,,,,PAST_B7_1_CO_YEARS,CO中毒年限,default,1,answered,通过
+baseline_profile,b7_2,CO中毒是否导致急性认知障碍,基线 P5,B7.2,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PAST_B7_2_CO_ACUTE_COG,CO中毒致急性认知障碍,default,1,answered,通过
+baseline_profile,b7_3,CO中毒是否导致原有认知障碍加重,基线 P5,B7.3,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PAST_B7_3_CO_WORSEN_COG,CO中毒加重原认知障碍,default,1,answered,通过
+baseline_profile,b8,是否有手术全身麻醉史,基线 P5,B8,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PAST_B8_ANESTHESIA,手术全麻史,default,1,answered,通过
+baseline_profile,b8_1,曾经有一次手术全麻（年）,基线 P5,B8.1,0,response,number,年,0,,0,,,,,PAST_B8_1_ANESTHESIA_YEARS,手术全麻年限,default,1,answered,通过
+baseline_profile,b8_2,手术全身麻醉是否导致急性认知障碍,基线 P5,B8.2,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PAST_B8_2_ANESTHESIA_ACUTE_COG,全麻致急性认知障碍,default,1,answered,通过
+baseline_profile,b8_3,麻醉是否导致原有认知障碍加重,基线 P5,B8.3,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PAST_B8_3_ANESTHESIA_WORSEN_COG,全麻加重原认知障碍,default,1,answered,通过
+baseline_profile,b9,是否有甲状腺功能异常史,基线 P5,B9,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PAST_B9_THYROID,甲状腺功能异常史,default,1,answered,通过
+baseline_profile,b9_1,诊断甲状腺功能异常,基线 P5,B9.1,0,response,number,年,0,,0,,,,,PAST_B9_1_THYROID_YEARS,甲状腺异常年限,default,1,answered,通过
+baseline_profile,b9_2,甲状腺功能异常是否规律服药,基线 P5,B9.2,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PAST_B9_2_THYROID_MED,甲状腺异常规律服药,default,1,answered,通过
+baseline_profile,b9_3,该病是否导致急性认知功能障碍,基线 P5,B9.3,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PAST_B9_3_THYROID_ACUTE_COG,甲状腺异常致急性认知障碍,default,1,answered,通过
+baseline_profile,b9_4,该病是否导致原有认知障碍加重,基线 P5,B9.4,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PAST_B9_4_THYROID_WORSEN_COG,甲状腺异常加重认知障碍,default,1,answered,通过
+baseline_profile,b10,是否有脑外伤史,基线 P5,B10,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PAST_B10_HEAD_INJURY,脑外伤史,default,1,answered,通过
+baseline_profile,b10_1,患脑外伤（年）,基线 P5,B10.1,0,response,number,年,0,,0,,,,,PAST_B10_1_HEAD_INJURY_YEARS,脑外伤年限,default,1,answered,通过
+baseline_profile,b10_2,脑外伤是否导致急性认知障碍,基线 P6,B10.2,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PAST_B10_2_HEAD_INJURY_ACUTE_COG,脑外伤致急性认知障碍,default,1,answered,通过
+baseline_profile,b10_3,它是否导致原有认知障碍加重,基线 P6,B10.3,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PAST_B10_3_HEAD_INJURY_WORSEN_COG,脑外伤加重认知障碍,default,1,answered,通过
+baseline_profile,b11,是否有痴呆家族史,基线 P6,B11,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PAST_B11_DEMENTIA_FH,痴呆家族史,default,1,answered,通过
+baseline_profile,b11_1,一级亲属，几人患病,基线 P6,B11.1,0,response,number,人,0,,0,,,,,PAST_B11_1_FIRST_DEGREE_COUNT,患病一级亲属数,default,1,answered,通过
+baseline_profile,b11_2,二级亲属，几人患病,基线 P6,B11.2,0,response,number,人,0,,0,,,,,PAST_B11_2_SECOND_DEGREE_COUNT,患病二级亲属数,default,1,answered,通过
+baseline_profile,b12,有无支架/假牙等不能做MRI的情况,基线 P6,B12,0,response,choice,,,,,,,"[[""1"",""无"",null],[""2"",""有"",null]]",,PAST_B12_MRI_CONTRA,是否有MRI禁忌,default,1,answered,通过
+baseline_profile,b12_details,不能做 MRI 的情况说明,基线 P6,,0,response,text,,,,,,,,,PAST_B12_DETAILS,不能做 MRI 的情况说明,default,1,answered,通过
+baseline_profile,b13,其他,基线 P6,B13,0,response,text,,,,,,,,,PAST_B13_OTHER,其他既往史,default,1,answered,通过
+baseline_profile,c1,是否有吸烟史,基线 P6,C1,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PERSONAL_C1_SMOKING,吸烟史,default,1,answered,通过
+baseline_profile,c1_1,吸烟年数,基线 P6,C1.1,0,response,number,年,0,,0,,,,,PERSONAL_C1_1_SMOKING_YEARS,吸烟年限,default,1,answered,通过
+baseline_profile,c1_2,每日吸烟支数,基线 P6,C1.2,0,response,number,支/d,0,,0,,,,,PERSONAL_C1_2_CIGARETTES_DAY,每日吸烟量,default,1,answered,通过
+baseline_profile,c1_3,是否已经戒烟,基线 P6,C1.3,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PERSONAL_C1_3_QUIT_SMOKING,是否已戒烟,default,1,answered,通过
+baseline_profile,c1_4,戒烟,基线 P6,C1.4,0,response,number,年,0,,0,,,,,PERSONAL_C1_4_QUIT_SMOKING_YEARS,戒烟年限,default,1,answered,通过
+baseline_profile,c2,是否有饮酒史,基线 P6,C2,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PERSONAL_C2_ALCOHOL_HISTORY,饮酒史,default,1,answered,通过
+baseline_profile,c2_1_wine,每日饮酒量：红酒,基线 P6,C2.1,0,response,number,两/日,0,,,,,,,PERSONAL_C2_1_RED_WINE,红酒日饮酒量,default,1,answered,通过
+baseline_profile,c2_1_spirit,每日饮酒量：白酒,基线 P6,C2.1,0,response,number,两/日,0,,,,,,,PERSONAL_C2_1_BAIJIU,白酒日饮酒量,default,1,answered,通过
+baseline_profile,c2_1_beer,每日饮酒量：啤酒,基线 P6,C2.1,0,response,number,瓶/日,0,,,,,,,PERSONAL_C2_1_BEER,啤酒日饮酒量,default,1,answered,通过
+baseline_profile,c2_2,饮酒,基线 P6,C2.2,0,response,number,年,0,,0,,,,,PERSONAL_C2_2_ALCOHOL_YEARS,饮酒年限,default,1,answered,通过
+baseline_profile,c2_3,是否已经戒酒,基线 P6,C2.3,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PERSONAL_C2_3_QUIT_ALCOHOL,是否已戒酒,default,1,answered,通过
+baseline_profile,c2_3_1,戒酒,基线 P6,C2.3.1,0,response,number,年,0,,0,,,,,PERSONAL_C2_3_1_QUIT_ALCOHOL_YEARS,戒酒年限,default,1,answered,通过
+baseline_profile,c3_1,平时的饮食偏向下列哪一种,基线 P6,C3.1,0,response,choice,,,,,,,"[[""1"",""素食"",null],[""2"",""肉食"",null],[""3"",""普通饮食"",null]]",,PERSONAL_C3_1_DIET,饮食偏好,default,1,answered,通过
+baseline_profile,c3_2,平时是否饮酒,基线 P6,C3.2,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PERSONAL_C3_2_DRINKS,平时是否饮酒,default,1,answered,通过
+baseline_profile,c3_2_freq,平时饮酒频率,基线 P6,C3.2.1,0,response,choice,,,,,,,"[[""1"",""每天"",null],[""2"",""每周多次"",null],[""3"",""每周一次"",null],[""4"",""很少"",null],[""5"",""从不"",null]]",,PERSONAL_C3_2_1_DRINK_FREQ,平时饮酒频率,default,1,answered,通过
+baseline_profile,c3_3,平时是否喝茶,基线 P6,C3.3,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PERSONAL_C3_3_TEA,平时是否喝茶,default,1,answered,通过
+baseline_profile,c3_3_freq,平时喝茶频率,基线 P6,C3.3.1,0,response,choice,,,,,,,"[[""1"",""每天"",null],[""2"",""每周多次"",null],[""3"",""每周一次"",null],[""4"",""很少"",null],[""5"",""从不"",null]]",,PERSONAL_C3_3_1_TEA_FREQ,喝茶频率,default,1,answered,通过
+baseline_profile,c3_4,平时是否喝咖啡,基线 P7,C3.4,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PERSONAL_C3_4_COFFEE,平时是否喝咖啡,default,1,answered,通过
+baseline_profile,c3_4_freq,平时喝咖啡频率,基线 P7,C3.4.1,0,response,choice,,,,,,,"[[""1"",""每天"",null],[""2"",""每周多次"",null],[""3"",""每周一次"",null],[""4"",""很少"",null],[""5"",""从不"",null]]",,PERSONAL_C3_4_1_COFFEE_FREQ,喝咖啡频率,default,1,answered,通过
+baseline_profile,c3_5,平时是否吃鱼,基线 P7,C3.5,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,PERSONAL_C3_5_FISH,平时是否吃鱼,default,1,answered,通过
+baseline_profile,c3_5_freq,平时吃鱼频率,基线 P7,C3.5.1,0,response,choice,,,,,,,"[[""1"",""每天"",null],[""2"",""每周多次"",null],[""3"",""每周一次"",null],[""4"",""很少"",null],[""5"",""从不"",null]]",,PERSONAL_C3_5_1_FISH_FREQ,吃鱼频率,default,1,answered,通过
+exam_diagnosis,g1,梅毒抗体是否阳性,基线 P13,G1,1,clinical,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null],[""3"",""未查"",""not_checked""]]",,LAB_G1_SYPHILIS,梅毒抗体阳性,default,1,not_checked,通过
+exam_diagnosis,g2,同型半胱氨酸是否异常,基线 P13,G2,1,clinical,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null],[""3"",""未查"",""not_checked""]]",,LAB_G2_HCY,同型半胱氨酸异常,default,1,answered,通过
+exam_diagnosis,g3,是否有叶酸缺乏,基线 P13,G3,0,clinical,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null],[""3"",""未查"",""not_checked""]]",,LAB_G3_FOLATE,叶酸缺乏,default,1,answered,通过
+exam_diagnosis,g4,血清维生素 B12 降低,基线 P13,G4,0,clinical,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null],[""3"",""未查"",""not_checked""]]",,LAB_G4_B12,血清维生素B12降低,default,1,answered,通过
+exam_diagnosis,g5,甲状腺激素是否异常,基线 P13,G5,0,clinical,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null],[""3"",""未查"",""not_checked""]]",,LAB_G5_THYROID,甲状腺激素异常,default,1,answered,通过
+exam_diagnosis,g6,血红蛋白是否低下,基线 P13,G6,0,clinical,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null],[""3"",""未查"",""not_checked""]]",,LAB_G6_HEMOGLOBIN,血红蛋白低下,default,1,answered,通过
+exam_diagnosis,i1,是否做了临床序列磁共振,基线 P33,I1,0,clinical,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,BIO_I1_MRI_DONE,是否做临床序列MRI,default,1,answered,通过
+exam_diagnosis,i1_1,海马是否有萎缩,基线 P33,I1.1,0,clinical,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,BIO_I1_1_HIPPOCAMPAL_ATROPHY,是否海马萎缩,default,1,answered,通过
+exam_diagnosis,i1_1_2,海马萎缩程度,基线 P33,I1.1.2,0,clinical,choice,,,,,,,"[[""1"",""轻度"",null],[""2"",""中度"",null],[""3"",""重度"",null]]",,BIO_I1_1_2_HIPPOCAMPAL_GRADE,海马萎缩程度,default,1,answered,通过
+exam_diagnosis,i1_1_3,海马萎缩是哪一侧严重,基线 P33,I1.1.3,0,clinical,choice,,,,,,,"[[""1"",""左"",null],[""2"",""右"",null],[""3"",""大致相同"",null]]",,BIO_I1_1_3_HIPPOCAMPAL_SIDE,海马萎缩较重侧,default,1,answered,通过
+exam_diagnosis,i1_2_2,额颞叶是否有萎缩,基线 P33,I1.2.2,0,clinical,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,BIO_I1_2_2_FRONTOTEMPORAL,是否额颞叶萎缩,default,1,answered,通过
+exam_diagnosis,i1_2_2_1,额颞叶萎缩是否为非对称性萎缩,基线 P33,I1.2.2.1,0,clinical,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,BIO_I1_2_2_1_ASYMMETRIC,额颞叶是否非对称萎缩,default,1,answered,通过
+exam_diagnosis,i1_2_2_2,是否为阶梯性萎缩,基线 P33,I1.2.2.2,0,clinical,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,BIO_I1_2_2_2_STEPPED,是否阶梯性萎缩,default,1,answered,通过
+exam_diagnosis,i1_2_3,是否存在其他部位的萎缩,基线 P33,I1.2.3,0,clinical,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,BIO_I1_2_3_OTHER_ATROPHY,是否其他部位萎缩,default,1,answered,通过
+exam_diagnosis,i1_2_3_location,请指出部位,基线 P33,,0,clinical,text,,,,,,,,,BIO_I1_2_3_OTHER_SITE,其他萎缩部位,default,1,answered,通过
+exam_diagnosis,i2,是否行 Aβ-PET 检查,基线 P33,I2,0,clinical,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,BIO_I2_ABETA_PET_DONE,是否做Aβ-PET,default,1,answered,通过
+exam_diagnosis,i2_result,Aβ-PET 是否有异常,基线 P33,,0,clinical,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,BIO_I2_ABETA_PET_ABNORMAL,Aβ-PET是否异常,default,1,answered,通过
+exam_diagnosis,i3,是否行 tau-PET 检查,基线 P33,I3,0,clinical,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,BIO_I3_TAU_PET_DONE,是否做tau-PET,default,1,answered,通过
+exam_diagnosis,i3_result,tau-PET 检查是否异常,基线 P33,,0,clinical,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,BIO_I3_TAU_PET_ABNORMAL,tau-PET是否异常,default,1,answered,通过
+exam_diagnosis,i4,是否行脑脊液 Aβ 与 Tau 检查,基线 P33,I4,0,clinical,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,BIO_I4_CSF_DONE,是否做脑脊液Aβ与Tau检查,default,1,answered,通过
+exam_diagnosis,i5,是否行 AD 相关的尿检查,基线 P33,I5,0,clinical,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,BIO_I5_URINE_DONE,是否做AD相关尿检查,default,1,answered,通过
+exam_diagnosis,i6,是否行 AD 的风险基因 APOE ε4 检查,基线 P33,I6,0,clinical,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,BIO_I6_APOE_DONE,是否做APOE ε4检查,default,1,answered,通过
+exam_diagnosis,i6_result,APOE ε4 检查结果（照录两格数值）,基线 P33,,0,clinical,text,,,,,,,,,BIO_I6_APOE_RESULT,APOE ε4检查结果,default,1,answered,通过
+exam_diagnosis,plasma,是否做了血浆 AD 标记物检查,基线 P33,17,0,clinical,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,BIO_PLASMA_AD_DONE,是否做血浆AD标记物检查,default,1,answered,通过
+exam_diagnosis,plasma_result,血浆 AD 标记物检查结果（如已知）,基线 P33,,0,clinical,text,,,,,,,,,BIO_PLASMA_AD_RESULT,血浆AD标记物结果,default,1,answered,通过
+exam_diagnosis,j,诊断,基线 P33,J,1,diagnosis,choice,,,,,,,"[[""1"",""SCD"",null],[""2"",""aMCI"",null],[""3"",""AD"",null],[""4"",""NC"",null],[""5"",""svMCI"",null],[""6"",""FTD"",null],[""7"",""Depression"",null],[""8"",""FAD"",null],[""9"",""DLB"",null]]",,DIAGNOSIS_J,诊断,default,1,answered,通过
+exam_diagnosis,k_date,预计随访时间,基线 P33,K,0,follow_up,date,,,,,,,,,FOLLOWUP_K_DATE,预计随访时间,default,1,answered,通过
+gds15,q1,你对你的生活基本满意吗？,基线 P23,1,1,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,GDS_1,生活基本满意,default,1,answered,通过
+gds15,q2,你是否已经放弃了许多爱好与兴趣,基线 P23,2,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,GDS_2,放弃许多爱好与兴趣,default,1,answered,通过
+gds15,q3,你是否觉得生活空虚？,基线 P23,3,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,GDS_3,觉得生活空虚,default,1,answered,通过
+gds15,q4,你是否感到厌倦？,基线 P23,4,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,GDS_4,感到厌倦,default,1,answered,通过
+gds15,q5,你是否大部分时间精力充沛？,基线 P23,5,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,GDS_5,大部分时间精力充沛,default,1,answered,通过
+gds15,q6,你是否害怕会有不幸的事落到你头上？,基线 P23,6,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,GDS_6,害怕有不幸的事发生,default,1,answered,通过
+gds15,q7,你是否大部分时间感到幸福？,基线 P23,7,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,GDS_7,大部分时间感到幸福,default,1,answered,通过
+gds15,q8,你是否经常感到孤立无援？,基线 P23,8,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,GDS_8,经常感到孤立无援,default,1,answered,通过
+gds15,q9,你是否愿意呆在家里而不愿去室外做些新鲜事？,基线 P23,9,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,GDS_9,宁愿在家而不做新鲜事,default,1,answered,通过
+gds15,q10,你是否觉得记忆力比以前差？,基线 P23,10,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,GDS_10,记忆力比以前差,default,1,answered,通过
+gds15,q11,你觉得现在活着很开心吗？,基线 P23,11,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,GDS_11,现在活着很开心,default,1,answered,通过
+gds15,q12,你是否觉得像现在这样活着毫无意义？,基线 P23,12,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,GDS_12,觉得这样活着毫无意义,default,1,answered,通过
+gds15,q13,你觉得生活充满活力吗？,基线 P23,13,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,GDS_13,觉得生活充满活力,default,1,answered,通过
+gds15,q14,你是否觉得你的处境已毫无希望？,基线 P23,14,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,GDS_14,觉得处境毫无希望,default,1,answered,通过
+gds15,q15,你是否觉得大多数人比你强得多？,基线 P23,15,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,GDS_15,觉得大多数人比自己强得多,default,1,answered,通过
+gds15,q1_score,你对你的生活基本满意吗？ · 评分,基线 P23,1,1,derived,number,,0,1,0,,,,,GDS_1_SCORE,你对你的生活基本满意吗？ · 评分,default,1,answered,通过
+gds15,q2_score,你是否已经放弃了许多爱好与兴趣 · 评分,基线 P23,2,0,derived,number,,0,1,0,,,,,GDS_2_SCORE,你是否已经放弃了许多爱好与兴趣 · 评分,default,1,answered,通过
+gds15,q3_score,你是否觉得生活空虚？ · 评分,基线 P23,3,0,derived,number,,0,1,0,,,,,GDS_3_SCORE,你是否觉得生活空虚？ · 评分,default,1,answered,通过
+gds15,q4_score,你是否感到厌倦？ · 评分,基线 P23,4,0,derived,number,,0,1,0,,,,,GDS_4_SCORE,你是否感到厌倦？ · 评分,default,1,answered,通过
+gds15,q5_score,你是否大部分时间精力充沛？ · 评分,基线 P23,5,0,derived,number,,0,1,0,,,,,GDS_5_SCORE,你是否大部分时间精力充沛？ · 评分,default,1,answered,通过
+gds15,q6_score,你是否害怕会有不幸的事落到你头上？ · 评分,基线 P23,6,0,derived,number,,0,1,0,,,,,GDS_6_SCORE,你是否害怕会有不幸的事落到你头上？ · 评分,default,1,answered,通过
+gds15,q7_score,你是否大部分时间感到幸福？ · 评分,基线 P23,7,0,derived,number,,0,1,0,,,,,GDS_7_SCORE,你是否大部分时间感到幸福？ · 评分,default,1,answered,通过
+gds15,q8_score,你是否经常感到孤立无援？ · 评分,基线 P23,8,0,derived,number,,0,1,0,,,,,GDS_8_SCORE,你是否经常感到孤立无援？ · 评分,default,1,answered,通过
+gds15,q9_score,你是否愿意呆在家里而不愿去室外做些新鲜事？ · 评分,基线 P23,9,0,derived,number,,0,1,0,,,,,GDS_9_SCORE,你是否愿意呆在家里而不愿去室外做些新鲜事？ · 评分,default,1,answered,通过
+gds15,q10_score,你是否觉得记忆力比以前差？ · 评分,基线 P23,10,0,derived,number,,0,1,0,,,,,GDS_10_SCORE,你是否觉得记忆力比以前差？ · 评分,default,1,answered,通过
+gds15,q11_score,你觉得现在活着很开心吗？ · 评分,基线 P23,11,0,derived,number,,0,1,0,,,,,GDS_11_SCORE,你觉得现在活着很开心吗？ · 评分,default,1,answered,通过
+gds15,q12_score,你是否觉得像现在这样活着毫无意义？ · 评分,基线 P23,12,0,derived,number,,0,1,0,,,,,GDS_12_SCORE,你是否觉得像现在这样活着毫无意义？ · 评分,default,1,answered,通过
+gds15,q13_score,你觉得生活充满活力吗？ · 评分,基线 P23,13,0,derived,number,,0,1,0,,,,,GDS_13_SCORE,你觉得生活充满活力吗？ · 评分,default,1,answered,通过
+gds15,q14_score,你是否觉得你的处境已毫无希望？ · 评分,基线 P23,14,0,derived,number,,0,1,0,,,,,GDS_14_SCORE,你是否觉得你的处境已毫无希望？ · 评分,default,1,answered,通过
+gds15,q15_score,你是否觉得大多数人比你强得多？ · 评分,基线 P23,15,0,derived,number,,0,1,0,,,,,GDS_15_SCORE,你是否觉得大多数人比你强得多？ · 评分,default,1,answered,通过
+gds15,total,总分,基线 P23,16,1,derived,number,,0,15,0,,,,,GDS_TOTAL,GDS总分,default,1,answered,通过
+hama14,score_01,焦虑心境,基线 P11,F10.1,1,rating,number,,0,4,0,,,,"[[""0"",""无""],[""1"",""症状轻微""],[""2"",""有肯定症状但不影响生活与活动""],[""3"",""症状重需加处理""],[""4"",""症状极重严重影响生活""]]",HAMA_1,焦虑心境评分,default,1,answered,通过
+hama14,score_02,紧张,基线 P11,F10.2,0,rating,number,,0,4,0,,,,"[[""0"",""无""],[""1"",""症状轻微""],[""2"",""有肯定症状但不影响生活与活动""],[""3"",""症状重需加处理""],[""4"",""症状极重严重影响生活""]]",HAMA_2,紧张评分,default,1,answered,通过
+hama14,score_03,害怕,基线 P11,F10.3,0,rating,number,,0,4,0,,,,"[[""0"",""无""],[""1"",""症状轻微""],[""2"",""有肯定症状但不影响生活与活动""],[""3"",""症状重需加处理""],[""4"",""症状极重严重影响生活""]]",HAMA_3,害怕评分,default,1,answered,通过
+hama14,score_04,失眠,基线 P11,F10.4,0,rating,number,,0,4,0,,,,"[[""0"",""无""],[""1"",""症状轻微""],[""2"",""有肯定症状但不影响生活与活动""],[""3"",""症状重需加处理""],[""4"",""症状极重严重影响生活""]]",HAMA_4,失眠评分,default,1,answered,通过
+hama14,score_05,认知功能,基线 P11,F10.5,0,rating,number,,0,4,0,,,,"[[""0"",""无""],[""1"",""症状轻微""],[""2"",""有肯定症状但不影响生活与活动""],[""3"",""症状重需加处理""],[""4"",""症状极重严重影响生活""]]",HAMA_5,认知功能评分,default,1,answered,通过
+hama14,score_06,抑郁心境,基线 P11,F10.6,0,rating,number,,0,4,0,,,,"[[""0"",""无""],[""1"",""症状轻微""],[""2"",""有肯定症状但不影响生活与活动""],[""3"",""症状重需加处理""],[""4"",""症状极重严重影响生活""]]",HAMA_6,抑郁心境评分,default,1,answered,通过
+hama14,score_07,躯体性焦虑（肌肉系统）,基线 P12,F10.7,0,rating,number,,0,4,0,,,,"[[""0"",""无""],[""1"",""症状轻微""],[""2"",""有肯定症状但不影响生活与活动""],[""3"",""症状重需加处理""],[""4"",""症状极重严重影响生活""]]",HAMA_7,躯体性焦虑（肌肉系统）评分,default,1,answered,通过
+hama14,score_08,躯体性焦虑（感觉系统）,基线 P12,F10.8,0,rating,number,,0,4,0,,,,"[[""0"",""无""],[""1"",""症状轻微""],[""2"",""有肯定症状但不影响生活与活动""],[""3"",""症状重需加处理""],[""4"",""症状极重严重影响生活""]]",HAMA_8,躯体性焦虑（感觉系统）评分,default,1,answered,通过
+hama14,score_09,心血管系统症状,基线 P12,F10.9,0,rating,number,,0,4,0,,,,"[[""0"",""无""],[""1"",""症状轻微""],[""2"",""有肯定症状但不影响生活与活动""],[""3"",""症状重需加处理""],[""4"",""症状极重严重影响生活""]]",HAMA_9,心血管系统症状评分,default,1,answered,通过
+hama14,score_10,呼吸系统症状,基线 P12,F10.10,0,rating,number,,0,4,0,,,,"[[""0"",""无""],[""1"",""症状轻微""],[""2"",""有肯定症状但不影响生活与活动""],[""3"",""症状重需加处理""],[""4"",""症状极重严重影响生活""]]",HAMA_10,呼吸系统症状评分,default,1,answered,通过
+hama14,score_11,胃肠道症状,基线 P12,F10.11,0,rating,number,,0,4,0,,,,"[[""0"",""无""],[""1"",""症状轻微""],[""2"",""有肯定症状但不影响生活与活动""],[""3"",""症状重需加处理""],[""4"",""症状极重严重影响生活""]]",HAMA_11,胃肠道症状评分,default,1,answered,通过
+hama14,score_12,生殖泌尿系统症状,基线 P12,F10.12,0,rating,number,,0,4,0,,,,"[[""0"",""无""],[""1"",""症状轻微""],[""2"",""有肯定症状但不影响生活与活动""],[""3"",""症状重需加处理""],[""4"",""症状极重严重影响生活""]]",HAMA_12,生殖泌尿系统症状评分,default,1,answered,通过
+hama14,score_13,植物神经系统症状,基线 P12,F10.13,0,rating,number,,0,4,0,,,,"[[""0"",""无""],[""1"",""症状轻微""],[""2"",""有肯定症状但不影响生活与活动""],[""3"",""症状重需加处理""],[""4"",""症状极重严重影响生活""]]",HAMA_13,植物神经系统症状评分,default,1,answered,通过
+hama14,score_14,会谈时行为表现,基线 P12,F.14,0,rating,number,,0,4,0,,,,"[[""0"",""无""],[""1"",""症状轻微""],[""2"",""有肯定症状但不影响生活与活动""],[""3"",""症状重需加处理""],[""4"",""症状极重严重影响生活""]]",HAMA_14,会谈时行为表现评分,default,1,answered,通过
+hama14,total,总分,基线 P12,,1,rating,number,,0,56,0,,,,,HAMA_TOTAL,HAMA总分,default,1,answered,通过
+hamd17,score_01,忧郁情绪,基线 P10,F9.1,1,rating,number,,0,4,0,,,,"[[""0"",""无""],[""1"",""问到才说""],[""2"",""自发表达忧郁""],[""3"",""表情音调中流露""],[""4"",""言行极著""]]",HAMD_1,忧郁情绪评分,default,2,answered,通过
+hamd17,score_02,有罪感,基线 P10,F9.2,0,rating,number,,0,4,0,,,,"[[""0"",""无""],[""1"",""责备自己""],[""2"",""反复思考自己过失""],[""3"",""有罪恶妄想""],[""4"",""威胁幻觉""]]",HAMD_2,有罪感评分,default,2,answered,通过
+hamd17,score_03,自杀,基线 P10,F9.3,0,rating,number,,0,4,0,,,,"[[""0"",""无""],[""1"",""感生活没意义""],[""2"",""常想与死相关的事""],[""3"",""自杀念头""],[""4"",""有严重自杀行为""]]",HAMD_3,自杀评分,default,2,answered,通过
+hamd17,score_04,入睡困难,基线 P10,F9.4,0,rating,number,,0,2,0,,,,"[[""0"",""无""],[""1"",""有时有""],[""2"",""每晚有""]]",HAMD_4,入睡困难评分,default,2,answered,通过
+hamd17,score_05,睡眠不深,基线 P11,F9.5,0,rating,number,,0,2,0,,,,"[[""0"",""无""],[""1"",""轻度""],[""2"",""严重""]]",HAMD_5,睡眠不深评分,default,2,answered,通过
+hamd17,score_06,早醒,基线 P11,F9.6,0,rating,number,,0,2,0,,,,"[[""0"",""无""],[""1"",""醒后能睡""],[""2"",""醒后不能睡""]]",HAMD_6,早醒评分,default,2,answered,通过
+hamd17,score_07,工作和兴趣,基线 P11,F9.7,0,rating,number,,0,4,0,,,,"[[""0"",""无""],[""1"",""问到才说""],[""2"",""自发表达兴趣减退""],[""3"",""活动少，效率降""],[""4"",""停止工作""]]",HAMD_7,工作和兴趣评分,default,2,answered,通过
+hamd17,score_08,阻滞（缓慢）,基线 P11,F9.8,0,rating,number,,0,4,0,,,,"[[""0"",""无""],[""1"",""轻度缓慢""],[""2"",""明显缓慢""],[""3"",""交谈困难""],[""4"",""木僵""]]",HAMD_8,阻滞评分,default,2,answered,通过
+hamd17,score_09,激越,基线 P11,F9.9,0,rating,number,,0,4,0,,,,"[[""0"",""无""],[""1"",""有点心神不定""],[""2"",""明显心神不定""],[""3"",""不能静坐""],[""4"",""小动作多""]]",HAMD_9,激越评分,default,2,answered,通过
+hamd17,score_10,精神性焦虑,基线 P11,F9.10,0,rating,number,,0,4,0,,,,"[[""0"",""无""],[""1"",""问到才说""],[""2"",""自发表达""],[""3"",""表情音调中流露""],[""4"",""明显惊恐""]]",HAMD_10,精神性焦虑评分,default,2,answered,通过
+hamd17,score_11,躯体性焦虑,基线 P11,F9.11,0,rating,number,,0,4,0,,,,"[[""0"",""无""],[""1"",""轻度""],[""2"",""中度""],[""3"",""重度""],[""4"",""影响生活""]]",HAMD_11,躯体性焦虑评分,default,2,answered,通过
+hamd17,score_12,胃肠道症状,基线 P11,F9.12,0,rating,number,,0,2,0,,,,"[[""0"",""无""],[""1"",""食欲减退""],[""2"",""需要用消化药""]]",HAMD_12,胃肠道症状评分,default,2,answered,通过
+hamd17,score_13,全身症状,基线 P11,F9.13,0,rating,number,,0,2,0,,,,"[[""0"",""无""],[""1"",""疼痛或疲倦""],[""2"",""症状明显""]]",HAMD_13,全身症状评分,default,2,answered,通过
+hamd17,score_14,性症状,基线 P11,F9.14,0,rating,number,,0,2,0,,,,"[[""0"",""无""],[""1"",""性欲减退""],[""2"",""症状明显""]]",HAMD_14,性症状评分,default,2,answered,通过
+hamd17,score_15,疑病,基线 P11,F9.15,0,rating,number,,0,4,0,,,,"[[""0"",""无""],[""1"",""过分关注身体""],[""2"",""反复考虑健康问题""],[""3"",""有疑病妄想""],[""4"",""同时有幻觉""]]",HAMD_15,疑病评分,default,2,answered,通过
+hamd17,score_16,体重减轻,基线 P11,F9.16,0,rating,number,,0,2,0,,,,"[[""0"",""无""],[""1"",""可能有""],[""2"",""肯定有""]]",HAMD_16,体重减轻评分,default,2,answered,通过
+hamd17,score_17,自知力,基线 P11,F9.17,0,rating,number,,0,2,0,,,,"[[""0"",""无""],[""1"",""承认有病""],[""2"",""否认有病""]]",HAMD_17,自知力评分,default,2,answered,通过
+hamd17,total,总分,基线 P11,,1,derived,number,,0,52,0,,,,,HAMD_TOTAL,HAMD总分,default,2,answered,通过
+present_illness,chief_complaint,主诉,基线 P13,,1,response,text,,,,,,,,,HISTORY_CHIEF_COMPLAINT,主诉,default,1,answered,通过
+present_illness,cognitive_manifestations,认知障碍的表现（请举例）,基线 P13,1,1,response,text,,,,,,,,,HISTORY_COG_EXAMPLE,认知障碍表现举例,default,1,answered,通过
+present_illness,bpsd,痴呆的精神行为症状（BPSD）,基线 P13,2,1,response,text,,,,,,,,,HISTORY_BPSD,痴呆精神行为症状,default,1,answered,通过
+scd_q9,q1,你认为自己有记忆问题吗？,基线 P7,1,1,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,SCD_Q9_1,认为自己有记忆问题,default,3,answered,通过
+scd_q9,q2,你回忆 3-5 天前的对话有困难吗？,基线 P7,2,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,SCD_Q9_2,回忆3–5天前对话困难,default,3,answered,通过
+scd_q9,q3,你觉得自己近两年有记忆问题吗？,基线 P7,3,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,SCD_Q9_3,认为近两年有记忆问题,default,3,answered,通过
+scd_q9,q4,下列问题经常发生吗：忘记对个人来说重要的日期（如生日等）,基线 P7,4,0,response,choice,,,,,,,"[[""1"",""经常"",null],[""2"",""偶尔"",null],[""3"",""从未"",null]]",,SCD_Q9_4,忘记重要日期频率,default,3,answered,通过
+scd_q9,q5,下列问题经常发生吗：忘记常用号码,基线 P7,5,0,response,choice,,,,,,,"[[""1"",""经常"",null],[""2"",""偶尔"",null],[""3"",""从未"",null]]",,SCD_Q9_5,忘记常用号码频率,default,3,answered,通过
+scd_q9,q6,总的来说，你是否认为自己对要做的事或要说的话容易忘记？,基线 P7,6,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,SCD_Q9_6,容易忘记要做/要说的事,default,3,answered,通过
+scd_q9,q7,下列问题经常发生吗：到了商店忘记要买什么,基线 P7,7,0,response,choice,,,,,,,"[[""1"",""经常"",null],[""2"",""偶尔"",null],[""3"",""从未"",null]]",,SCD_Q9_7,到商店忘记要买什么频率,default,3,answered,通过
+scd_q9,q8,你认为自己的记忆力比 5 年前要差吗？,基线 P7,8,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,SCD_Q9_8,认为记忆力比5年前差,default,3,answered,通过
+scd_q9,q9,你认为自己越来越记不住东西放哪儿了吗？,基线 P7,9,0,response,choice,,,,,,,"[[""1"",""是"",null],[""2"",""否"",null]]",,SCD_Q9_9,越来越记不住物品放置处,default,3,answered,通过
+scd_q9,total,总分（0–9 分）,基线 P7,,1,derived,number,,0,9,1,,,,,SCD_Q9_TOTAL,SCD-Q9总分,default,3,answered,通过
+scenario,cognitive_1.severity,认知情景 · 张亮 / 您认为，张亮在集中注意力或记东西方面有没有困难？程度如何？,基线 P31,1,1,response,choice,,,,,,,"[[""1"",""None 没有"",null],[""2"",""Mild 轻微"",null],[""3"",""Moderate 中等"",null],[""4"",""Severe 严重"",null],[""5"",""Extreme 非常严重"",null]]",,SCENARIO_COG_1,张亮注意/记忆困难程度,default,1,answered,通过
+scenario,cognitive_3.severity,认知情景 · 刘军 / 您认为，在过去一个月内，刘军在集中注意力或记东西方面有没有困难？程度如何？,基线 P31,3,0,response,choice,,,,,,,"[[""1"",""None 没有"",null],[""2"",""Mild 轻微"",null],[""3"",""Moderate 中等"",null],[""4"",""Severe 严重"",null],[""5"",""Extreme 非常严重"",null]]",,SCENARIO_COG_3,刘军注意/记忆困难程度,default,1,answered,通过
+scenario,cognitive_4.severity,认知情景 · 李伟 / 您认为，李伟在集中注意力或记东西方面有没有困难？程度如何？,基线 P31,4,0,response,choice,,,,,,,"[[""1"",""None 没有"",null],[""2"",""Mild 轻微"",null],[""3"",""Moderate 中等"",null],[""4"",""Severe 严重"",null],[""5"",""Extreme 非常严重"",null]]",,SCENARIO_COG_4,李伟注意/记忆困难程度,default,1,answered,通过
+scenario,emotional_1.severity,情绪情景 · 唐静 / 您认为，在过去一个月内，她有没有感觉到悲伤、消沉或抑郁？程度如何？,基线 P32,1,1,response,choice,,,,,,,"[[""1"",""None 没有"",null],[""2"",""Mild 轻微"",null],[""3"",""Moderate 中等"",null],[""4"",""Severe 严重"",null],[""5"",""Extreme 非常严重"",null]]",,SCENARIO_MOOD_1,唐静悲伤/消沉/抑郁程度,default,1,answered,通过
+scenario,emotional_2.severity,情绪情景 · 李峰 / 您认为，在过去一个月内，他有没有感觉到悲伤、消沉或抑郁？程度如何？,基线 P32,2,0,response,choice,,,,,,,"[[""1"",""None 没有"",null],[""2"",""Mild 轻微"",null],[""3"",""Moderate 中等"",null],[""4"",""Severe 严重"",null],[""5"",""Extreme 非常严重"",null]]",,SCENARIO_MOOD_2,李峰悲伤/消沉/抑郁程度,default,1,answered,通过
+scenario,emotional_3.severity,情绪情景 · 郑波 / 您认为，在过去一个月内，他有没有感觉到悲伤、消沉或抑郁？程度如何？,基线 P32,3,0,response,choice,,,,,,,"[[""1"",""None 没有"",null],[""2"",""Mild 轻微"",null],[""3"",""Moderate 中等"",null],[""4"",""Severe 严重"",null],[""5"",""Extreme 非常严重"",null]]",,SCENARIO_MOOD_3,郑波悲伤/消沉/抑郁程度,default,1,answered,通过
+structured_interview,initial_memory,记忆力,基线 P8,,1,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,INTERVIEW_INITIAL_MEMORY,记忆力,default,2,answered,通过
+structured_interview,initial_language,语言 / 找词困难,基线 P8,,1,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,INTERVIEW_INITIAL_LANGUAGE,语言 / 找词困难,default,2,answered,通过
+structured_interview,initial_planning,组织能力 / 计划能力,基线 P8,,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,INTERVIEW_INITIAL_PLANNING,组织能力 / 计划能力,default,2,answered,通过
+structured_interview,initial_attention,注意力 / 专心,基线 P8,,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,INTERVIEW_INITIAL_ATTENTION,注意力 / 专心,default,2,answered,通过
+structured_interview,initial_other,其他认知功能方面,基线 P8,,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,INTERVIEW_INITIAL_OTHER,其他认知功能方面,default,2,answered,通过
+structured_interview,patient_memory.decline,记忆力 / 你是否觉得你的记性变差了？,基线 P8,1,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,INTERVIEW_PATIENT_MEMORY_DECLINE,记忆力 / 你是否觉得你的记性变差了？,default,2,answered,通过
+structured_interview,patient_memory.worry,记忆力 / 如果是，你是否会担心？,基线 P9,A,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,INTERVIEW_PATIENT_MEMORY_WORRY,记忆力 / 如果是，你是否会担心？,default,2,answered,通过
+structured_interview,patient_memory.onset,记忆力 / 如果是，你觉得什么时候情况变差的？,基线 P9,B,0,response,choice,,,,,,,"[[""1"",""近 6 个月内"",null],[""2"",""近 6 个月-2 年"",null],[""3"",""2-5 年"",null],[""4"",""超过 5 年"",null],[""5"",""不清楚"",null]]",,INTERVIEW_PATIENT_MEMORY_ONSET,记忆力 / 如果是，你觉得什么时候情况变差的？,default,2,answered,通过
+structured_interview,patient_memory.peers,记忆力 / 如果是，你是否觉得你这方面表现的比同龄人差？,基线 P9,C,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,INTERVIEW_PATIENT_MEMORY_PEERS,记忆力 / 如果是，你是否觉得你这方面表现的比同龄人差？,default,2,answered,通过
+structured_interview,patient_memory.consulted,记忆力 / 如果是，你是否因为这些问题去看过医生？或者你是否同你的医生谈过这个问题（在你来记忆门诊之前）？,基线 P9,D,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,INTERVIEW_PATIENT_MEMORY_CONSULTED,记忆力 / 如果是，你是否因为这些问题去看过医生？或者你是否同你的医生谈过这个问题（在你来记忆门诊之前）？,default,2,answered,通过
+structured_interview,patient_memory.months,记忆力 / 如果是，你第一次跟你的医生谈这些问题是什么时候？（月前 / NA）,基线 P9,E,0,response,number,月前,0,,0,,,,,INTERVIEW_PATIENT_MEMORY_MONTHS,记忆力 / 如果是，你第一次跟你的医生谈这些问题是什么时候？（月前 / NA）,default,2,answered,通过
+structured_interview,patient_language.decline,语言与找词 / 你是否比以前更频繁得寻找合适的词？,基线 P9,2,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,INTERVIEW_PATIENT_LANGUAGE_DECLINE,语言与找词 / 你是否比以前更频繁得寻找合适的词？,default,2,answered,通过
+structured_interview,patient_language.worry,语言与找词 / 如果是，你是否会担心？,基线 P9,A,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,INTERVIEW_PATIENT_LANGUAGE_WORRY,语言与找词 / 如果是，你是否会担心？,default,2,answered,通过
+structured_interview,patient_language.onset,语言与找词 / 如果是，你觉得什么时候情况变差的？,基线 P9,B,0,response,choice,,,,,,,"[[""1"",""近 6 个月内"",null],[""2"",""近 6 个月-2 年"",null],[""3"",""2-5 年"",null],[""4"",""超过 5 年"",null],[""5"",""不清楚"",null]]",,INTERVIEW_PATIENT_LANGUAGE_ONSET,语言与找词 / 如果是，你觉得什么时候情况变差的？,default,2,answered,通过
+structured_interview,patient_language.peers,语言与找词 / 如果是，你是否觉得你这方面表现的比同龄人差？,基线 P9,C,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,INTERVIEW_PATIENT_LANGUAGE_PEERS,语言与找词 / 如果是，你是否觉得你这方面表现的比同龄人差？,default,2,answered,通过
+structured_interview,patient_language.consulted,语言与找词 / 如果是，你是否因为这些问题去看过医生？或者你是否同你的医生谈过这个问题（在你来记忆门诊之前）？,基线 P9,D,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,INTERVIEW_PATIENT_LANGUAGE_CONSULTED,语言与找词 / 如果是，你是否因为这些问题去看过医生？或者你是否同你的医生谈过这个问题（在你来记忆门诊之前）？,default,2,answered,通过
+structured_interview,patient_language.months,语言与找词 / 如果是，你第一次跟你的医生谈这些问题是什么时候？（月前 / NA）,基线 P9,E,0,response,number,月前,0,,0,,,,,INTERVIEW_PATIENT_LANGUAGE_MONTHS,语言与找词 / 如果是，你第一次跟你的医生谈这些问题是什么时候？（月前 / NA）,default,2,na,通过
+structured_interview,patient_planning.decline,组织与计划 / 你是否感觉在做计划或有序地安排事情时越来越困难？,基线 P9,3,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,INTERVIEW_PATIENT_PLANNING_DECLINE,组织与计划 / 你是否感觉在做计划或有序地安排事情时越来越困难？,default,2,answered,通过
+structured_interview,patient_planning.worry,组织与计划 / 如果是，你是否会担心？,基线 P9,A,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,INTERVIEW_PATIENT_PLANNING_WORRY,组织与计划 / 如果是，你是否会担心？,default,2,answered,通过
+structured_interview,patient_planning.onset,组织与计划 / 如果是，你觉得什么时候情况变差的？,基线 P9,B,0,response,choice,,,,,,,"[[""1"",""近 6 个月内"",null],[""2"",""近 6 个月-2 年"",null],[""3"",""2-5 年"",null],[""4"",""超过 5 年"",null],[""5"",""不清楚"",null]]",,INTERVIEW_PATIENT_PLANNING_ONSET,组织与计划 / 如果是，你觉得什么时候情况变差的？,default,2,answered,通过
+structured_interview,patient_planning.peers,组织与计划 / 如果是，你是否觉得你这方面表现的比同龄人差？,基线 P9,C,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,INTERVIEW_PATIENT_PLANNING_PEERS,组织与计划 / 如果是，你是否觉得你这方面表现的比同龄人差？,default,2,answered,通过
+structured_interview,patient_planning.consulted,组织与计划 / 如果是，你是否因为这些问题去看过医生？或者你是否同你的医生谈过这个问题（在你来记忆门诊之前）？,基线 P9,D,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,INTERVIEW_PATIENT_PLANNING_CONSULTED,组织与计划 / 如果是，你是否因为这些问题去看过医生？或者你是否同你的医生谈过这个问题（在你来记忆门诊之前）？,default,2,answered,通过
+structured_interview,patient_planning.months,组织与计划 / 如果是，你第一次跟你的医生谈这些问题是什么时候？（月前 / NA）,基线 P9,E,0,response,number,月前,0,,0,,,,,INTERVIEW_PATIENT_PLANNING_MONTHS,组织与计划 / 如果是，你第一次跟你的医生谈这些问题是什么时候？（月前 / NA）,default,2,answered,通过
+structured_interview,patient_attention.decline,注意力 / 如果你不专心做一件事情是否比以前更容易犯错？,基线 P9,4,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,INTERVIEW_PATIENT_ATTENTION_DECLINE,注意力 / 如果你不专心做一件事情是否比以前更容易犯错？,default,2,answered,通过
+structured_interview,patient_attention.worry,注意力 / 如果是，你是否会担心？,基线 P9,A,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,INTERVIEW_PATIENT_ATTENTION_WORRY,注意力 / 如果是，你是否会担心？,default,2,answered,通过
+structured_interview,patient_attention.onset,注意力 / 如果是，你觉得什么时候情况变差的？,基线 P9,B,0,response,choice,,,,,,,"[[""1"",""近 6 个月内"",null],[""2"",""近 6 个月-2 年"",null],[""3"",""2-5 年"",null],[""4"",""超过 5 年"",null],[""5"",""不清楚"",null]]",,INTERVIEW_PATIENT_ATTENTION_ONSET,注意力 / 如果是，你觉得什么时候情况变差的？,default,2,answered,通过
+structured_interview,patient_attention.peers,注意力 / 如果是，你是否觉得你这方面表现的比同龄人差？,基线 P9,C,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,INTERVIEW_PATIENT_ATTENTION_PEERS,注意力 / 如果是，你是否觉得你这方面表现的比同龄人差？,default,2,answered,通过
+structured_interview,patient_attention.consulted,注意力 / 如果是，你是否因为这些问题去看过医生？或者你是否同你的医生谈过这个问题（在你来记忆门诊之前）？,基线 P9,D,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,INTERVIEW_PATIENT_ATTENTION_CONSULTED,注意力 / 如果是，你是否因为这些问题去看过医生？或者你是否同你的医生谈过这个问题（在你来记忆门诊之前）？,default,2,answered,通过
+structured_interview,patient_attention.months,注意力 / 如果是，你第一次跟你的医生谈这些问题是什么时候？（月前 / NA）,基线 P9,E,0,response,number,月前,0,,0,,,,,INTERVIEW_PATIENT_ATTENTION_MONTHS,注意力 / 如果是，你第一次跟你的医生谈这些问题是什么时候？（月前 / NA）,default,2,blank,通过
+structured_interview,patient_other.decline,其他认知功能 / 你是否意识到其他认知方面的问题？,基线 P9,5,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,INTERVIEW_PATIENT_OTHER_DECLINE,其他认知功能 / 你是否意识到其他认知方面的问题？,default,2,answered,通过
+structured_interview,patient_other.description,其他认知功能 / 它们是什么？,基线 P9,5,0,response,text,,,,,,,,,INTERVIEW_PATIENT_OTHER_DESCRIPTION,其他认知功能 / 它们是什么？,default,2,answered,通过
+structured_interview,patient_other.worry,其他认知功能 / 如果是，你是否会担心？,基线 P9,A,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,INTERVIEW_PATIENT_OTHER_WORRY,其他认知功能 / 如果是，你是否会担心？,default,2,answered,通过
+structured_interview,patient_other.onset,其他认知功能 / 如果是，你觉得什么时候情况变差的？,基线 P9,B,0,response,choice,,,,,,,"[[""1"",""近 6 个月内"",null],[""2"",""近 6 个月-2 年"",null],[""3"",""2-5 年"",null],[""4"",""超过 5 年"",null],[""5"",""不清楚"",null]]",,INTERVIEW_PATIENT_OTHER_ONSET,其他认知功能 / 如果是，你觉得什么时候情况变差的？,default,2,answered,通过
+structured_interview,patient_other.peers,其他认知功能 / 如果是，你是否觉得你这方面表现的比同龄人差？,基线 P9,C,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,INTERVIEW_PATIENT_OTHER_PEERS,其他认知功能 / 如果是，你是否觉得你这方面表现的比同龄人差？,default,2,answered,通过
+structured_interview,patient_other.consulted,其他认知功能 / 如果是，你是否因为这些问题去看过医生？或者你是否同你的医生谈过这个问题（在你来记忆门诊之前）？,基线 P9,D,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,INTERVIEW_PATIENT_OTHER_CONSULTED,其他认知功能 / 如果是，你是否因为这些问题去看过医生？或者你是否同你的医生谈过这个问题（在你来记忆门诊之前）？,default,2,answered,通过
+structured_interview,patient_other.months,其他认知功能 / 如果是，你第一次跟你的医生谈这些问题是什么时候？（月前 / NA）,基线 P9,E,0,response,number,月前,0,,0,,,,,INTERVIEW_PATIENT_OTHER_MONTHS,其他认知功能 / 如果是，你第一次跟你的医生谈这些问题是什么时候？（月前 / NA）,default,2,answered,通过
+structured_interview,informant_status,知情者状态,基线 P9,,0,response,choice,,,,,,,"[[""no_informant"",""无知情者"",null],[""informant_refused"",""受访者不希望知情者提供信息"",null]]",,INTERVIEW_INFORMANT_STATUS,知情者状态,default,1,answered,通过
+structured_interview,informant_relation,提供信息的知情者身份,基线 P9,,0,response,choice,,,,,,,"[[""spouse"",""配偶"",null],[""child"",""孩子"",null],[""sibling"",""兄弟姐妹"",null],[""friend"",""朋友"",null],[""other"",""其他"",null]]",,INTERVIEW_INFORMANT_RELATION,提供信息的知情者身份,default,1,answered,通过
+structured_interview,informant_relation_other,其他知情者身份,基线 P9,,0,response,text,,,,,,,,,INTERVIEW_INFORMANT_RELATION_OTHER,其他知情者身份,default,1,answered,通过
+structured_interview,informant_memory.decline,记忆力 / 你是否觉得受访者的记性变差了？,基线 P10,1,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,INTERVIEW_INFORMANT_MEMORY_DECLINE,记忆力 / 你是否觉得受访者的记性变差了？,default,1,answered,通过
+structured_interview,informant_memory.onset,记忆力 / 减退是从什么时候开始的？,基线 P10,A,0,response,choice,,,,,,,"[[""1"",""近 6 个月内"",null],[""2"",""6 个月-2 年前"",null],[""3"",""2-5 年内"",null],[""4"",""5 年前"",null],[""5"",""不清楚"",null]]",,INTERVIEW_INFORMANT_MEMORY_ONSET,记忆力 / 减退是从什么时候开始的？,default,1,answered,通过
+structured_interview,informant_language.decline,语言与找词 / 受访者是否比以前要找词困难？,基线 P10,2,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,INTERVIEW_INFORMANT_LANGUAGE_DECLINE,语言与找词 / 受访者是否比以前要找词困难？,default,1,answered,通过
+structured_interview,informant_language.onset,语言与找词 / 减退是从什么时候开始的？,基线 P10,A,0,response,choice,,,,,,,"[[""1"",""近 6 个月内"",null],[""2"",""6 个月-2 年前"",null],[""3"",""2-5 年内"",null],[""4"",""5 年前"",null],[""5"",""不清楚"",null]]",,INTERVIEW_INFORMANT_LANGUAGE_ONSET,语言与找词 / 减退是从什么时候开始的？,default,1,answered,通过
+structured_interview,informant_planning.decline,组织与计划 / 受访者是否越来越难做计划、有序安排事情？,基线 P10,3,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,INTERVIEW_INFORMANT_PLANNING_DECLINE,组织与计划 / 受访者是否越来越难做计划、有序安排事情？,default,1,answered,通过
+structured_interview,informant_planning.onset,组织与计划 / 减退是从什么时候开始的？,基线 P10,A,0,response,choice,,,,,,,"[[""1"",""近 6 个月内"",null],[""2"",""6 个月-2 年前"",null],[""3"",""2-5 年内"",null],[""4"",""5 年前"",null],[""5"",""不清楚"",null]]",,INTERVIEW_INFORMANT_PLANNING_ONSET,组织与计划 / 减退是从什么时候开始的？,default,1,answered,通过
+structured_interview,informant_attention.decline,注意力 / 如果受访者不专心做一件事情时是否比以前更容易犯错？,基线 P10,4,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,INTERVIEW_INFORMANT_ATTENTION_DECLINE,注意力 / 如果受访者不专心做一件事情时是否比以前更容易犯错？,default,1,answered,通过
+structured_interview,informant_attention.onset,注意力 / 减退是从什么时候开始的？,基线 P10,A,0,response,choice,,,,,,,"[[""1"",""近 6 个月内"",null],[""2"",""6 个月-2 年前"",null],[""3"",""2-5 年内"",null],[""4"",""5 年前"",null],[""5"",""不清楚"",null]]",,INTERVIEW_INFORMANT_ATTENTION_ONSET,注意力 / 减退是从什么时候开始的？,default,1,answered,通过
+structured_interview,informant_other.decline,其他认知功能 / 受访者在其他认知方面是否变差？,基线 P10,5,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,INTERVIEW_INFORMANT_OTHER_DECLINE,其他认知功能 / 受访者在其他认知方面是否变差？,default,1,answered,通过
+structured_interview,informant_other.description,其他认知功能 / 是哪些方面？,基线 P10,5,0,response,text,,,,,,,,,INTERVIEW_INFORMANT_OTHER_DESCRIPTION,其他认知功能 / 是哪些方面？,default,1,answered,通过
+structured_interview,informant_other.onset,其他认知功能 / 减退是从什么时候开始的？,基线 P10,A,0,response,choice,,,,,,,"[[""1"",""近 6 个月内"",null],[""2"",""6 个月-2 年前"",null],[""3"",""2-5 年内"",null],[""4"",""5 年前"",null],[""5"",""不清楚"",null]]",,INTERVIEW_INFORMANT_OTHER_ONSET,其他认知功能 / 减退是从什么时候开始的？,default,1,answered,通过
+structured_interview,informant_behavior.decline,行为与性格 / 受访者行为或性格是否有变化？,基线 P10,6,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,INTERVIEW_INFORMANT_BEHAVIOR_DECLINE,行为与性格 / 受访者行为或性格是否有变化？,default,1,answered,通过
+structured_interview,informant_behavior.onset,行为与性格 / 减退是从什么时候开始的？,基线 P10,A,0,response,choice,,,,,,,"[[""1"",""近 6 个月内"",null],[""2"",""6 个月-2 年前"",null],[""3"",""2-5 年内"",null],[""4"",""5 年前"",null],[""5"",""不清楚"",null]]",,INTERVIEW_INFORMANT_BEHAVIOR_ONSET,行为与性格 / 减退是从什么时候开始的？,default,1,answered,通过
+structured_interview,additional_cause,是否存在其他已知导致认知障碍的病因？,基线 P10,1,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,INTERVIEW_ADDITIONAL_CAUSE,是否存在其他已知导致认知障碍的病因？,default,2,answered,通过
+structured_interview,additional_fluctuation,认知表现是否存在明显波动？,基线 P10,2,0,response,choice,,,,,,,"[[""1"",""是"",null],[""0"",""否"",null]]",,INTERVIEW_ADDITIONAL_FLUCTUATION,认知表现是否存在明显波动？,default,2,answered,通过
+structured_interview,additional_onset,认知主诉的出现形式,基线 P10,3,0,response,choice,,,,,,,"[[""sudden"",""突然的"",null],[""unknown"",""不知道"",null],[""chronic"",""慢性的"",null]]",,INTERVIEW_ADDITIONAL_ONSET,认知主诉的出现形式,default,2,answered,通过
+structured_interview,additional_progress,认知损害的进展特点,基线 P10,4,0,response,choice,,,,,,,"[[""rapid"",""迅速"",null],[""unknown"",""不知道"",null],[""slow"",""缓慢"",null],[""stepwise"",""阶梯式"",null]]",,INTERVIEW_ADDITIONAL_PROGRESS,认知损害的进展特点,default,2,answered,通过

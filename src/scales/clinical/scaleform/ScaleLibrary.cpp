@@ -204,11 +204,11 @@ ScaleDefinition pastHistoryDefinition()
     definition.description = QStringLiteral("B1–B13 共 13 组、52 项；B1–B11 选“是”后展开对应子项。");
     definition.instructions = QStringLiteral(
         "按基线表逐题询问。B1–B11 选“是”时填写子项，选“否”时子项不适用。"
-        "年限与亲属人数填整数，血压按“收缩压/舒张压”原文录入。");
+        "年限与亲属人数填整数。血压按“收缩压/舒张压”填写，例如 120/80，单位为 mmHg。");
     definition.hasTotal = false;
     definition.scoreNote = QStringLiteral(
-        "本表为病史采集，不计总分。年限与亲属人数是数值题（落 answer_num），"
-        "血压与其他既往史是文本（落 answer_text）；B6 子项题号保留原表 CB.1–CB.3（定稿 D2）。");
+        "本表不计总分。年限与亲属人数按数值保存。提交时血压拆为收缩压和舒张压两个数值。"
+        "B6 子项题号保留原表 CB.1–CB.3（定稿 D2）。");
 
     const auto bpHint = QStringLiteral("收缩压/舒张压，mmHg；按报告原文录入，如 150/95");
 
@@ -422,7 +422,7 @@ ScaleDefinition personalHistoryDefinition()
         "C3 为可选的生活习惯题，选“是”时填写对应频率。");
     definition.hasTotal = false;
     definition.scoreNote = QStringLiteral(
-        "个人史为生活史采集，不计总分；年限与各类饮酒量为数值题（落 answer_num）。"
+        "个人史不计总分。年限与各类饮酒量按数值保存。"
         "C3.2.1 保留原表“从不”选项，与 C3.2=是 的冲突按定稿 D3 只给非阻断提示，不自动改写 C3.2。");
 
     ScaleSection c1;
