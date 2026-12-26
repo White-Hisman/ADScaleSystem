@@ -39,7 +39,7 @@
 - `gds15` 归 D 唯一负责（见 `docs/project-overview/分工.md` 第 3 节裁定 A-02），E 不再认领。
 - ESS 8 行映射口径（上一轮已答）：`internal_code` 用适配层语义键 `ess_q1_sitting_read` … `ess_q8_car_stopped`，`internal_label` 用中文题项，公共入库编码仍为 `situations[q1..q8].response`；公共字典无 `q_score/total` 独立字段，不得新增行；未实现字段留空并在 `note` 标「待实现」，不编造内部编码。
 - B 不参与 `internal_code` 回填，只依赖公共 `scale_code` / `field_code`。
-- **E 侧回填实测（`origin/E@3c98fd9` 起，最新 `b8dcd9d`）**：`field_mapping.csv` 共 943 行、E 侧 17 个编码 **683 行**（与此前报告的 684 不一致系统计口径误差，现以字典逐行核对的 683 为准）；已回填 `internal_code` 的仅 ESS 8 行，语义键与 `EssAnswerAdapter.cpp` 一致，其余 675 行 `internal_code` / `internal_label` 留空并在 `note` 统一标注「待实现：……」，与上述口径完全相符，A 予以确认。
+- **E 侧回填实测（最终状态，`origin/E@2dc4ecf`）**：`field_mapping.csv` 共 943 行、E 侧 17 个编码 **683 行**（与此前报告的 684 不一致系统计口径误差，现以字典逐行核对的 683 为准）。A 已按归一化行尾逐行复核 `2dc4ecf`：前 8 列骨架与发布包完全一致、D 侧 260 行全列（含 `note`）与统一基线一致、E 侧 683 行 `internal_code` / `internal_label` **全部非空**，`note` 中「待实现」标记 **0 行**。此前 `de7fd86` 中「E 侧 675 行待实现」属阶段性旧状态，自 `2dc4ecf` 起作废；E 侧最终以字段级语义键/公共 `field_code` 完成全量回填，A 予以确认并已快进合入统一基线。
 
 ---
 
@@ -119,10 +119,10 @@ B 可据此立即继续第六阶段查询统计页开发，无需等待 C/D/E。
 1. A：统一基线（本提交）推送 → 同步提交号；
 2. B：PR #18 按第五节条件复核合入；
 3. C：`SqlPatientService`（C-02）+ `IAssessmentService` 实现与注册（C-03）+ 注册顺序修复（C-01）；
-4. D / E：各自 260 / 683 行 `internal_code` / `internal_label` 回填与合并，A + C 复核 943 行总表；
+4. D / E：各自 260 / 683 行 `internal_code` / `internal_label` 回填与合并，A + C 复核 943 行总表（**已完成**：D 260 行、E 683 行全部回填，943 行总表在 `origin/E@2dc4ecf` 定稿并已由 A 快进合入）；
 5. B + C：查询统计页与 CSV 导出对齐；全组按第四节标准病例联调。
 
-**版本标签（执行结果）：** 第 1、2 项及 PR #16/#17、E-03 回填已合入，`origin/A` 与附注标签 `v0.6.0-phase6-rc1` 均已推送，共同指向 **`de7fd86`**；全量构建通过、12 套自测全绿。第 3 项（C 的真实服务实现）待 C 交付后合入，最终验收通过再打 `v0.6.0-phase6`。全员一律以 `de7fd86` / `v0.6.0-phase6-rc1` 为合并 base。
+**版本标签（执行结果）：** 第 1、2、4 项及 PR #16/#17、E-01/E-02/E-03 整改已依次合入，`origin/A` 已快进至 `origin/E@2dc4ecf`（包含 `de7fd86` / `v0.6.0-phase6-rc1` 全部历史）；A 侧本地复核全量构建通过、13 套自测全绿。第 3 项（C 的真实服务实现）待 C 交付后合入，最终验收通过再打 `v0.6.0-phase6`。全员以 `origin/A` 最新提交为合并 base，`v0.6.0-phase6-rc1`（`de7fd86`）作为已发布的历史基线标签保留不移动。
 
 ---
 
@@ -142,7 +142,7 @@ B 可据此立即继续第六阶段查询统计页开发，无需等待 C/D/E。
 | CO-25 ~ CO-28 | 全员 | 全部确认：有效 0 分 answered / 未采集不写行 / 明确缺失 NULL+状态 / NA 用 `option_code`；`field_code` 原样；演示数据虚构脱敏；943 行由 D/E 回填、B 不参与 |
 | CO-02、CO-11、CO-12、CO-14、CO-17 | C | 由 C 交付：提交号与四方法覆盖、删除语义、localCode 唯一性校验、注册顺序修复 |
 | CO-19 ~ CO-21 | D | 见第二节 D 260 行；按 GDS 归属裁定与统一病例交叉验证 |
-| CO-22、CO-23、CO-24 | E | 见 1.2 与第二节：以统一基线提交号参与联调；E 侧 683 行（ESS 8 行已回填、其余 675 行标「待实现」）；`ess_cases.json` 随统一基线走 |
+| CO-22、CO-23、CO-24 | E | 见 1.2、第二节与第九节：E-01 闭环、E 分支已合入统一基线；CO-23 的 17 个 `scale_code`（含 `handedness`、`logical_memory`）683 字段全部完成页面与映射；E 侧 683 行已全量回填、0 行「待实现」；`ess_cases.json` 随基线保留、`EssAnswerSelfTest` 9/9 |
 
 ---
 
@@ -150,5 +150,37 @@ B 可据此立即继续第六阶段查询统计页开发，无需等待 C/D/E。
 
 1. C-02 / C-03 的真实服务实现与注册（`SqlPatientService`、`IAssessmentService` 适配 `ScaleStore`）；
 2. B-01 已由 A 合入 `de7fd86`、PR #18 已附说明关闭，B 可直接基于 `v0.6.0-phase6-rc1` 继续查询统计页；
-3. D 侧 260 行已回填、E 侧 ESS 8 行已回填且 675 行已标「待实现」，943 行总表已在 `de7fd86` 中合成；E 侧其余 675 行待对应页面实现后补填语义键并清除「待实现」标记；
+3. 943 行总表已全量回填（D 260 + E 683，`origin/E@2dc4ecf` 定稿，0 行「待实现」）；余下仅 `occurrence_rule` 列文案修订与 `verify-sqlite.sql` 独立验收，见第九节；
 4. 目标部署环境 Qt SQL 插件 SQLite 版本的 STRICT / JSON 实测（验收清单 V-29）。
+
+---
+
+## 九、E 最终复核结论与 A/C 待确认事项裁定（2026-12-26）
+
+### 9.1 对 `origin/E@2dc4ecf` 的复核结论：**通过并已快进合入 `origin/A`**
+
+| 复核项 | 实测结果 | 结论 |
+| --- | --- | --- |
+| 基线关系 | `2dc4ecf` 的父提交之一为 `ff58536`（A 统一基线），对 A 为纯快进，无冲突、无历史改写 | ✅ |
+| clinical 代码 | 归一化行尾后 `src/scales/clinical/` 与统一基线**零差异**，未再删 D 的临床代码 | ✅ |
+| CMake | 仅增量追加 `ENeuropsychAdapterSelfTest`、`ENeuropsychIntegrationSelfTest` 两个目标，既有 C/D/B/E 目标全保留 | ✅ |
+| 映射表 | 943 行；前 8 列骨架与发布包一致；D 侧 260 行全列（含 `note`）与基线一致；E 侧 683 行 `internal_code` / `internal_label` 全部非空，「待实现」0 行 | ✅ |
+| 测试与数据 | `tests/data/ess_cases.json` 保留；`EssAnswerSelfTest` 9/9；E 侧 13 套自测全部退出码 0，新增 `ENeuropsychAdapterSelfTest`（207 项）、`ENeuropsychIntegrationSelfTest`（355 项） | ✅ |
+
+`de7fd86` 中「E 侧 675 行待实现」为阶段性旧状态，自本裁定起作废；E-01/E-02/E-03、CO-22/CO-23/CO-24 全部闭环。
+
+### 9.2 `occurrence_rule` 文案冲突：以《统一要求》§2.5 为准，由 C 统一修订文案
+
+- **冲突事实**：`field_mapping.csv` 中 348 个含方括号字段的 `occurrence_rule` 写「多实例：occurrence_key 取 1..n，无前导零」，与《AD量表统一结果数据库_统一要求》§2.5 第 101 行「普通结果写 `default`；重复结果自 `1` 起编号」及同节 VFT 示例「`animals[seconds_01_15].words` 的 `occurrence_key` 为 `default`」文字冲突。
+- **裁定**：实测 348 个方括号字段均为**枚举展开的具体实例**（如 `q1_r1[w01].recalled`、`animals[seconds_01_15].words`），方括号内的编号/时间段已属 `field_code` 本身；按 §2.3「每个 `(scale_code, field_code)` 仅定义一次」，字典中不存在同一 `field_code` 的多条重复结果，因此**全部 943 行的 `occurrence_key` 一律取 `default`**。E 侧写入按 `default` 实现是正确的，代码不改。
+- **执行归属**：该列为字典文案，由 **C** 统一将 348 行修订为「单实例：occurrence_key 取 default（方括号实例已属 `field_code`）」，其余 595 行不变；A 复核后再作为字典基线发布，不阻塞当前联调启动。
+
+### 9.3 `verify-sqlite.sql` 独立验收：由 C 提供脚本，A 复核后闭环 V-29
+
+- **核查事实**：仓库与 `origin/E@2dc4ecf` 均未随库提供 `verify-sqlite.sql`，发布包原文未入库，故独立连接验收的 `ISSUE_ROWS=0` 暂无法执行。
+- **裁定**：由 **C** 将发布包原文 `verify-sqlite.sql` 提交至 `scripts/verify-sqlite.sql`；若发布包无独立 SQL 脚本，则 C 按 `src/data/schema.sql` 与 `scale_schema.sql` 的约束补写等价验收脚本，至少覆盖外键完整性、`core=1` 采集约束、`answer_state` 与 `value` 一致性、`occurrence_key=default`、`revision` 乐观锁与作废级联。A 复核并在统一基线上独立连接复跑 `ISSUE_ROWS=0` 后闭环 V-29。
+- E 的 `ENeuropsychIntegrationSelfTest` 对 17 份答卷的提交、回读、更正与幂等检查作为补充证据，不替代发布包原文验收。
+
+### 9.4 本地扩展与自动评分口径
+
+字典未覆盖的 MoCA-B 单题计时、图片资源字段，以及 CDR/PSQI 等需确认公式的自动评分，本轮不新增公共字段，仍按公共字典由评定者录入；如确需入库，按统一指南 §2.6 走本地扩展表并由 A/C 另定口径。
