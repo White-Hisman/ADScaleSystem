@@ -111,8 +111,15 @@ public:
     QVector<ScaleResultRecord> listResults(const QString &hospitalId,
                                            const QString &responseId) const;
 
-    // 本地会话列表；scaleCode 非空时按量表编码过滤。
-    QVector<ScaleSessionRecord> listSessions(const QString &scaleCode = QString()) const;
+    // 本地会话列表。
+    // 五个过滤参数均为可选（带默认值，保持既有 listSessions() / listSessions(scaleCode)
+    // 调用源码兼容）：量表编码、脱敏患者标识、评估日期起止（含端点，YYYY-MM-DD）、
+    // 会话状态（draft / submitted / voided）。第六阶段由 IAssessmentService 一次性暴露。
+    QVector<ScaleSessionRecord> listSessions(const QString &scaleCode = QString(),
+                                             const QString &patientId = QString(),
+                                             const QString &dateFrom = QString(),
+                                             const QString &dateTo = QString(),
+                                             const QString &state = QString()) const;
 
 private:
     // 整批写入统一结果明细；会话主键以 session 为准回填到每条明细。

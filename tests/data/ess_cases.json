@@ -1,0 +1,100 @@
+{
+  "schema": "ess-cases/1",
+  "target": "src/scales/neuropsych/ess/EssPage",
+  "owner": "E",
+  "description": "第三阶段 E 交付物 3：ESS（SC16）测试数据。用例既是人工录入样例，也是评分与提交规则的断言口径。",
+  "notes": [
+    "answers 按 ess_q1..ess_q8 顺序；0/1/2/3 为有效答案，\"unfilled\" / \"na\" / \"not_examined\" 对应未填写 / 不适用 / 未查。",
+    "0 是有效答案，必须计入总分；未填写会阻止提交。",
+    "totalScore 只累加有效答案；validCount 为有效答案题数。",
+    "submitOk=false 时，errors 列出提交失败信息必须包含的关键字。"
+  ],
+  "fieldOrder": [
+    "ess_q1_sitting_read",
+    "ess_q2_watching_tv",
+    "ess_q3_sitting_public",
+    "ess_q4_car_passenger",
+    "ess_q5_lying_afternoon",
+    "ess_q6_sitting_talking",
+    "ess_q7_sitting_after_lunch",
+    "ess_q8_car_stopped"
+  ],
+  "cases": [
+    {
+      "id": "ESS-01",
+      "title": "典型记录：含 0 分与不适用",
+      "covers": [
+        "0 分计入总分",
+        "不适用不参与计分",
+        "可正常提交"
+      ],
+      "answers": [1, 2, 1, 0, 3, 1, 2, "na"],
+      "expect": {
+        "validCount": 7,
+        "totalScore": 10,
+        "submitOk": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "ESS-02",
+      "title": "全部选择 0 分",
+      "covers": [
+        "8 个 0 分均为有效答案，不是未填写",
+        "总分为 0 且允许提交"
+      ],
+      "answers": [0, 0, 0, 0, 0, 0, 0, 0],
+      "expect": {
+        "validCount": 8,
+        "totalScore": 0,
+        "submitOk": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "ESS-03",
+      "title": "含未查题项，总分达到重度参考区间",
+      "covers": [
+        "未查不参与计分但允许提交",
+        "总分仅由 7 个有效答案累加"
+      ],
+      "answers": [3, 3, 2, "not_examined", 2, 1, 3, 2],
+      "expect": {
+        "validCount": 7,
+        "totalScore": 16,
+        "submitOk": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "ESS-04",
+      "title": "存在未填写题项，拒绝提交",
+      "covers": [
+        "未填写逐题报错",
+        "校验失败时总分仍可按已答项预览"
+      ],
+      "answers": [1, 2, "unfilled", "unfilled", 0, 1, 2, 3],
+      "expect": {
+        "validCount": 6,
+        "totalScore": 9,
+        "submitOk": false,
+        "errors": ["第 3 题", "第 4 题"]
+      }
+    },
+    {
+      "id": "ESS-05",
+      "title": "全部不适用，拒绝提交",
+      "covers": [
+        "无有效答案时不能提交",
+        "不适用不产生总分"
+      ],
+      "answers": ["na", "na", "na", "na", "na", "na", "na", "na"],
+      "expect": {
+        "validCount": 0,
+        "totalScore": 0,
+        "submitOk": false,
+        "errors": ["至少需要 1 个有效答案"]
+      }
+    }
+  ]
+}

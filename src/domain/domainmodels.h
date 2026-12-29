@@ -4,6 +4,7 @@
 #include "common/apptypes.h"
 
 #include <QDate>
+#include <QDateTime>
 #include <QString>
 
 namespace ads {
@@ -27,6 +28,24 @@ struct PatientRecord
     QString name;
     QString gender;
     QDate birth;
+
+    // ---- 以下字段为患者管理界面所需（B-01 整改新增，均为可选）----
+    // C 的持久化实现按列填充即可；未赋值的字段在界面上按“未填写”呈现。
+    QString idCard;           // 身份证号
+    QString phone;            // 联系电话
+    QString education;        // 文化程度
+    QString occupation;       // 职业
+    QString address;          // 现住址
+    QString contactName;      // 联系人姓名
+    QString contactRelation;  // 与患者关系
+    QString contactPhone;     // 联系人电话
+    QString hospitalName;     // 所属医院显示名（可由医院表关联得到，留空时界面回退显示 hospitalId）
+    QString status = QStringLiteral("在访"); // 在访 / 已归档
+    QString note;             // 备注
+    QDate createdAt;          // 建档日期
+    QDateTime lastVisit;      // 最近一次随访时间
+    int scaleDone = 0;        // 已完成量表项数
+    int scaleTotal = 0;       // 计划量表项数
 };
 
 struct VisitRecord

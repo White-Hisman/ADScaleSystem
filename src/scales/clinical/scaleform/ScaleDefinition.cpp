@@ -52,6 +52,8 @@ bool ScaleItem::hasAnswer(const QVariantMap &answers) const
         return false;
 
     const QVariant value = answers.value(code);
+    if (value.typeId() == QMetaType::QVariantMap)
+        return false; // 明确缺失不计有效题数
     switch (type) {
     case ScaleItemType::SingleChoice:
     case ScaleItemType::MultiChoice:
@@ -139,6 +141,25 @@ QList<ScaleValidationIssue> ScaleDefinition::validate(const QVariantMap &answers
 {
     QList<ScaleValidationIssue> issues;
 
+    if (forSubmit && !coreItems.isEmpty()) {
+        bool found = false;
+        for (const auto &code : coreItems) {
+            const auto *item = findItem(code);
+            if (item && isItemVisible(*item, answers) && answers.contains(code)
+                && (item->hasAnswer(answers) || answers.value(code).typeId() == QMetaType::QVariantMap))
+                found = true;
+        }
+        if (!found) {
+            QStringList names;
+            for (const auto &code : coreItems) {
+                const auto *item = findItem(code);
+                if (item)
+                    names << (item->itemNo.isEmpty() ? item->text : item->itemNo);
+            }
+            issues.append({coreItems.first(), "至少记录一项核心字段的作答或明确缺失原因（"
+                                              + names.join("、") + "）。"});
+        }
+    }
     for (const ScaleSection &section : sections) {
         for (const ScaleItem &item : section.items) {
             if (!isItemVisible(item, answers))
@@ -151,7 +172,7 @@ QList<ScaleValidationIssue> ScaleDefinition::validate(const QVariantMap &answers
                                                : (item.type == ScaleItemType::Number
                                                       ? QStringLiteral("请填写")
                                                       : QStringLiteral("请选择"));
-                    issues.append({item.code, QStringLiteral("%1 %2").arg(item.itemNo, action)});
+                    issues.append({item.code, action + " " + (item.itemNo.isEmpty() ? item.text : item.itemNo)});
                 }
                 continue;
             }

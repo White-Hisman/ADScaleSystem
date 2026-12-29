@@ -187,6 +187,25 @@ CREATE TABLE IF NOT EXISTS t_scale_draft_result (
 
 CREATE INDEX IF NOT EXISTS idx_draft_response ON t_scale_draft_result(hospital_id, response_id);
 
+-- -----------------------------------------------------------------------------
+-- 8. 患者界面扩展表 t_patient_profile（第六阶段 C-02 整改新增）
+--    t_patient 已有姓名、证件、电话、学历、住址等列，但联系人、与患者关系、
+--    在访/已归档状态没有对应列。为不改动第三阶段已交付的基础表结构（避免
+--    ALTER TABLE 迁移），把这些界面必需字段放在本扩展表，按 patient_uuid 关联。
+--    统一库 patient_id 一律取 t_patient.patient_uuid（脱敏 UUID），不写自增整数。
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS t_patient_profile (
+    patient_uuid     TEXT    PRIMARY KEY,
+    contact_name     TEXT,                             -- 联系人姓名
+    contact_relation TEXT,                             -- 与患者关系
+    contact_phone    TEXT,                             -- 联系人电话
+    status           TEXT    NOT NULL DEFAULT '在访',   -- 在访 / 已归档
+    plan_scale_total INTEGER NOT NULL DEFAULT 0,       -- 计划量表项数（第六阶段用）
+    updated_at       TEXT    NOT NULL,
+    FOREIGN KEY (patient_uuid) REFERENCES t_patient(patient_uuid) ON DELETE CASCADE
+);
+
+
 -- =============================================================================
 -- 初始化通用字典数据（与数据字典文档第四节保持一致）
 -- 使用 INSERT OR IGNORE：脚本每次启动都会执行，重复插入被唯一约束静默忽略。

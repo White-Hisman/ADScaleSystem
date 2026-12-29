@@ -1,0 +1,208 @@
+B-01 整改回归输出（2026-12-24，Release x64，Qt 6.5.3 msvc2019_64）
+
+=== ADScalePatientServiceTest（新增，服务层用例） ===
+== 字段映射 ==
+PASS  演示记录 24 条
+PASS  映射：病历号取 localCode
+PASS  映射：姓名
+PASS  映射：性别
+PASS  映射：出生日期
+PASS  映射：身份证
+PASS  映射：电话
+PASS  映射：文化程度
+PASS  映射：职业
+PASS  映射：现住址
+PASS  映射：联系人
+PASS  映射：与患者关系
+PASS  映射：联系人电话
+PASS  映射：医院显示名优先于医院 ID
+PASS  映射：建档日期
+PASS  映射：状态
+PASS  映射：最近随访时间
+PASS  映射：量表完成度
+PASS  往返：字段无损
+== 未接入服务 ==
+PASS  未接入：isAvailable 为 false
+PASS  未接入：读取返回空集合
+PASS  未接入：count 为 0
+PASS  未接入：给出可展示的提示
+PASS  未接入：新增返回失败
+PASS  未接入：失败原因透传
+== 读取通路 ==
+PASS  已接入：isAvailable 为 true
+PASS  读取：24 条患者
+PASS  读取：在访 20 条
+PASS  读取：按病历号取到 李秀英
+PASS  读取：带出全局 ID
+PASS  读取：自动计算年龄 > 0
+PASS  读取：不存在的病历号返回空
+PASS  读取：contains 命中
+PASS  编号：下一号 AD2026-0025
+== 写入通路 ==
+PASS  新增：返回成功
+PASS  新增：服务内 25 条
+PASS  新增：自动分配病历号 AD2026-0025
+PASS  新增：文化程度写入服务
+PASS  新增：联系人关系写入服务
+PASS  新增：服务生成全局 ID
+PASS  编辑：返回成功
+PASS  编辑：姓名已更新
+PASS  编辑：状态已更新
+PASS  编辑：全局 ID 未变
+PASS  删除：返回成功
+PASS  删除：回到 24 条
+PASS  删除：记录已不存在
+PASS  删除：不存在的病历号返回失败
+PASS  删除：失败原因含病历号
+== 查询过滤 ==
+PASS  查询：无条件命中 24 条
+PASS  查询：已归档 4 条
+PASS  查询：女性 12 条
+PASS  查询：病历号命中 1 条
+PASS  查询：姓名命中 1 条
+PASS  查询：电话命中 1 条
+PASS  查询：建档区间命中 3 条
+PASS  查询：80 岁及以上命中数 > 0
+== 失败传播 ==
+PASS  失败：新增返回 false
+PASS  失败：服务原因透传到界面
+PASS  失败：lastError 与错误一致
+PASS  兼容：旧实现可直接接入
+PASS  兼容：未实现 update 时返回失败
+PASS  兼容：update 失败提示含“未实现”
+PASS  兼容：未实现 remove 时返回失败
+PASS  兼容：remove 失败提示含“未实现”
+
+合计 65 项，通过 65 项，失败 0 项
+
+=== ADScaleRulesTest（验收要求） ===
+== 姓名 ==
+PASS  姓名：空值报错
+PASS  姓名：单字报错
+PASS  姓名：两字通过
+PASS  姓名：含数字报错
+PASS  姓名：21 字报错
+PASS  姓名：20 字通过
+== 性别 ==
+PASS  性别：未选报错
+PASS  性别：已选通过
+== 出生日期 ==
+PASS  出生日期：未来日期报错
+PASS  出生日期：1900 年报错
+PASS  出生日期：1960 年通过
+PASS  出生日期：非法值报错
+== 身份证 ==
+PASS  身份证：空值通过
+PASS  身份证：17 位报错
+PASS  身份证：18 位数字通过
+PASS  身份证：末位 X 通过
+PASS  身份证：末位小写 x 通过
+PASS  身份证：末位字母报错
+== 联系电话 ==
+PASS  电话：空值报错
+PASS  电话：手机 11 位通过
+PASS  电话：手机 10 位报错
+PASS  电话：座机带横线通过
+PASS  电话：座机无横线通过
+PASS  电话：非 1 开头报错
+== 联系人 ==
+PASS  联系人：有姓名未选关系报错
+PASS  联系人：有姓名已选关系通过
+PASS  联系人：有电话无姓名报错
+PASS  联系人：均空通过
+PASS  联系人电话：有姓名缺电话报错
+PASS  联系人电话：格式错误报错
+PASS  联系人电话：格式正确通过
+PASS  联系人电话：无姓名时跳过
+== 建档日期 ==
+PASS  建档日期：未来报错
+PASS  建档日期：今天通过
+PASS  建档日期：过去通过
+== 服务适配层（IPatientService） ==
+PASS  适配层：已接入服务
+PASS  仓库：种子共 24 条
+PASS  仓库：在访 20 条
+PASS  查询：无条件命中 24 条
+PASS  查询：已归档命中 4 条
+PASS  查询：女性命中 12 条
+PASS  查询：病历号精确命中 1 条
+PASS  查询：姓名命中 1 条
+PASS  查询：建档区间 2026-01-01~02-01 命中 3 条
+PASS  查询：80 岁及以上命中数 > 0
+== 新增与脱敏 ==
+PASS  仓库：新增后 25 条
+PASS  仓库：新增自动生成编号 AD2026-0025
+PASS  仓库：编辑后姓名已更新
+PASS  脱敏：姓名 张伟 -> 张*
+PASS  脱敏：电话 138****8000
+PASS  脱敏：身份证前 3 后 4
+PASS  年龄：出生 70 年前算得 70 岁
+PASS  完成度：3/6 为 0.5
+PASS  分页：24 条按每页 10 条分 3 页
+
+合计 54 项，通过 54 项，失败 0 项
+
+=== ADScaleUiTest（验收要求） ===
+== 患者列表 ==
+PASS  列表页渲染 10 行
+PASS  首行病历号为 AD2026-0001
+PASS  首行姓名已脱敏为 张*
+PASS  分页器存在且停在第 1 页
+== 分页 ==
+PASS  点「下一页」进入第 2 页
+PASS  第 2 页首行为 AD2026-0011
+PASS  点两次进入第 3 页
+PASS  末页「下一页」禁用
+PASS  末页只剩 4 行
+PASS  回到第 1 页
+== 列表筛选 ==
+PASS  列表搜索框存在
+PASS  按姓名「张伟」筛出 1 行
+PASS  点「重置」恢复 10 行
+== 选中与编辑 ==
+PASS  未选中时「编辑选中」禁用
+PASS  选中后「编辑选中」可用
+PASS  进入编辑页
+PASS  编辑页带出姓名 张伟
+PASS  点「取消」返回列表
+== 新增与校验 ==
+PASS  进入新增页
+PASS  空表单保存被拦截并给出错误汇总
+PASS  错误汇总计数为 3 项
+PASS  取消后回到列表
+== 进入详情 ==
+  诊断: 行矩形=0,0 130x36 viewport=1158x588 currentRow=0
+PASS  双击行切到详情页（索引 3）
+PASS  双击行进入患者详情
+PASS  详情页「返回列表」可用
+== 患者查询 ==
+PASS  侧栏导航存在
+PASS  导航切到患者查询
+PASS  统计卡 4 个
+PASS  命中人数为 24
+PASS  在访 20 人
+PASS  按病历号查询命中 1 行
+PASS  查询结果姓名脱敏为 李**
+PASS  导航切回患者管理
+== 服务通路与删除 ==
+PASS  窗口已接入患者数据服务
+PASS  未接入服务时给出明确提示
+PASS  未接入服务时 hasPatientService 为 false
+PASS  未接入服务时列表为空
+PASS  详情页有「删除患者」按钮
+PASS  首次点击进入确认态
+PASS  确认态下尚未删除，仍停留详情页
+PASS  二次点击后退回列表
+PASS  删除后服务内剩 23 位患者
+PASS  删除后首行变为 AD2026-0002
+
+合计 43 项，通过 43 项，失败 0 项
+
+=== 其余回归 ===
+ADScaleFormsTest: 合计 103 项：通过 103，失败 0
+ADScaleFormsUiTest exit=0
+ScaleStoreSelfTest: 全部通过，退出码 0。
+ScaleFormSelfTest exit=0
+GeneralInfoSelfTest exit=0
+DbSelfTest: 全部通过，退出码 0。
+EssAnswerSelfTest: 合计 9 例：通过 9 例，失败 0 例

@@ -5,7 +5,7 @@
 
 #include <QWidget>
 
-class PatientStore;
+class PatientServiceAdapter;
 class Pager;
 
 class QCheckBox;
@@ -20,7 +20,7 @@ class PatientListPage : public QWidget
     Q_OBJECT
 
 public:
-    explicit PatientListPage(PatientStore *store, QWidget *parent = nullptr);
+    explicit PatientListPage(PatientServiceAdapter *store, QWidget *parent = nullptr);
 
     void refresh();
 
@@ -36,7 +36,7 @@ private:
     void openSelected();
     QString selectedCode() const;
 
-    PatientStore *m_store = nullptr;
+    PatientServiceAdapter *m_repo = nullptr;
     QLineEdit *m_keyword = nullptr;
     QComboBox *m_gender = nullptr;
     QComboBox *m_status = nullptr;

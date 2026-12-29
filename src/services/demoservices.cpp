@@ -1,5 +1,7 @@
 #include "demoservices.h"
 
+#include "demopatients.h"
+
 #include <QUuid>
 
 namespace ads {
@@ -133,15 +135,10 @@ ServiceResult DemoVisitService::removeVisit(const QString &uuid)
 
 DemoPatientService::DemoPatientService(QObject *parent)
     : IPatientService(parent)
+    , m_items(demoPatientRecords())
 {
-    PatientRecord patient;
-    patient.uuid = kDemoPatientUuid;
-    patient.hospitalId = kDemoHospitalId;
-    patient.localCode = QStringLiteral("AD2026-0001");
-    patient.name = QStringLiteral("示例患者（虚构）");
-    patient.gender = QStringLiteral("女");
-    patient.birth = QDate(1950, 6, 1);
-    m_items.append(patient);
+    // 演示数据由 demopatients.cpp 统一生成，全部虚构、已脱敏。
+    // 真实环境由 C 注册 SqlPatientService 覆盖本实现。
 }
 
 QVector<PatientRecord> DemoPatientService::listPatients() const
@@ -160,6 +157,28 @@ ServiceResult DemoPatientService::addPatient(const PatientRecord &patient)
     }
     m_items.append(record);
     return ServiceResult::success(record.uuid, QStringLiteral("已添加患者"));
+}
+
+ServiceResult DemoPatientService::updatePatient(const PatientRecord &patient)
+{
+    for (int i = 0; i < m_items.size(); ++i) {
+        if (m_items.at(i).uuid == patient.uuid && !patient.uuid.isEmpty()) {
+            m_items[i] = patient;
+            return ServiceResult::success(patient.uuid, QStringLiteral("已更新患者"));
+        }
+    }
+    return ServiceResult::failure(QStringLiteral("未找到要更新的患者"));
+}
+
+ServiceResult DemoPatientService::removePatient(const QString &uuid)
+{
+    for (int i = 0; i < m_items.size(); ++i) {
+        if (m_items.at(i).uuid == uuid) {
+            m_items.removeAt(i);
+            return ServiceResult::success(uuid, QStringLiteral("已删除患者"));
+        }
+    }
+    return ServiceResult::failure(QStringLiteral("未找到要删除的患者"));
 }
 
 } // namespace ads

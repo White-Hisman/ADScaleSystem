@@ -1,7 +1,7 @@
 #include "PatientFormPage.h"
 
 #include "PatientRules.h"
-#include "PatientStore.h"
+#include "PatientServiceAdapter.h"
 #include "ui/theme/Theme.h"
 #include "ui/widgets/CommonWidgets.h"
 
@@ -23,9 +23,9 @@ const QString HospitalShinan = QStringLiteral("市南院区");
 
 }
 
-PatientFormPage::PatientFormPage(PatientStore *store, QWidget *parent)
+PatientFormPage::PatientFormPage(PatientServiceAdapter *store, QWidget *parent)
     : QWidget(parent)
-    , m_store(store)
+    , m_repo(store)
 {
     buildUi();
 }
@@ -260,7 +260,7 @@ void PatientFormPage::startCreate()
     m_code.clear();
     m_header->setTitle(QStringLiteral("新增患者"));
     m_header->setSubtitle(QStringLiteral("带 * 的字段为必填项"));
-    m_codeValue->setText(QStringLiteral("保存后自动生成，当前预分配 %1").arg(m_store->nextCode()));
+    m_codeValue->setText(QStringLiteral("保存后自动生成，当前预分配 %1").arg(m_repo->nextCode()));
 
     m_name->clear();
     m_gender->setCurrentIndex(0);
@@ -284,9 +284,15 @@ void PatientFormPage::startCreate()
 
 void PatientFormPage::startEdit(const QString &code)
 {
-    const Patient value = m_store->get(code);
-    if (value.code.isEmpty())
+    const Patient value = m_repo->get(code);
+    if (value.code.isEmpty()) {
+        m_summary->setText(QStringLiteral("未找到病历号为 %1 的患者：%2")
+                               .arg(code, m_repo->lastError().isEmpty()
+                                              ? QStringLiteral("请刷新列表后重试")
+                                              : m_repo->lastError()));
+        m_summary->setVisible(true);
         return;
+    }
 
     m_editMode = true;
     m_code = value.code;
@@ -335,7 +341,7 @@ void PatientFormPage::loadFrom(const Patient &value)
 Patient PatientFormPage::collect() const
 {
     Patient value;
-    value.code = m_editMode ? m_code : m_store->nextCode();
+    value.code = m_editMode ? m_code : m_repo->nextCode();
     value.name = m_name->text().trimmed();
     value.gender = m_gender->currentIndex() > 0 ? m_gender->currentText() : QString();
     value.birth = m_birth->date();
@@ -353,7 +359,8 @@ Patient PatientFormPage::collect() const
     value.note = m_note->toPlainText().trimmed();
 
     if (m_editMode) {
-        const Patient origin = m_store->get(m_code);
+        const Patient origin = m_repo->get(m_code);
+        value.uuid = origin.uuid;
         value.scaleDone = origin.scaleDone;
         value.scaleTotal = origin.scaleTotal;
         value.lastVisit = origin.lastVisit;
@@ -420,11 +427,16 @@ void PatientFormPage::submit()
         return;
 
     Patient value = collect();
+    QString error;
 
-    if (m_editMode)
-        m_store->update(value);
-    else
-        m_store->add(value);
+    // 新增与编辑都写入患者数据服务（真实环境为 C 的数据库实现）。
+    const bool ok = m_editMode ? m_repo->update(value, &error) : m_repo->add(value, &error);
+    if (!ok) {
+        m_summary->setText(QStringLiteral("保存失败：%1").arg(
+            error.isEmpty() ? QStringLiteral("患者数据服务未响应") : error));
+        m_summary->setVisible(true);
+        return;
+    }
 
     emit saved(value.code);
 }

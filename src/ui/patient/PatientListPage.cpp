@@ -1,6 +1,6 @@
 #include "PatientListPage.h"
 
-#include "PatientStore.h"
+#include "PatientServiceAdapter.h"
 #include "ui/widgets/CommonWidgets.h"
 
 #include <QCheckBox>
@@ -14,9 +14,9 @@
 #include <QTableWidget>
 #include <QVBoxLayout>
 
-PatientListPage::PatientListPage(PatientStore *store, QWidget *parent)
+PatientListPage::PatientListPage(PatientServiceAdapter *store, QWidget *parent)
     : QWidget(parent)
-    , m_store(store)
+    , m_repo(store)
 {
     buildUi();
     refresh();
@@ -138,8 +138,8 @@ void PatientListPage::buildUi()
 
 void PatientListPage::refresh()
 {
-    const int total = m_store->count();
-    const int active = m_store->activeCount();
+    const int total = m_repo->count();
+    const int active = m_repo->activeCount();
     if (m_subtitle)
         m_subtitle->setText(QStringLiteral("共 %1 位患者 · 在访 %2 位 · 已归档 %3 位")
                                 .arg(total).arg(active).arg(total - active));
@@ -154,7 +154,7 @@ void PatientListPage::applyFilter()
     condition.gender = m_gender->currentText();
     condition.status = m_status->currentText();
 
-    m_filtered = m_store->query(condition);
+    m_filtered = m_repo->query(condition);
     m_page = 1;
     m_pager->setTotal(m_filtered.size(), PatientPageSize);
     fillTable();

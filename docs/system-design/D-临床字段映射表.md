@@ -1,32 +1,344 @@
-# D-临床字段映射表
+# D 临床字段映射表
 
-> 阶段：第三阶段（临床字段映射与一般资料页面）
-> 负责：D
-> 输入：`docs/system-design/D-临床字段设计.md`（第二阶段字段字典，共 199 个字段编码）、C 的 `phase3-implementation/01_第三阶段_schema.sql` 与 `01b_第四阶段预留_schema_scale.sql`
-> 第 0–5 节保留本地数据模型设计，供 C 对接。公共结果层以发布包 v1.0.0 的 `fields.csv` 和 [统一接入指南](../requirements/AD量表统一结果数据库_统一要求.md) 为准。
+## 第五阶段统一结果库 v1.0.0
 
-## 第四阶段交付与集成边界
+[公共字典](../../resources/dict/fields.csv)定义类型、用途、选项和单位。[映射表](../../resources/dict/field_mapping.csv)的 `internal_code` 与 `internal_label` 提供 D 侧编码和名称。程序从 Qt 资源读取两份文件，按公共量表编码和完整字段路径关联。[整改测试记录](../phase_report/D_Phase5_Report.md)列出复现步骤。
 
-运行 `ADScaleSystem`，进入「临床资料与量表」，从患者与随访列表选择记录。新增随访后点「刷新随访」。列表取自 `IPatientService` 和 `IVisitService`，当前主程序注册演示服务，只使用虚构资料。独立的 `ScaleFormDemo` 仅演示 SCD-Q9。
+**数量核对**　发布包和仓库的 943 行字典一致。按清单指明的 9 个编码筛选，D 实际负责 260 行，其中 21 行为核心字段。清单中 304 行与字典相差 44 行。其余 17 个编码合计 683 行，本次保留原值，待 A 复核分工统计。
 
-- 六张表共用保存草稿、重新加载、提交和只读回看流程。切换前可取消以保留未保存的输入。草稿允许缺题，提交检查适用必填项和录入者。评分项全部完成后才显示总分，零分有效，不给出自动诊断。
-- 本地演示记录位于 Qt 的 `AppLocalDataLocation/clinical-demo-v1/`。每份 JSON 由医院、患者 UUID、随访 UUID、内部量表编码及评定序号定位。使用文件锁及原子替换保存。记录包含版本、答案提供者、录入者、评定者、创建与更新时间、提交状态和时间。重启后，服务返回相同标识时可继续加载。
-- HAMD 的「评定一」「评定二」各自保存、提交和锁定。HAMD、HAMA 提交须填写评定者。SCD-Q9 固定由患者提供答案，可由他人录入。GDS 页面由 E 负责。
-- 当前主程序尚未提供 `IAssessmentService`。本机提交仅供演示，JSON 不是统一库导入文件。第五阶段由 C 接入正式事务写入，D 核对完整路径。请勿将本地记录、构建目录或数据库发布包加入 Git。
+| 公共量表 | 页面内部编码 | 字段数 | 核心字段 |
+| --- | --- | ---: | --- |
+| `baseline_profile` | `GENERAL / PAST_HISTORY / PERSONAL_HISTORY` | 94 | `a1`、`a2` |
+| `exam_diagnosis` | `EXAM_DIAGNOSIS` | 27 | `g1`、`g2`、`j` |
+| `present_illness` | `PRESENT_ILLNESS` | 3 | `chief_complaint`、`cognitive_manifestations`、`bpsd` |
+| `structured_interview` | `STRUCTURED_INTERVIEW` | 56 | `initial_memory`、`initial_language` |
+| `gds15` | `GDS` | 31 | `q1`、`q1_score`、`total` |
+| `hamd17` | `HAMD` | 18 | `score_01`、`total` |
+| `hama14` | `HAMA` | 15 | `score_01`、`total` |
+| `scd_q9` | `SCD_Q9` | 10 | `q1`、`total` |
+| `scenario` | `SCENARIO` | 6 | `cognitive_1.severity`、`emotional_1.severity` |
 
-### 六个页面与公共字段
+### 答卷与状态
 
-| 页面 | 本地编码 | 公共量表 | 转换要点 |
-| --- | --- | --- | --- |
-| 一般资料 | `GENERAL` | `baseline_profile` | 职业 5 才取 `a7_other`。同住人员本地 9 单选互斥，转换为 `a9_2` 的 `["6"]`、`answered`，`option_code` 为空。姓名、证件、联系方式与签署信息留在本地。 |
-| 既往史 | `PAST_HISTORY` | `baseline_profile` | B2.2、B2.4 本地按收缩压/舒张压录入，分别拆为 `b2_2.systolic`、`b2_2.diastolic` 和 `b2_4.systolic`、`b2_4.diastolic`，单位 mmHg。CB.1–3 对应 `b6_1`–`b6_3`，B12 选有时可填 `b12_details`。 |
-| 个人史 | `PERSONAL_HISTORY` | `baseline_profile` | C2.1 红酒、白酒、啤酒依次对应 `c2_1_wine`、`c2_1_spirit`、`c2_1_beer`。戒烟、戒酒年限按父题递归显示。 |
-| SCD-Q9 | `SCD_Q9` | `scd_q9` | `q1`–`q9` 为选项字符串。第 4、5、7 题“偶尔”计 0.5。数值 `total` 为 0–9。 |
-| HAMD | `HAMD` | `hamd17` | `score_01`–`score_17` 为数字。第 4、5、6、12、13、14、16、17 题上限 2，其余上限 4。`total` 为 0–52。 |
-| HAMA | `HAMA` | `hama14` | `score_01`–`score_14` 每题 0–4 分。末项保留原题号 F.14。`total` 为 0–56。 |
+- 同一医院、患者、随访、公共量表和评定序号生成稳定答卷标识。HAMD 两份评定独立保存。评估日期取随访日期，预计随访时间另存 `exam_diagnosis.k_date`。
+- 基线三页共用一份答卷。各页可单独保存草稿，保存时保留另外两页。先保存既往史和个人史，回一般资料校验并提交整份基线。每份生效答卷须有至少一行核心字段。
+- 优先使用 `IAssessmentService`，未注册时使用 C 的 `ScaleStore`。草稿只写本地扩展表，提交后写统一结果表并只读。姓名、证件、住址、电话、微信、签署信息、填写者和评定者仅保留在本地会话。自由文本须事先脱敏。
+- 未采集和隐藏题不写明细。有效零写 `answered`。明确缺失用对应公共状态及 SQL NULL。G1–G6 选“未查”写 `not_checked` 和选项码 `3`。访谈月数可区分 0、明确留白、NA 与未采集。知情者提供信息时只写身份与观察，选择无知情者或拒绝提供时只写相应的 `informant_status` 选项，清空隐藏追问。
+- A9.2 本地 9 转为互斥数组 `["6"]`，状态为 `answered`。血压一次录入，拆成收缩压和舒张压两个数字，故下表两对血压编码各出现两次。
+- GDS 原答按字典存字符串 1 或 0。第 1、5、7、11、13 题答否计 1 分，其余题答是计 1 分。每题得分和总分单独写入。SCD-Q9 第 4、5、7 题保留 0.5 分。诊断由医生填写，程序只记录选择。
+- 历史设计的 `HISTORY_CURRENT` 没有同义公共字段。现病史页按字典分别采集主诉、认知表现和精神行为症状。原表情景题认知部分保留 1、3、4 题号。
 
-前三页是同一份基线资料的分区。接入时需按同一随访汇总，避免分区保存互相覆盖。隐藏或未采集的值不写入公共明细。已填数字 0 保留为 `answered`，明确缺失按字典单独转换。
+### 逐字段映射
 
+#### `baseline_profile` · 基线资料（封面、一般资料、既往史、个人史）
+
+| 内部编码 | 中文字段 | 公共字段路径 | 用途 | 类型 | 单位 | core |
+| --- | --- | --- | --- | --- | --- | ---: |
+| `GENERAL_START_DATE` | 开始日期 | `start_date` | response | date | — | 0 |
+| `GENERAL_DIAGNOSIS` | 诊断 | `cover_diagnosis` | clinical | text | — | 0 |
+| `GENERAL_REMARK` | 备注 | `cover_note` | response | text | — | 0 |
+| `GENERAL_A1_GENDER` | 性别 | `a1` | response | choice | — | 1 |
+| `GENERAL_A2_AGE` | 年龄 | `a2` | response | number | 岁 | 1 |
+| `GENERAL_A3_BIRTH_DATE` | 出生日期 | `a3` | response | date | — | 0 |
+| `GENERAL_A4_HEIGHT` | 身高 | `a4` | response | number | cm | 0 |
+| `GENERAL_A5_WEIGHT` | 体重 | `a5` | response | number | kg | 0 |
+| `GENERAL_A6_EDUCATION_YEARS` | 受教育年限 | `a6` | response | number | 年 | 0 |
+| `GENERAL_A7_OCCUPATION` | 职业 | `a7` | response | choice | — | 0 |
+| `GENERAL_A7_OTHER` | 其他职业 | `a7_other` | response | text | — | 0 |
+| `GENERAL_A7_1_OCCUPATION_TYPE` | 工作性质 | `a7_1` | response | choice | — | 0 |
+| `GENERAL_A8_MARITAL` | 婚姻状况 | `a8` | response | choice | — | 0 |
+| `GENERAL_A9_1_LIVING` | 近一年居住安排 | `a9_1` | response | choice | — | 0 |
+| `GENERAL_A9_2_CORESIDENTS` | 同住人员 | `a9_2` | response | choices | — | 0 |
+| `GENERAL_A9_3_SIBLINGS` | 是否有健在兄弟姐妹 | `a9_3` | response | choice | — | 0 |
+| `GENERAL_A9_4_FRIENDS` | 可获支持的密切朋友数 | `a9_4` | response | choice | — | 0 |
+| `GENERAL_A9_5_NEIGHBORS` | 与邻居关系 | `a9_5` | response | choice | — | 0 |
+| `GENERAL_A10_CASE_SOURCE` | 病例来源 | `a10` | response | choice | — | 0 |
+| `PAST_B1_CVD` | 脑血管病史 | `b1` | response | choice | — | 0 |
+| `PAST_B1_1_CVD_YEARS` | 脑血管病患病年限 | `b1_1` | response | number | 年 | 0 |
+| `PAST_B1_2_CVD_TYPE` | 脑血管病类型 | `b1_2` | response | choice | — | 0 |
+| `PAST_B1_3_CVD_MED` | 脑血管病规律服药 | `b1_3` | response | choice | — | 0 |
+| `PAST_B1_4_CVD_STABLE` | 脑血管病情稳定 | `b1_4` | response | choice | — | 0 |
+| `PAST_B1_5_CVD_ACUTE_COG` | 脑血管病致急性认知障碍 | `b1_5` | response | choice | — | 0 |
+| `PAST_B2_HTN` | 高血压史 | `b2` | response | choice | — | 0 |
+| `PAST_B2_1_HTN_YEARS` | 高血压年限 | `b2_1` | response | number | 年 | 0 |
+| `PAST_B2_2_MAX_BP` | 最高血压 / 收缩压 | `b2_2.systolic` | response | number | mmHg | 0 |
+| `PAST_B2_2_MAX_BP` | 最高血压 / 舒张压 | `b2_2.diastolic` | response | number | mmHg | 0 |
+| `PAST_B2_3_HTN_MED` | 高血压规律服药 | `b2_3` | response | choice | — | 0 |
+| `PAST_B2_4_USUAL_BP` | 平素血压水平 / 收缩压 | `b2_4.systolic` | response | number | mmHg | 0 |
+| `PAST_B2_4_USUAL_BP` | 平素血压水平 / 舒张压 | `b2_4.diastolic` | response | number | mmHg | 0 |
+| `PAST_B2_5_HTN_STABLE` | 血压稳定 | `b2_5` | response | choice | — | 0 |
+| `PAST_B3_DIABETES` | 糖尿病史 | `b3` | response | choice | — | 0 |
+| `PAST_B3_1_DIAB_YEARS` | 糖尿病年限 | `b3_1` | response | number | 年 | 0 |
+| `PAST_B3_2_DIAB_MED` | 糖尿病规律服药 | `b3_2` | response | choice | — | 0 |
+| `PAST_B3_3_DIAB_STABLE` | 血糖稳定 | `b3_3` | response | choice | — | 0 |
+| `PAST_B4_CAD` | 冠心病史 | `b4` | response | choice | — | 0 |
+| `PAST_B4_1_CAD_YEARS` | 冠心病年限 | `b4_1` | response | number | 年 | 0 |
+| `PAST_B4_2_CAD_MED` | 冠心病规律服药 | `b4_2` | response | choice | — | 0 |
+| `PAST_B4_3_CAD_STABLE` | 冠心病稳定 | `b4_3` | response | choice | — | 0 |
+| `PAST_B4_4_HEART_FAILURE` | 心功能不全 | `b4_4` | response | choice | — | 0 |
+| `PAST_B5_HYPERLIPID` | 高脂血症史 | `b5` | response | choice | — | 0 |
+| `PAST_B5_1_HYPERLIPID_YEARS` | 高脂血症年限 | `b5_1` | response | number | 年 | 0 |
+| `PAST_B5_2_HYPERLIPID_MED` | 高脂血症规律服药 | `b5_2` | response | choice | — | 0 |
+| `PAST_B5_3_HYPERLIPID_STABLE` | 高脂血症稳定 | `b5_3` | response | choice | — | 0 |
+| `PAST_B6_ANEMIA` | 贫血史 | `b6` | response | choice | — | 0 |
+| `PAST_B6_1_ANEMIA_YEARS` | 贫血年限 | `b6_1` | response | number | 年 | 0 |
+| `PAST_B6_2_ANEMIA_MED` | 贫血规律服药 | `b6_2` | response | choice | — | 0 |
+| `PAST_B6_3_ANEMIA_STABLE` | 贫血稳定 | `b6_3` | response | choice | — | 0 |
+| `PAST_B7_CO` | CO中毒史 | `b7` | response | choice | — | 0 |
+| `PAST_B7_1_CO_YEARS` | CO中毒年限 | `b7_1` | response | number | 年 | 0 |
+| `PAST_B7_2_CO_ACUTE_COG` | CO中毒致急性认知障碍 | `b7_2` | response | choice | — | 0 |
+| `PAST_B7_3_CO_WORSEN_COG` | CO中毒加重原认知障碍 | `b7_3` | response | choice | — | 0 |
+| `PAST_B8_ANESTHESIA` | 手术全麻史 | `b8` | response | choice | — | 0 |
+| `PAST_B8_1_ANESTHESIA_YEARS` | 手术全麻年限 | `b8_1` | response | number | 年 | 0 |
+| `PAST_B8_2_ANESTHESIA_ACUTE_COG` | 全麻致急性认知障碍 | `b8_2` | response | choice | — | 0 |
+| `PAST_B8_3_ANESTHESIA_WORSEN_COG` | 全麻加重原认知障碍 | `b8_3` | response | choice | — | 0 |
+| `PAST_B9_THYROID` | 甲状腺功能异常史 | `b9` | response | choice | — | 0 |
+| `PAST_B9_1_THYROID_YEARS` | 甲状腺异常年限 | `b9_1` | response | number | 年 | 0 |
+| `PAST_B9_2_THYROID_MED` | 甲状腺异常规律服药 | `b9_2` | response | choice | — | 0 |
+| `PAST_B9_3_THYROID_ACUTE_COG` | 甲状腺异常致急性认知障碍 | `b9_3` | response | choice | — | 0 |
+| `PAST_B9_4_THYROID_WORSEN_COG` | 甲状腺异常加重认知障碍 | `b9_4` | response | choice | — | 0 |
+| `PAST_B10_HEAD_INJURY` | 脑外伤史 | `b10` | response | choice | — | 0 |
+| `PAST_B10_1_HEAD_INJURY_YEARS` | 脑外伤年限 | `b10_1` | response | number | 年 | 0 |
+| `PAST_B10_2_HEAD_INJURY_ACUTE_COG` | 脑外伤致急性认知障碍 | `b10_2` | response | choice | — | 0 |
+| `PAST_B10_3_HEAD_INJURY_WORSEN_COG` | 脑外伤加重认知障碍 | `b10_3` | response | choice | — | 0 |
+| `PAST_B11_DEMENTIA_FH` | 痴呆家族史 | `b11` | response | choice | — | 0 |
+| `PAST_B11_1_FIRST_DEGREE_COUNT` | 患病一级亲属数 | `b11_1` | response | number | 人 | 0 |
+| `PAST_B11_2_SECOND_DEGREE_COUNT` | 患病二级亲属数 | `b11_2` | response | number | 人 | 0 |
+| `PAST_B12_MRI_CONTRA` | 是否有MRI禁忌 | `b12` | response | choice | — | 0 |
+| `PAST_B12_DETAILS` | 不能做 MRI 的情况说明 | `b12_details` | response | text | — | 0 |
+| `PAST_B13_OTHER` | 其他既往史 | `b13` | response | text | — | 0 |
+| `PERSONAL_C1_SMOKING` | 吸烟史 | `c1` | response | choice | — | 0 |
+| `PERSONAL_C1_1_SMOKING_YEARS` | 吸烟年限 | `c1_1` | response | number | 年 | 0 |
+| `PERSONAL_C1_2_CIGARETTES_DAY` | 每日吸烟量 | `c1_2` | response | number | 支/d | 0 |
+| `PERSONAL_C1_3_QUIT_SMOKING` | 是否已戒烟 | `c1_3` | response | choice | — | 0 |
+| `PERSONAL_C1_4_QUIT_SMOKING_YEARS` | 戒烟年限 | `c1_4` | response | number | 年 | 0 |
+| `PERSONAL_C2_ALCOHOL_HISTORY` | 饮酒史 | `c2` | response | choice | — | 0 |
+| `PERSONAL_C2_1_RED_WINE` | 红酒日饮酒量 | `c2_1_wine` | response | number | 两/日 | 0 |
+| `PERSONAL_C2_1_BAIJIU` | 白酒日饮酒量 | `c2_1_spirit` | response | number | 两/日 | 0 |
+| `PERSONAL_C2_1_BEER` | 啤酒日饮酒量 | `c2_1_beer` | response | number | 瓶/日 | 0 |
+| `PERSONAL_C2_2_ALCOHOL_YEARS` | 饮酒年限 | `c2_2` | response | number | 年 | 0 |
+| `PERSONAL_C2_3_QUIT_ALCOHOL` | 是否已戒酒 | `c2_3` | response | choice | — | 0 |
+| `PERSONAL_C2_3_1_QUIT_ALCOHOL_YEARS` | 戒酒年限 | `c2_3_1` | response | number | 年 | 0 |
+| `PERSONAL_C3_1_DIET` | 饮食偏好 | `c3_1` | response | choice | — | 0 |
+| `PERSONAL_C3_2_DRINKS` | 平时是否饮酒 | `c3_2` | response | choice | — | 0 |
+| `PERSONAL_C3_2_1_DRINK_FREQ` | 平时饮酒频率 | `c3_2_freq` | response | choice | — | 0 |
+| `PERSONAL_C3_3_TEA` | 平时是否喝茶 | `c3_3` | response | choice | — | 0 |
+| `PERSONAL_C3_3_1_TEA_FREQ` | 喝茶频率 | `c3_3_freq` | response | choice | — | 0 |
+| `PERSONAL_C3_4_COFFEE` | 平时是否喝咖啡 | `c3_4` | response | choice | — | 0 |
+| `PERSONAL_C3_4_1_COFFEE_FREQ` | 喝咖啡频率 | `c3_4_freq` | response | choice | — | 0 |
+| `PERSONAL_C3_5_FISH` | 平时是否吃鱼 | `c3_5` | response | choice | — | 0 |
+| `PERSONAL_C3_5_1_FISH_FREQ` | 吃鱼频率 | `c3_5_freq` | response | choice | — | 0 |
+
+#### `exam_diagnosis` · 检查、诊断与随访
+
+| 内部编码 | 中文字段 | 公共字段路径 | 用途 | 类型 | 单位 | core |
+| --- | --- | --- | --- | --- | --- | ---: |
+| `LAB_G1_SYPHILIS` | 梅毒抗体阳性 | `g1` | clinical | choice | — | 1 |
+| `LAB_G2_HCY` | 同型半胱氨酸异常 | `g2` | clinical | choice | — | 1 |
+| `LAB_G3_FOLATE` | 叶酸缺乏 | `g3` | clinical | choice | — | 0 |
+| `LAB_G4_B12` | 血清维生素B12降低 | `g4` | clinical | choice | — | 0 |
+| `LAB_G5_THYROID` | 甲状腺激素异常 | `g5` | clinical | choice | — | 0 |
+| `LAB_G6_HEMOGLOBIN` | 血红蛋白低下 | `g6` | clinical | choice | — | 0 |
+| `BIO_I1_MRI_DONE` | 是否做临床序列MRI | `i1` | clinical | choice | — | 0 |
+| `BIO_I1_1_HIPPOCAMPAL_ATROPHY` | 是否海马萎缩 | `i1_1` | clinical | choice | — | 0 |
+| `BIO_I1_1_2_HIPPOCAMPAL_GRADE` | 海马萎缩程度 | `i1_1_2` | clinical | choice | — | 0 |
+| `BIO_I1_1_3_HIPPOCAMPAL_SIDE` | 海马萎缩较重侧 | `i1_1_3` | clinical | choice | — | 0 |
+| `BIO_I1_2_2_FRONTOTEMPORAL` | 是否额颞叶萎缩 | `i1_2_2` | clinical | choice | — | 0 |
+| `BIO_I1_2_2_1_ASYMMETRIC` | 额颞叶是否非对称萎缩 | `i1_2_2_1` | clinical | choice | — | 0 |
+| `BIO_I1_2_2_2_STEPPED` | 是否阶梯性萎缩 | `i1_2_2_2` | clinical | choice | — | 0 |
+| `BIO_I1_2_3_OTHER_ATROPHY` | 是否其他部位萎缩 | `i1_2_3` | clinical | choice | — | 0 |
+| `BIO_I1_2_3_OTHER_SITE` | 其他萎缩部位 | `i1_2_3_location` | clinical | text | — | 0 |
+| `BIO_I2_ABETA_PET_DONE` | 是否做Aβ-PET | `i2` | clinical | choice | — | 0 |
+| `BIO_I2_ABETA_PET_ABNORMAL` | Aβ-PET是否异常 | `i2_result` | clinical | choice | — | 0 |
+| `BIO_I3_TAU_PET_DONE` | 是否做tau-PET | `i3` | clinical | choice | — | 0 |
+| `BIO_I3_TAU_PET_ABNORMAL` | tau-PET是否异常 | `i3_result` | clinical | choice | — | 0 |
+| `BIO_I4_CSF_DONE` | 是否做脑脊液Aβ与Tau检查 | `i4` | clinical | choice | — | 0 |
+| `BIO_I5_URINE_DONE` | 是否做AD相关尿检查 | `i5` | clinical | choice | — | 0 |
+| `BIO_I6_APOE_DONE` | 是否做APOE ε4检查 | `i6` | clinical | choice | — | 0 |
+| `BIO_I6_APOE_RESULT` | APOE ε4检查结果 | `i6_result` | clinical | text | — | 0 |
+| `BIO_PLASMA_AD_DONE` | 是否做血浆AD标记物检查 | `plasma` | clinical | choice | — | 0 |
+| `BIO_PLASMA_AD_RESULT` | 血浆AD标记物结果 | `plasma_result` | clinical | text | — | 0 |
+| `DIAGNOSIS_J` | 诊断 | `j` | diagnosis | choice | — | 1 |
+| `FOLLOWUP_K_DATE` | 预计随访时间 | `k_date` | follow_up | date | — | 0 |
+
+#### `present_illness` · 现病史
+
+| 内部编码 | 中文字段 | 公共字段路径 | 用途 | 类型 | 单位 | core |
+| --- | --- | --- | --- | --- | --- | ---: |
+| `HISTORY_CHIEF_COMPLAINT` | 主诉 | `chief_complaint` | response | text | — | 1 |
+| `HISTORY_COG_EXAMPLE` | 认知障碍表现举例 | `cognitive_manifestations` | response | text | — | 1 |
+| `HISTORY_BPSD` | 痴呆精神行为症状 | `bpsd` | response | text | — | 1 |
+
+#### `structured_interview` · 主观认知下降结构性问卷
+
+| 内部编码 | 中文字段 | 公共字段路径 | 用途 | 类型 | 单位 | core |
+| --- | --- | --- | --- | --- | --- | ---: |
+| `INTERVIEW_INITIAL_MEMORY` | 记忆力 | `initial_memory` | response | choice | — | 1 |
+| `INTERVIEW_INITIAL_LANGUAGE` | 语言 / 找词困难 | `initial_language` | response | choice | — | 1 |
+| `INTERVIEW_INITIAL_PLANNING` | 组织能力 / 计划能力 | `initial_planning` | response | choice | — | 0 |
+| `INTERVIEW_INITIAL_ATTENTION` | 注意力 / 专心 | `initial_attention` | response | choice | — | 0 |
+| `INTERVIEW_INITIAL_OTHER` | 其他认知功能方面 | `initial_other` | response | choice | — | 0 |
+| `INTERVIEW_PATIENT_MEMORY_DECLINE` | 记忆力 / 你是否觉得你的记性变差了？ | `patient_memory.decline` | response | choice | — | 0 |
+| `INTERVIEW_PATIENT_MEMORY_WORRY` | 记忆力 / 如果是，你是否会担心？ | `patient_memory.worry` | response | choice | — | 0 |
+| `INTERVIEW_PATIENT_MEMORY_ONSET` | 记忆力 / 如果是，你觉得什么时候情况变差的？ | `patient_memory.onset` | response | choice | — | 0 |
+| `INTERVIEW_PATIENT_MEMORY_PEERS` | 记忆力 / 如果是，你是否觉得你这方面表现的比同龄人差？ | `patient_memory.peers` | response | choice | — | 0 |
+| `INTERVIEW_PATIENT_MEMORY_CONSULTED` | 记忆力 / 如果是，你是否因为这些问题去看过医生？或者你是否同你的医生谈过这个问题（在你来记忆门诊之前）？ | `patient_memory.consulted` | response | choice | — | 0 |
+| `INTERVIEW_PATIENT_MEMORY_MONTHS` | 记忆力 / 如果是，你第一次跟你的医生谈这些问题是什么时候？（月前 / NA） | `patient_memory.months` | response | number | 月前 | 0 |
+| `INTERVIEW_PATIENT_LANGUAGE_DECLINE` | 语言与找词 / 你是否比以前更频繁得寻找合适的词？ | `patient_language.decline` | response | choice | — | 0 |
+| `INTERVIEW_PATIENT_LANGUAGE_WORRY` | 语言与找词 / 如果是，你是否会担心？ | `patient_language.worry` | response | choice | — | 0 |
+| `INTERVIEW_PATIENT_LANGUAGE_ONSET` | 语言与找词 / 如果是，你觉得什么时候情况变差的？ | `patient_language.onset` | response | choice | — | 0 |
+| `INTERVIEW_PATIENT_LANGUAGE_PEERS` | 语言与找词 / 如果是，你是否觉得你这方面表现的比同龄人差？ | `patient_language.peers` | response | choice | — | 0 |
+| `INTERVIEW_PATIENT_LANGUAGE_CONSULTED` | 语言与找词 / 如果是，你是否因为这些问题去看过医生？或者你是否同你的医生谈过这个问题（在你来记忆门诊之前）？ | `patient_language.consulted` | response | choice | — | 0 |
+| `INTERVIEW_PATIENT_LANGUAGE_MONTHS` | 语言与找词 / 如果是，你第一次跟你的医生谈这些问题是什么时候？（月前 / NA） | `patient_language.months` | response | number | 月前 | 0 |
+| `INTERVIEW_PATIENT_PLANNING_DECLINE` | 组织与计划 / 你是否感觉在做计划或有序地安排事情时越来越困难？ | `patient_planning.decline` | response | choice | — | 0 |
+| `INTERVIEW_PATIENT_PLANNING_WORRY` | 组织与计划 / 如果是，你是否会担心？ | `patient_planning.worry` | response | choice | — | 0 |
+| `INTERVIEW_PATIENT_PLANNING_ONSET` | 组织与计划 / 如果是，你觉得什么时候情况变差的？ | `patient_planning.onset` | response | choice | — | 0 |
+| `INTERVIEW_PATIENT_PLANNING_PEERS` | 组织与计划 / 如果是，你是否觉得你这方面表现的比同龄人差？ | `patient_planning.peers` | response | choice | — | 0 |
+| `INTERVIEW_PATIENT_PLANNING_CONSULTED` | 组织与计划 / 如果是，你是否因为这些问题去看过医生？或者你是否同你的医生谈过这个问题（在你来记忆门诊之前）？ | `patient_planning.consulted` | response | choice | — | 0 |
+| `INTERVIEW_PATIENT_PLANNING_MONTHS` | 组织与计划 / 如果是，你第一次跟你的医生谈这些问题是什么时候？（月前 / NA） | `patient_planning.months` | response | number | 月前 | 0 |
+| `INTERVIEW_PATIENT_ATTENTION_DECLINE` | 注意力 / 如果你不专心做一件事情是否比以前更容易犯错？ | `patient_attention.decline` | response | choice | — | 0 |
+| `INTERVIEW_PATIENT_ATTENTION_WORRY` | 注意力 / 如果是，你是否会担心？ | `patient_attention.worry` | response | choice | — | 0 |
+| `INTERVIEW_PATIENT_ATTENTION_ONSET` | 注意力 / 如果是，你觉得什么时候情况变差的？ | `patient_attention.onset` | response | choice | — | 0 |
+| `INTERVIEW_PATIENT_ATTENTION_PEERS` | 注意力 / 如果是，你是否觉得你这方面表现的比同龄人差？ | `patient_attention.peers` | response | choice | — | 0 |
+| `INTERVIEW_PATIENT_ATTENTION_CONSULTED` | 注意力 / 如果是，你是否因为这些问题去看过医生？或者你是否同你的医生谈过这个问题（在你来记忆门诊之前）？ | `patient_attention.consulted` | response | choice | — | 0 |
+| `INTERVIEW_PATIENT_ATTENTION_MONTHS` | 注意力 / 如果是，你第一次跟你的医生谈这些问题是什么时候？（月前 / NA） | `patient_attention.months` | response | number | 月前 | 0 |
+| `INTERVIEW_PATIENT_OTHER_DECLINE` | 其他认知功能 / 你是否意识到其他认知方面的问题？ | `patient_other.decline` | response | choice | — | 0 |
+| `INTERVIEW_PATIENT_OTHER_DESCRIPTION` | 其他认知功能 / 它们是什么？ | `patient_other.description` | response | text | — | 0 |
+| `INTERVIEW_PATIENT_OTHER_WORRY` | 其他认知功能 / 如果是，你是否会担心？ | `patient_other.worry` | response | choice | — | 0 |
+| `INTERVIEW_PATIENT_OTHER_ONSET` | 其他认知功能 / 如果是，你觉得什么时候情况变差的？ | `patient_other.onset` | response | choice | — | 0 |
+| `INTERVIEW_PATIENT_OTHER_PEERS` | 其他认知功能 / 如果是，你是否觉得你这方面表现的比同龄人差？ | `patient_other.peers` | response | choice | — | 0 |
+| `INTERVIEW_PATIENT_OTHER_CONSULTED` | 其他认知功能 / 如果是，你是否因为这些问题去看过医生？或者你是否同你的医生谈过这个问题（在你来记忆门诊之前）？ | `patient_other.consulted` | response | choice | — | 0 |
+| `INTERVIEW_PATIENT_OTHER_MONTHS` | 其他认知功能 / 如果是，你第一次跟你的医生谈这些问题是什么时候？（月前 / NA） | `patient_other.months` | response | number | 月前 | 0 |
+| `INTERVIEW_INFORMANT_STATUS` | 知情者状态 | `informant_status` | response | choice | — | 0 |
+| `INTERVIEW_INFORMANT_RELATION` | 提供信息的知情者身份 | `informant_relation` | response | choice | — | 0 |
+| `INTERVIEW_INFORMANT_RELATION_OTHER` | 其他知情者身份 | `informant_relation_other` | response | text | — | 0 |
+| `INTERVIEW_INFORMANT_MEMORY_DECLINE` | 记忆力 / 你是否觉得受访者的记性变差了？ | `informant_memory.decline` | response | choice | — | 0 |
+| `INTERVIEW_INFORMANT_MEMORY_ONSET` | 记忆力 / 减退是从什么时候开始的？ | `informant_memory.onset` | response | choice | — | 0 |
+| `INTERVIEW_INFORMANT_LANGUAGE_DECLINE` | 语言与找词 / 受访者是否比以前要找词困难？ | `informant_language.decline` | response | choice | — | 0 |
+| `INTERVIEW_INFORMANT_LANGUAGE_ONSET` | 语言与找词 / 减退是从什么时候开始的？ | `informant_language.onset` | response | choice | — | 0 |
+| `INTERVIEW_INFORMANT_PLANNING_DECLINE` | 组织与计划 / 受访者是否越来越难做计划、有序安排事情？ | `informant_planning.decline` | response | choice | — | 0 |
+| `INTERVIEW_INFORMANT_PLANNING_ONSET` | 组织与计划 / 减退是从什么时候开始的？ | `informant_planning.onset` | response | choice | — | 0 |
+| `INTERVIEW_INFORMANT_ATTENTION_DECLINE` | 注意力 / 如果受访者不专心做一件事情时是否比以前更容易犯错？ | `informant_attention.decline` | response | choice | — | 0 |
+| `INTERVIEW_INFORMANT_ATTENTION_ONSET` | 注意力 / 减退是从什么时候开始的？ | `informant_attention.onset` | response | choice | — | 0 |
+| `INTERVIEW_INFORMANT_OTHER_DECLINE` | 其他认知功能 / 受访者在其他认知方面是否变差？ | `informant_other.decline` | response | choice | — | 0 |
+| `INTERVIEW_INFORMANT_OTHER_DESCRIPTION` | 其他认知功能 / 是哪些方面？ | `informant_other.description` | response | text | — | 0 |
+| `INTERVIEW_INFORMANT_OTHER_ONSET` | 其他认知功能 / 减退是从什么时候开始的？ | `informant_other.onset` | response | choice | — | 0 |
+| `INTERVIEW_INFORMANT_BEHAVIOR_DECLINE` | 行为与性格 / 受访者行为或性格是否有变化？ | `informant_behavior.decline` | response | choice | — | 0 |
+| `INTERVIEW_INFORMANT_BEHAVIOR_ONSET` | 行为与性格 / 减退是从什么时候开始的？ | `informant_behavior.onset` | response | choice | — | 0 |
+| `INTERVIEW_ADDITIONAL_CAUSE` | 是否存在其他已知导致认知障碍的病因？ | `additional_cause` | response | choice | — | 0 |
+| `INTERVIEW_ADDITIONAL_FLUCTUATION` | 认知表现是否存在明显波动？ | `additional_fluctuation` | response | choice | — | 0 |
+| `INTERVIEW_ADDITIONAL_ONSET` | 认知主诉的出现形式 | `additional_onset` | response | choice | — | 0 |
+| `INTERVIEW_ADDITIONAL_PROGRESS` | 认知损害的进展特点 | `additional_progress` | response | choice | — | 0 |
+
+#### `gds15` · 老年抑郁量表 15 项
+
+| 内部编码 | 中文字段 | 公共字段路径 | 用途 | 类型 | 单位 | core |
+| --- | --- | --- | --- | --- | --- | ---: |
+| `GDS_1` | 生活基本满意 | `q1` | response | choice | — | 1 |
+| `GDS_2` | 放弃许多爱好与兴趣 | `q2` | response | choice | — | 0 |
+| `GDS_3` | 觉得生活空虚 | `q3` | response | choice | — | 0 |
+| `GDS_4` | 感到厌倦 | `q4` | response | choice | — | 0 |
+| `GDS_5` | 大部分时间精力充沛 | `q5` | response | choice | — | 0 |
+| `GDS_6` | 害怕有不幸的事发生 | `q6` | response | choice | — | 0 |
+| `GDS_7` | 大部分时间感到幸福 | `q7` | response | choice | — | 0 |
+| `GDS_8` | 经常感到孤立无援 | `q8` | response | choice | — | 0 |
+| `GDS_9` | 宁愿在家而不做新鲜事 | `q9` | response | choice | — | 0 |
+| `GDS_10` | 记忆力比以前差 | `q10` | response | choice | — | 0 |
+| `GDS_11` | 现在活着很开心 | `q11` | response | choice | — | 0 |
+| `GDS_12` | 觉得这样活着毫无意义 | `q12` | response | choice | — | 0 |
+| `GDS_13` | 觉得生活充满活力 | `q13` | response | choice | — | 0 |
+| `GDS_14` | 觉得处境毫无希望 | `q14` | response | choice | — | 0 |
+| `GDS_15` | 觉得大多数人比自己强得多 | `q15` | response | choice | — | 0 |
+| `GDS_1_SCORE` | 你对你的生活基本满意吗？ · 评分 | `q1_score` | derived | number | — | 1 |
+| `GDS_2_SCORE` | 你是否已经放弃了许多爱好与兴趣 · 评分 | `q2_score` | derived | number | — | 0 |
+| `GDS_3_SCORE` | 你是否觉得生活空虚？ · 评分 | `q3_score` | derived | number | — | 0 |
+| `GDS_4_SCORE` | 你是否感到厌倦？ · 评分 | `q4_score` | derived | number | — | 0 |
+| `GDS_5_SCORE` | 你是否大部分时间精力充沛？ · 评分 | `q5_score` | derived | number | — | 0 |
+| `GDS_6_SCORE` | 你是否害怕会有不幸的事落到你头上？ · 评分 | `q6_score` | derived | number | — | 0 |
+| `GDS_7_SCORE` | 你是否大部分时间感到幸福？ · 评分 | `q7_score` | derived | number | — | 0 |
+| `GDS_8_SCORE` | 你是否经常感到孤立无援？ · 评分 | `q8_score` | derived | number | — | 0 |
+| `GDS_9_SCORE` | 你是否愿意呆在家里而不愿去室外做些新鲜事？ · 评分 | `q9_score` | derived | number | — | 0 |
+| `GDS_10_SCORE` | 你是否觉得记忆力比以前差？ · 评分 | `q10_score` | derived | number | — | 0 |
+| `GDS_11_SCORE` | 你觉得现在活着很开心吗？ · 评分 | `q11_score` | derived | number | — | 0 |
+| `GDS_12_SCORE` | 你是否觉得像现在这样活着毫无意义？ · 评分 | `q12_score` | derived | number | — | 0 |
+| `GDS_13_SCORE` | 你觉得生活充满活力吗？ · 评分 | `q13_score` | derived | number | — | 0 |
+| `GDS_14_SCORE` | 你是否觉得你的处境已毫无希望？ · 评分 | `q14_score` | derived | number | — | 0 |
+| `GDS_15_SCORE` | 你是否觉得大多数人比你强得多？ · 评分 | `q15_score` | derived | number | — | 0 |
+| `GDS_TOTAL` | GDS总分 | `total` | derived | number | — | 1 |
+
+#### `hamd17` · 汉密尔顿抑郁量表 17 项（HAMD）
+
+| 内部编码 | 中文字段 | 公共字段路径 | 用途 | 类型 | 单位 | core |
+| --- | --- | --- | --- | --- | --- | ---: |
+| `HAMD_1` | 忧郁情绪评分 | `score_01` | rating | number | — | 1 |
+| `HAMD_2` | 有罪感评分 | `score_02` | rating | number | — | 0 |
+| `HAMD_3` | 自杀评分 | `score_03` | rating | number | — | 0 |
+| `HAMD_4` | 入睡困难评分 | `score_04` | rating | number | — | 0 |
+| `HAMD_5` | 睡眠不深评分 | `score_05` | rating | number | — | 0 |
+| `HAMD_6` | 早醒评分 | `score_06` | rating | number | — | 0 |
+| `HAMD_7` | 工作和兴趣评分 | `score_07` | rating | number | — | 0 |
+| `HAMD_8` | 阻滞评分 | `score_08` | rating | number | — | 0 |
+| `HAMD_9` | 激越评分 | `score_09` | rating | number | — | 0 |
+| `HAMD_10` | 精神性焦虑评分 | `score_10` | rating | number | — | 0 |
+| `HAMD_11` | 躯体性焦虑评分 | `score_11` | rating | number | — | 0 |
+| `HAMD_12` | 胃肠道症状评分 | `score_12` | rating | number | — | 0 |
+| `HAMD_13` | 全身症状评分 | `score_13` | rating | number | — | 0 |
+| `HAMD_14` | 性症状评分 | `score_14` | rating | number | — | 0 |
+| `HAMD_15` | 疑病评分 | `score_15` | rating | number | — | 0 |
+| `HAMD_16` | 体重减轻评分 | `score_16` | rating | number | — | 0 |
+| `HAMD_17` | 自知力评分 | `score_17` | rating | number | — | 0 |
+| `HAMD_TOTAL` | HAMD总分 | `total` | derived | number | — | 1 |
+
+#### `hama14` · 汉密尔顿焦虑量表 14 项（HAMA）
+
+| 内部编码 | 中文字段 | 公共字段路径 | 用途 | 类型 | 单位 | core |
+| --- | --- | --- | --- | --- | --- | ---: |
+| `HAMA_1` | 焦虑心境评分 | `score_01` | rating | number | — | 1 |
+| `HAMA_2` | 紧张评分 | `score_02` | rating | number | — | 0 |
+| `HAMA_3` | 害怕评分 | `score_03` | rating | number | — | 0 |
+| `HAMA_4` | 失眠评分 | `score_04` | rating | number | — | 0 |
+| `HAMA_5` | 认知功能评分 | `score_05` | rating | number | — | 0 |
+| `HAMA_6` | 抑郁心境评分 | `score_06` | rating | number | — | 0 |
+| `HAMA_7` | 躯体性焦虑（肌肉系统）评分 | `score_07` | rating | number | — | 0 |
+| `HAMA_8` | 躯体性焦虑（感觉系统）评分 | `score_08` | rating | number | — | 0 |
+| `HAMA_9` | 心血管系统症状评分 | `score_09` | rating | number | — | 0 |
+| `HAMA_10` | 呼吸系统症状评分 | `score_10` | rating | number | — | 0 |
+| `HAMA_11` | 胃肠道症状评分 | `score_11` | rating | number | — | 0 |
+| `HAMA_12` | 生殖泌尿系统症状评分 | `score_12` | rating | number | — | 0 |
+| `HAMA_13` | 植物神经系统症状评分 | `score_13` | rating | number | — | 0 |
+| `HAMA_14` | 会谈时行为表现评分 | `score_14` | rating | number | — | 0 |
+| `HAMA_TOTAL` | HAMA总分 | `total` | rating | number | — | 1 |
+
+#### `scd_q9` · 主观认知下降自测表（SCD-Q9）
+
+| 内部编码 | 中文字段 | 公共字段路径 | 用途 | 类型 | 单位 | core |
+| --- | --- | --- | --- | --- | --- | ---: |
+| `SCD_Q9_1` | 认为自己有记忆问题 | `q1` | response | choice | — | 1 |
+| `SCD_Q9_2` | 回忆3–5天前对话困难 | `q2` | response | choice | — | 0 |
+| `SCD_Q9_3` | 认为近两年有记忆问题 | `q3` | response | choice | — | 0 |
+| `SCD_Q9_4` | 忘记重要日期频率 | `q4` | response | choice | — | 0 |
+| `SCD_Q9_5` | 忘记常用号码频率 | `q5` | response | choice | — | 0 |
+| `SCD_Q9_6` | 容易忘记要做/要说的事 | `q6` | response | choice | — | 0 |
+| `SCD_Q9_7` | 到商店忘记要买什么频率 | `q7` | response | choice | — | 0 |
+| `SCD_Q9_8` | 认为记忆力比5年前差 | `q8` | response | choice | — | 0 |
+| `SCD_Q9_9` | 越来越记不住物品放置处 | `q9` | response | choice | — | 0 |
+| `SCD_Q9_TOTAL` | SCD-Q9总分 | `total` | derived | number | — | 1 |
+
+#### `scenario` · 情景选择题
+
+| 内部编码 | 中文字段 | 公共字段路径 | 用途 | 类型 | 单位 | core |
+| --- | --- | --- | --- | --- | --- | ---: |
+| `SCENARIO_COG_1` | 张亮注意/记忆困难程度 | `cognitive_1.severity` | response | choice | — | 1 |
+| `SCENARIO_COG_3` | 刘军注意/记忆困难程度 | `cognitive_3.severity` | response | choice | — | 0 |
+| `SCENARIO_COG_4` | 李伟注意/记忆困难程度 | `cognitive_4.severity` | response | choice | — | 0 |
+| `SCENARIO_MOOD_1` | 唐静悲伤/消沉/抑郁程度 | `emotional_1.severity` | response | choice | — | 1 |
+| `SCENARIO_MOOD_2` | 李峰悲伤/消沉/抑郁程度 | `emotional_2.severity` | response | choice | — | 0 |
+| `SCENARIO_MOOD_3` | 郑波悲伤/消沉/抑郁程度 | `emotional_3.severity` | response | choice | — | 0 |
+
+---
+
+<details>
+<summary>历史附录 · 第三阶段本地模型设计（仅供追溯，已由上方统一库映射取代）</summary>
 
 ## 0. 结论摘要
 
@@ -539,3 +851,5 @@ done
 | 2026-12-02 | v1.0 | 首版：197 个字段编码全量映射；提出 5 项待确认 |
 | 2026-12-02 | v1.1 | 手机号口径统一为“11 位大陆手机号、只收手机号”，去掉“保留前导零” |
 | 2026-12-09 | v1.2 | 同步字段设计 8 项口径定稿：GDS 正反向题方向（示例更正）、SCD-Q9/HAMD 总分口径 |
+
+</details>

@@ -6,7 +6,7 @@ namespace ads {
 
 inline constexpr char kOrganizationName[] = "ADScaleSystem";
 inline constexpr char kApplicationName[] = "ADScaleSystem";
-inline constexpr char kApplicationVersion[] = "0.3.0-phase3";
+inline constexpr char kApplicationVersion[] = "0.5.0-phase5";
 inline constexpr char kSettingsFileName[] = "appsettings.ini";
 inline constexpr char kDefaultDatabaseFileName[] = "adscale.sqlite";
 

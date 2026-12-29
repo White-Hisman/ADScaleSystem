@@ -2,6 +2,8 @@
 
 #include <QCheckBox>
 #include <QColor>
+#include <QComboBox>
+#include <QCalendarWidget>
 #include <QDateEdit>
 #include <QDoubleSpinBox>
 #include <QFont>
@@ -13,6 +15,7 @@
 #include <QLineEdit>
 #include <QPalette>
 #include <QRadioButton>
+#include <QPushButton>
 #include <QScrollArea>
 #include <QSignalBlocker>
 #include <QVBoxLayout>
@@ -138,7 +141,8 @@ QWidget *ScaleFormWidget::buildItem(const ScaleItem &item, QWidget *parent)
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(4);
 
-    auto *label = new QLabel(QStringLiteral("%1　%2").arg(item.itemNo, item.text), container);
+    auto *label = new QLabel(item.itemNo.isEmpty() ? item.text
+                                : QStringLiteral("%1　%2").arg(item.itemNo, item.text), container);
     if (item.required)
         label->setText(label->text() + QStringLiteral(" *"));
     label->setWordWrap(true);
@@ -244,15 +248,36 @@ QWidget *ScaleFormWidget::buildItem(const ScaleItem &item, QWidget *parent)
         edit->setDisplayFormat(QStringLiteral("yyyy-MM-dd"));
         edit->setSpecialValueText(QStringLiteral("未填写"));
         edit->setDate(edit->minimumDate());
+        edit->calendarWidget()->setCurrentPage(QDate::currentDate().year(), QDate::currentDate().month());
         edit->setMaximumWidth(200);
         ui.date = edit;
         ui.control = edit;
-        layout->addWidget(edit);
+        auto *line = new QHBoxLayout;
+        line->addWidget(edit);
+        auto *reset = new QPushButton("清除日期", container);
+        connect(reset, &QPushButton::clicked, edit, [edit] { edit->setDate(edit->minimumDate()); });
+        line->addWidget(reset);
+        line->addStretch();
+        layout->addLayout(line);
         break;
     }
     }
 
     ui.control->setAccessibleName(item.text);
+    if (!item.missingOptions.isEmpty()) {
+        auto *reason = new QComboBox(container);
+        reason->setAccessibleName(item.text + " · 缺失原因");
+        reason->addItem("正常录入 / 未采集", QString());
+        for (const auto &state : item.missingOptions)
+            reason->addItem(state.label, state.code);
+        reason->setMaximumWidth(260);
+        layout->addWidget(reason);
+        ui.missing = reason;
+        connect(reason, &QComboBox::currentIndexChanged, this, [this, control = ui.control](int index) {
+            control->setDisabled(index > 0);
+            markEdited();
+        });
+    }
     auto *error = new QLabel(container);
     error->setWordWrap(true);
     error->setVisible(false);
@@ -343,6 +368,10 @@ QVariantMap ScaleFormWidget::rawAnswers() const
         for (const ScaleItem &item : section.items) {
             const ItemUi &ui = m_items.value(item.code);
 
+            if (ui.missing && ui.missing->currentIndex() > 0) {
+                result.insert(item.code, QVariantMap{{"missing", ui.missing->currentData()}});
+                continue;
+            }
             switch (item.type) {
             case ScaleItemType::SingleChoice: {
                 QString chosen;
@@ -439,6 +468,10 @@ void ScaleFormWidget::applyAnswer(const ScaleItem &item, const QVariant &value)
     const ItemUi &ui = m_items.value(item.code);
     if (!ui.container)
         return;
+    if (ui.missing && value.typeId() == QMetaType::QVariantMap) {
+        ui.missing->setCurrentIndex(ui.missing->findData(value.toMap().value("missing")));
+        return;
+    }
 
     switch (item.type) {
     case ScaleItemType::SingleChoice: {
@@ -497,6 +530,11 @@ void ScaleFormWidget::clearItem(const QString &itemCode)
     if (!item || !ui.container)
         return;
 
+    if (ui.missing) {
+        QSignalBlocker blocker(ui.missing);
+        ui.missing->setCurrentIndex(0);
+        ui.control->setEnabled(true);
+    }
     QSignalBlocker containerBlocker(ui.container);
     Q_UNUSED(containerBlocker)
 
@@ -529,6 +567,8 @@ void ScaleFormWidget::clearItem(const QString &itemCode)
         if (ui.date) {
             QSignalBlocker blocker(ui.date);
             ui.date->setDate(ui.date->minimumDate());
+            const auto today = QDate::currentDate();
+            ui.date->calendarWidget()->setCurrentPage(today.year(), today.month());
         }
         break;
     }

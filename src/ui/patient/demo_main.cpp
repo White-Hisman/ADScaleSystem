@@ -1,5 +1,6 @@
 #include "PatientFormPage.h"
 #include "PatientModuleWindow.h"
+#include "services/demoservices.h"
 #include "ui/theme/Theme.h"
 
 #include <QApplication>
@@ -26,7 +27,9 @@ void shootStandalone(const QString &dirPath)
 {
     QDir().mkpath(dirPath);
 
-    PatientModuleWindow window;
+    // 演示壳同样走服务通路：使用演示患者服务（虚构数据），不直接读内存仓库。
+    ads::DemoPatientService service;
+    PatientModuleWindow window(&service);
     window.resize(Theme::Size::WindowWidth, Theme::Size::WindowHeight);
     window.setMinimumSize(Theme::Size::WindowMinWidth, Theme::Size::WindowMinHeight);
     window.show();
@@ -55,7 +58,8 @@ void shootEmbedded(const QString &dirPath)
 {
     QDir().mkpath(dirPath);
 
-    PatientModuleWindow window(true);
+    ads::DemoPatientService service;
+    PatientModuleWindow window(&service, true);
     window.setStyleSheet(Theme::styleSheet());
     window.resize(1120, 780);
     window.show();
@@ -88,7 +92,8 @@ int main(int argc, char *argv[])
         return 0;
     }
 
-    PatientModuleWindow window;
+    ads::DemoPatientService service;
+    PatientModuleWindow window(&service);
     window.resize(Theme::Size::WindowWidth, Theme::Size::WindowHeight);
     window.setMinimumSize(Theme::Size::WindowMinWidth, Theme::Size::WindowMinHeight);
     window.show();

@@ -5,7 +5,7 @@
 
 #include <QWidget>
 
-class PatientStore;
+class PatientServiceAdapter;
 class SectionCard;
 
 class QComboBox;
@@ -19,7 +19,7 @@ class PatientQueryPage : public QWidget
     Q_OBJECT
 
 public:
-    explicit PatientQueryPage(PatientStore *store, QWidget *parent = nullptr);
+    explicit PatientQueryPage(PatientServiceAdapter *store, QWidget *parent = nullptr);
 
     void refresh();
 
@@ -33,7 +33,7 @@ private:
     void reset();
     void fillTable();
 
-    PatientStore *m_store = nullptr;
+    PatientServiceAdapter *m_repo = nullptr;
     QLineEdit *m_keyword = nullptr;
     QComboBox *m_gender = nullptr;
     QComboBox *m_ageGroup = nullptr;

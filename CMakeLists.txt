@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.19)
 
 project(ADScaleSystem
-    VERSION 0.3.0
+    VERSION 0.5.0
     LANGUAGES CXX
 )
 
@@ -37,6 +37,14 @@ set(SERVICE_SOURCES
     src/services/servicecontracts.h
     src/services/demoservices.h
     src/services/demoservices.cpp
+    src/services/demopatients.h
+    src/services/demopatients.cpp
+    # C 的真实数据服务（第六阶段 C-02 / C-03 整改）：
+    # IPatientService 落到 t_patient，IAssessmentService 以 ScaleStore 为底座。
+    src/services/SqlPatientService.h
+    src/services/SqlPatientService.cpp
+    src/services/SqlAssessmentService.h
+    src/services/SqlAssessmentService.cpp
 )
 
 set(APP_SOURCES
@@ -60,6 +68,10 @@ set(APP_SOURCES
 
 # D 负责的临床资料与量表模块：IModule 适配层 + 一般资料页面初版。
 set(CLINICAL_SOURCES
+    src/scales/clinical/ClinicalDictionary.cpp
+    src/scales/clinical/ClinicalDictionary.h
+    src/scales/clinical/ClinicalAnswers.cpp
+    src/scales/clinical/ClinicalAnswers.h
     src/scales/clinical/ClinicalModule.h
     src/scales/clinical/ClinicalModule.cpp
     src/scales/clinical/ClinicalRecordStore.cpp
@@ -77,6 +89,8 @@ set(CLINICAL_SOURCES
 
 # 患者管理模块（B）：主题、通用控件、四个页面与查询界面。
 # PatientModule 是接入主窗口的适配层，PatientModuleWindow 是可独立运行的演示壳。
+# B-01 整改后患者数据统一经 IPatientService 读写（PatientServiceAdapter），
+# 不再包含内存仓库 PatientStore。
 set(PATIENT_UI_SOURCES
     src/ui/theme/Theme.h
     src/ui/theme/Theme.cpp
@@ -86,8 +100,8 @@ set(PATIENT_UI_SOURCES
     src/ui/patient/Patient.cpp
     src/ui/patient/PatientRules.h
     src/ui/patient/PatientRules.cpp
-    src/ui/patient/PatientStore.h
-    src/ui/patient/PatientStore.cpp
+    src/ui/patient/PatientServiceAdapter.h
+    src/ui/patient/PatientServiceAdapter.cpp
     src/ui/patient/PatientListPage.h
     src/ui/patient/PatientListPage.cpp
     src/ui/patient/PatientFormPage.h
@@ -98,6 +112,11 @@ set(PATIENT_UI_SOURCES
     src/ui/patient/PatientQueryPage.cpp
     src/ui/patient/PatientModuleWindow.h
     src/ui/patient/PatientModuleWindow.cpp
+)
+
+# IModule 适配层只挂在主程序上（依赖 ModuleContext），演示壳与测试直接构造
+# PatientModuleWindow 并注入患者服务，避免测试被 APP 层依赖牵连。
+set(PATIENT_MODULE_SOURCES
     src/ui/patient/PatientModule.h
     src/ui/patient/PatientModule.cpp
 )
@@ -139,6 +158,9 @@ set(DATA_SOURCES
     src/data/ScaleStore.cpp
 )
 
+# E 负责的神经心理量表静态库：保持主窗口与量表页面解耦。
+add_subdirectory(src/scales/neuropsych)
+
 qt_add_executable(ADScaleSystem
     WIN32
     MACOSX_BUNDLE
@@ -150,6 +172,7 @@ qt_add_executable(ADScaleSystem
     ${APP_SOURCES}
     ${CLINICAL_SOURCES}
     ${PATIENT_UI_SOURCES}
+    ${PATIENT_MODULE_SOURCES}
     ${FORM_SOURCES}
     ${DATA_SOURCES}
 )
@@ -158,6 +181,12 @@ qt_add_resources(ADScaleSystem "app_resources"
     PREFIX "/"
     BASE resources
     FILES resources/styles/app.qss
+)
+
+qt_add_resources(ADScaleSystem "clinical_mapping"
+    PREFIX "/"
+    BASE resources
+    FILES resources/dict/field_mapping.csv
 )
 
 qt_add_resources(ADScaleSystem "app_dictionary"
@@ -185,6 +214,7 @@ target_link_libraries(ADScaleSystem
         Qt::Core
         Qt::Widgets
         Qt::Sql
+        e_neuropsych
 )
 
 # Windows 下构建后自动把 Qt 与编译器运行库复制到 exe 同目录。
@@ -258,6 +288,11 @@ qt_add_executable(ADScalePatientDemo
     MACOSX_BUNDLE
 
     src/ui/patient/demo_main.cpp
+    src/services/servicecontracts.h
+    src/services/demoservices.h
+    src/services/demoservices.cpp
+    src/services/demopatients.h
+    src/services/demopatients.cpp
     ${PATIENT_UI_SOURCES}
 )
 
@@ -344,24 +379,80 @@ target_link_libraries(ScaleStoreSelfTest
         Qt::Sql
 )
 
+# ---------------------------------------------------------------------------
+# C 模块第六阶段整改交付物：服务层自测执行器（C-02 / C-03）
+# 覆盖 患者服务真实落库与脱敏标识、量表草稿/生效/更正/作废/过滤全链路；
+# 退出码 0 即通过。
+# ---------------------------------------------------------------------------
+qt_add_executable(SqlServiceSelfTest
+    src/data/sql_service_selftest.cpp
+    ${DATA_SOURCES}
+    ${SERVICE_SOURCES}
+)
+
+qt_add_resources(SqlServiceSelfTest "service_test_resources"
+    PREFIX "/db"
+    BASE src/data
+    FILES src/data/schema.sql
+    FILES src/data/scale_schema.sql
+)
+
+target_include_directories(SqlServiceSelfTest PRIVATE src)
+
+target_link_libraries(SqlServiceSelfTest
+    PRIVATE
+        Qt::Core
+        Qt::Sql
+)
+
 # 校验规则单元测试：纯控制台，不加载界面。
+# 整改后患者数据经 IPatientService 读取，用例以演示服务作为数据源。
 qt_add_executable(ADScaleRulesTest
     src/ui/patient/rules_test.cpp
     src/ui/patient/Patient.h
     src/ui/patient/Patient.cpp
     src/ui/patient/PatientRules.h
     src/ui/patient/PatientRules.cpp
-    src/ui/patient/PatientStore.h
-    src/ui/patient/PatientStore.cpp
+    src/ui/patient/PatientServiceAdapter.h
+    src/ui/patient/PatientServiceAdapter.cpp
+    src/services/servicecontracts.h
+    src/services/demoservices.h
+    src/services/demoservices.cpp
+    src/services/demopatients.h
+    src/services/demopatients.cpp
 )
 
 target_include_directories(ADScaleRulesTest PRIVATE src)
 
 target_link_libraries(ADScaleRulesTest PRIVATE Qt::Core)
 
+# 患者服务层用例（B-01 整改新增）：验证界面适配层完全经 IPatientService 读写，
+# 覆盖字段映射、增删改查、失败传播与接口向后兼容。
+qt_add_executable(ADScalePatientServiceTest
+    src/ui/patient/service_test.cpp
+    src/ui/patient/Patient.h
+    src/ui/patient/Patient.cpp
+    src/ui/patient/PatientServiceAdapter.h
+    src/ui/patient/PatientServiceAdapter.cpp
+    src/services/servicecontracts.h
+    src/services/demoservices.h
+    src/services/demoservices.cpp
+    src/services/demopatients.h
+    src/services/demopatients.cpp
+)
+
+target_include_directories(ADScalePatientServiceTest PRIVATE src)
+
+target_link_libraries(ADScalePatientServiceTest PRIVATE Qt::Core)
+
 # 界面交互测试：向真实控件注入鼠标事件。
 qt_add_executable(ADScaleUiTest
     src/ui/patient/ui_test.cpp
+    src/services/servicecontracts.h
+    src/services/demoservices.h
+    src/services/demoservices.cpp
+    src/services/demopatients.h
+    src/services/demopatients.cpp
     ${PATIENT_UI_SOURCES}
 )
 
@@ -518,7 +609,123 @@ target_link_libraries(ADScaleFormsUiTest
         Qt::Test
 )
 
+# ---------------------------------------------------------------------------
+# E 模块 ESS 统一答案适配层测试：读取 tests/data/ess_cases.json，
+# 逐例核对适配层的状态映射、结果行、上下文与往返转换。
+# 只依赖 Qt Core，不链接 Widgets 或完整 E 模块。
+# ---------------------------------------------------------------------------
+qt_add_executable(EssAnswerSelfTest
+    src/scales/neuropsych/ess/EssAnswerSelfTest.cpp
+    src/scales/neuropsych/ess/EssAnswerAdapter.cpp
+    src/scales/neuropsych/ess/EssData.cpp
+    src/ui/forms/FieldSpec.cpp
+    src/ui/forms/AnswerValue.cpp
+)
+
+target_include_directories(EssAnswerSelfTest PRIVATE src)
+
+target_link_libraries(EssAnswerSelfTest PRIVATE Qt::Core)
+
+target_compile_definitions(EssAnswerSelfTest
+    PRIVATE
+        ESS_CASES="${CMAKE_CURRENT_SOURCE_DIR}/tests/data/ess_cases.json"
+        ESS_FIELDS="${CMAKE_CURRENT_SOURCE_DIR}/resources/dict/fields.csv"
+)
+
+# ---------------------------------------------------------------------------
+# E 模块第六阶段整改 E-02/E-03：字典驱动适配层自测。
+# 覆盖 17 个公共编码的字段总量、core 字段、合法样例转统一明细与回读、
+# NA/未知选项、0 分有效值、多选顺序、计时字段与 MMSE 总分规则。
+# ---------------------------------------------------------------------------
+qt_add_executable(ENeuropsychAdapterSelfTest
+    tests/neuropsych/ENeuropsychAdapterSelfTest.cpp
+    tests/neuropsych/NeuropsychTestSupport.h
+    src/scales/neuropsych/common/NeuropsychScaleCatalog.cpp
+    src/scales/neuropsych/common/NeuropsychAnswerAdapter.cpp
+    src/scales/neuropsych/common/NeuropsychScoring.cpp
+    src/ui/forms/FieldSpec.cpp
+    src/ui/forms/AnswerValue.cpp
+)
+
+target_include_directories(ENeuropsychAdapterSelfTest PRIVATE src)
+
+target_link_libraries(ENeuropsychAdapterSelfTest PRIVATE Qt::Core)
+
+target_compile_definitions(ENeuropsychAdapterSelfTest
+    PRIVATE
+        NEUROPSYCH_FIELDS="${CMAKE_CURRENT_SOURCE_DIR}/resources/dict/fields.csv"
+        NEUROPSYCH_MAPPING="${CMAKE_CURRENT_SOURCE_DIR}/resources/dict/field_mapping.csv"
+)
+
+# ---------------------------------------------------------------------------
+# E 模块第六阶段整改 E-02：统一库流水线 + 字典驱动页面集成自测。
+# 17 个量表逐量走 ScaleStore（草稿→提交→回读→更正），并用真实页面验证
+# 保存草稿、提交、载入、只读锁定以及 NA 选项 option_code 的落库。
+# ---------------------------------------------------------------------------
+qt_add_executable(ENeuropsychIntegrationSelfTest
+    tests/neuropsych/ENeuropsychIntegrationSelfTest.cpp
+    tests/neuropsych/NeuropsychTestSupport.h
+    src/app/modulecontext.h
+    src/app/modulecontext.cpp
+    src/common/appsettings.h
+    src/common/appsettings.cpp
+    src/common/apptypes.cpp
+    src/data/DbConnection.h
+    src/data/DbConnection.cpp
+    src/data/ScaleStore.h
+    src/data/ScaleStore.cpp
+    ${FORM_SOURCES}
+    ${FORM_THEME_SOURCES}
+)
+
+qt_add_resources(ENeuropsychIntegrationSelfTest "e_integration_db_resources"
+    PREFIX "/db"
+    BASE src/data
+    FILES src/data/schema.sql
+    FILES src/data/scale_schema.sql
+)
+
+qt_add_resources(ENeuropsychIntegrationSelfTest "e_integration_dictionary"
+    PREFIX "/"
+    BASE resources
+    FILES resources/dict/fields.csv
+)
+
+target_include_directories(ENeuropsychIntegrationSelfTest PRIVATE src)
+
+target_link_libraries(ENeuropsychIntegrationSelfTest
+    PRIVATE
+        Qt::Core
+        Qt::Widgets
+        Qt::Sql
+        e_neuropsych
+)
+
+target_compile_definitions(ENeuropsychIntegrationSelfTest
+    PRIVATE
+        NEUROPSYCH_FIELDS="${CMAKE_CURRENT_SOURCE_DIR}/resources/dict/fields.csv"
+)
+
 include(GNUInstallDirs)
+
+# D：用真实临床页面、字典和 ScaleStore 验证草稿、提交与回读。
+qt_add_executable(ClinicalIntegrationSelfTest
+    tests/clinical/ClinicalIntegrationSelfTest.cpp
+    ${CLINICAL_SOURCES} ${SCALEFORM_SOURCES} ${DATA_SOURCES}
+    ${COMMON_SOURCES} ${SERVICE_SOURCES}
+    src/app/modulecontext.cpp src/app/modulecontext.h
+    src/ui/forms/FieldSpec.cpp src/ui/forms/AnswerValue.cpp
+)
+qt_add_resources(ClinicalIntegrationSelfTest "clinical_test_dict"
+    PREFIX "/" BASE resources
+    FILES resources/dict/fields.csv resources/dict/field_mapping.csv
+)
+qt_add_resources(ClinicalIntegrationSelfTest "clinical_test_db"
+    PREFIX "/db" BASE src/data
+    FILES src/data/schema.sql src/data/scale_schema.sql
+)
+target_include_directories(ClinicalIntegrationSelfTest PRIVATE src)
+target_link_libraries(ClinicalIntegrationSelfTest PRIVATE Qt::Widgets Qt::Sql)
 
 install(TARGETS ADScaleSystem
     BUNDLE DESTINATION .
