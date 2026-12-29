@@ -54,8 +54,24 @@ bool ModuleContext::hasService(const char *interfaceName) const
     return m_services.contains(QString::fromLatin1(interfaceName));
 }
 
+void ModuleContext::setCurrentPatientUuid(const QString &patientUuid)
+{
+    m_currentPatientUuid = patientUuid;
+}
+
+QString ModuleContext::currentPatientUuid() const
+{
+    return m_currentPatientUuid;
+}
+
 void ModuleContext::requestActivation(const QString &moduleId)
 {
+    emit activateModuleRequested(moduleId);
+}
+
+void ModuleContext::requestActivation(const QString &moduleId, const QString &patientUuid)
+{
+    setCurrentPatientUuid(patientUuid);
     emit activateModuleRequested(moduleId);
 }
 

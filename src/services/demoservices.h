@@ -45,6 +45,8 @@ public:
 
     QVector<PatientRecord> listPatients() const override;
     ServiceResult addPatient(const PatientRecord &patient) override;
+    ServiceResult updatePatient(const PatientRecord &patient) override;
+    ServiceResult removePatient(const QString &uuid) override;
 
 private:
     QVector<PatientRecord> m_items;

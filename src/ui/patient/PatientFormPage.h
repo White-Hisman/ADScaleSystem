@@ -6,7 +6,7 @@
 #include <QWidget>
 
 class FormField;
-class PatientStore;
+class PatientServiceAdapter;
 class PageHeader;
 class SectionCard;
 
@@ -21,7 +21,13 @@ class PatientFormPage : public QWidget
     Q_OBJECT
 
 public:
-    explicit PatientFormPage(PatientStore *store, QWidget *parent = nullptr);
+    explicit PatientFormPage(PatientServiceAdapter *store, QWidget *parent = nullptr);
+
+    // 建档医院候选：由患者模块从 IHospitalService 取，界面只负责选择。
+    // 传空列表时表单进入「未配置医院」状态，保存被拦截并给出原因。
+    void setHospitals(const QVector<HospitalOption> &hospitals);
+    int hospitalCount() const;
+    QString currentHospitalId() const;
 
     void startCreate();
     void startEdit(const QString &code);
@@ -39,8 +45,11 @@ private:
     void loadFrom(const Patient &value);
     Patient collect() const;
     void clearErrors();
+    void rebuildHospitalCombo(const QString &keepId);
+    QString hospitalDisplayName(const QString &hospitalId) const;
 
-    PatientStore *m_store = nullptr;
+    PatientServiceAdapter *m_repo = nullptr;
+    QVector<HospitalOption> m_hospitals;
     PageHeader *m_header = nullptr;
     QLabel *m_codeValue = nullptr;
     QLabel *m_summary = nullptr;
@@ -71,6 +80,7 @@ private:
     FormField *m_contactField = nullptr;
     FormField *m_relationField = nullptr;
     FormField *m_contactPhoneField = nullptr;
+    FormField *m_hospitalField = nullptr;
     FormField *m_createdField = nullptr;
 
     bool m_editMode = false;

@@ -184,6 +184,5 @@ ctest --test-dir build --output-on-failure
 
 当前进度：
 
-- E · 神经心理：ESS（SC16）录入页面初版已接入导航，覆盖 未开始 → 草稿 → 已提交 状态流转、总分计算与提交后只读；MMSE、CDR、ADAS‑Cog 等量表待后续补齐。
-- 数据仍为内存演示模式（`settings.setDemoMode(true)`），尚未接入 SQLite 与患者/随访上下文。
-
+- E · 神经心理（第六阶段联调前整改）：17 个公共 `scale_code`（`mmse`、`mocab`、`cdr`、`adas_cog`、`handedness`、`logical_memory`、`stt`、`avlt`、`vft`、`bnt`、`mes`、`faq`、`npi`、`ecog`、`psqi`、`rbdsq`、`ess`）已接入字典驱动分页录入页；支持草稿（只写本地扩展表）、提交（`scale_response` / `scale_result`）、载入与已提交只读。缺失选项写 `option_code`、STT 练习耗时不入统一结果表、MMSE 全部题项有效后自动汇总总分；原始 ESS 专用适配层保留为回归样例。详见 `docs/phase_report/E_Phase6_整改报告.md`。
+- 主窗口仍以演示模式启动（`settings.setDemoMode(true)`），患者/随访等模块仍使用演示服务；神经心理量表页面已直接接入 SQLite 统一结果层并合并统一联调基线 `v0.6.0-phase6-rc1`，默认使用统一病例标识（`HOSP-DEMO-001` / `PT-DEMO-0001`），支持 `ModuleContext::currentPatientUuid()` 预填；真实 `IAssessmentService` 与患者主数据待 A/C 后续联调。

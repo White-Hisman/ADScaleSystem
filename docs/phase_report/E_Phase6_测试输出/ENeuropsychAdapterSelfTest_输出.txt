@@ -1,0 +1,211 @@
+[PASS] D01 加载公共字段字典
+[PASS] D02 E 侧公共量表共 17 个
+[PASS] D03 [mmse] 字典字段与 core 字段存在（31 字段 / 2 core）
+[PASS] D03 [mocab] 字典字段与 core 字段存在（33 字段 / 2 core）
+[PASS] D03 [cdr] 字典字段与 core 字段存在（124 字段 / 4 core）
+[PASS] D03 [adas_cog] 字典字段与 core 字段存在（156 字段 / 3 core）
+[PASS] D03 [handedness] 字典字段与 core 字段存在（11 字段 / 2 core）
+[PASS] D03 [logical_memory] 字典字段与 core 字段存在（8 字段 / 4 core）
+[PASS] D03 [stt] 字典字段与 core 字段存在（4 字段 / 2 core）
+[PASS] D03 [avlt] 字典字段与 core 字段存在（41 字段 / 3 core）
+[PASS] D03 [vft] 字典字段与 core 字段存在（5 字段 / 5 core）
+[PASS] D03 [bnt] 字典字段与 core 字段存在（91 字段 / 2 core）
+[PASS] D03 [mes] 字典字段与 core 字段存在（28 字段 / 3 core）
+[PASS] D03 [faq] 字典字段与 core 字段存在（14 字段 / 2 core）
+[PASS] D03 [npi] 字典字段与 core 字段存在（64 字段 / 3 core）
+[PASS] D03 [ecog] 字典字段与 core 字段存在（16 字段 / 2 core）
+[PASS] D03 [psqi] 字典字段与 core 字段存在（34 字段 / 3 core）
+[PASS] D03 [rbdsq] 字典字段与 core 字段存在（15 字段 / 2 core）
+[PASS] D03 [ess] 字典字段与 core 字段存在（8 字段 / 1 core）
+[PASS] D04 E 侧 17 个 scale_code 合计 683 个字段
+[PASS] D05 E 侧 core=1 字段合计 45 个（全字典 66，D 侧 21）
+[PASS] A01 [mmse] 找到可写入的 core 字段
+[PASS] A02 [mmse] 合法样例通过答案校验
+[PASS] A03 [mmse] core 覆盖后允许提交
+[PASS] A04 [mmse] 生成统一库响应头
+[PASS] A05 [mmse] 只生成已采集的那 1 条明细
+[PASS] A06 [mmse] 明细行字段/类型/状态口径正确
+[PASS] A07 [mmse] toResultRecords 与 resultRows 数量一致
+[PASS] A08 [mmse] 从统一明细回读答卷
+[PASS] A09 [mmse] 回读值与原作答一致
+[PASS] A01 [mocab] 找到可写入的 core 字段
+[PASS] A02 [mocab] 合法样例通过答案校验
+[PASS] A03 [mocab] core 覆盖后允许提交
+[PASS] A04 [mocab] 生成统一库响应头
+[PASS] A05 [mocab] 只生成已采集的那 1 条明细
+[PASS] A06 [mocab] 明细行字段/类型/状态口径正确
+[PASS] A07 [mocab] toResultRecords 与 resultRows 数量一致
+[PASS] A08 [mocab] 从统一明细回读答卷
+[PASS] A09 [mocab] 回读值与原作答一致
+[PASS] A01 [cdr] 找到可写入的 core 字段
+[PASS] A02 [cdr] 合法样例通过答案校验
+[PASS] A03 [cdr] core 覆盖后允许提交
+[PASS] A04 [cdr] 生成统一库响应头
+[PASS] A05 [cdr] 只生成已采集的那 1 条明细
+[PASS] A06 [cdr] 明细行字段/类型/状态口径正确
+[PASS] A07 [cdr] toResultRecords 与 resultRows 数量一致
+[PASS] A08 [cdr] 从统一明细回读答卷
+[PASS] A09 [cdr] 回读值与原作答一致
+[PASS] A01 [adas_cog] 找到可写入的 core 字段
+[PASS] A02 [adas_cog] 合法样例通过答案校验
+[PASS] A03 [adas_cog] core 覆盖后允许提交
+[PASS] A04 [adas_cog] 生成统一库响应头
+[PASS] A05 [adas_cog] 只生成已采集的那 1 条明细
+[PASS] A06 [adas_cog] 明细行字段/类型/状态口径正确
+[PASS] A07 [adas_cog] toResultRecords 与 resultRows 数量一致
+[PASS] A08 [adas_cog] 从统一明细回读答卷
+[PASS] A09 [adas_cog] 回读值与原作答一致
+[PASS] A01 [handedness] 找到可写入的 core 字段
+[PASS] A02 [handedness] 合法样例通过答案校验
+[PASS] A03 [handedness] core 覆盖后允许提交
+[PASS] A04 [handedness] 生成统一库响应头
+[PASS] A05 [handedness] 只生成已采集的那 1 条明细
+[PASS] A06 [handedness] 明细行字段/类型/状态口径正确
+[PASS] A07 [handedness] toResultRecords 与 resultRows 数量一致
+[PASS] A08 [handedness] 从统一明细回读答卷
+[PASS] A09 [handedness] 回读值与原作答一致
+[PASS] A01 [logical_memory] 找到可写入的 core 字段
+[PASS] A02 [logical_memory] 合法样例通过答案校验
+[PASS] A03 [logical_memory] core 覆盖后允许提交
+[PASS] A04 [logical_memory] 生成统一库响应头
+[PASS] A05 [logical_memory] 只生成已采集的那 1 条明细
+[PASS] A06 [logical_memory] 明细行字段/类型/状态口径正确
+[PASS] A07 [logical_memory] toResultRecords 与 resultRows 数量一致
+[PASS] A08 [logical_memory] 从统一明细回读答卷
+[PASS] A09 [logical_memory] 回读值与原作答一致
+[PASS] A01 [stt] 找到可写入的 core 字段
+[PASS] A02 [stt] 合法样例通过答案校验
+[PASS] A03 [stt] core 覆盖后允许提交
+[PASS] A04 [stt] 生成统一库响应头
+[PASS] A05 [stt] 只生成已采集的那 1 条明细
+[PASS] A06 [stt] 明细行字段/类型/状态口径正确
+[PASS] A07 [stt] toResultRecords 与 resultRows 数量一致
+[PASS] A08 [stt] 从统一明细回读答卷
+[PASS] A09 [stt] 回读值与原作答一致
+[PASS] A01 [avlt] 找到可写入的 core 字段
+[PASS] A02 [avlt] 合法样例通过答案校验
+[PASS] A03 [avlt] core 覆盖后允许提交
+[PASS] A04 [avlt] 生成统一库响应头
+[PASS] A05 [avlt] 只生成已采集的那 1 条明细
+[PASS] A06 [avlt] 明细行字段/类型/状态口径正确
+[PASS] A07 [avlt] toResultRecords 与 resultRows 数量一致
+[PASS] A08 [avlt] 从统一明细回读答卷
+[PASS] A09 [avlt] 回读值与原作答一致
+[PASS] A01 [vft] 找到可写入的 core 字段
+[PASS] A02 [vft] 合法样例通过答案校验
+[PASS] A03 [vft] core 覆盖后允许提交
+[PASS] A04 [vft] 生成统一库响应头
+[PASS] A05 [vft] 只生成已采集的那 1 条明细
+[PASS] A06 [vft] 明细行字段/类型/状态口径正确
+[PASS] A07 [vft] toResultRecords 与 resultRows 数量一致
+[PASS] A08 [vft] 从统一明细回读答卷
+[PASS] A09 [vft] 回读值与原作答一致
+[PASS] A01 [bnt] 找到可写入的 core 字段
+[PASS] A02 [bnt] 合法样例通过答案校验
+[PASS] A03 [bnt] core 覆盖后允许提交
+[PASS] A04 [bnt] 生成统一库响应头
+[PASS] A05 [bnt] 只生成已采集的那 1 条明细
+[PASS] A06 [bnt] 明细行字段/类型/状态口径正确
+[PASS] A07 [bnt] toResultRecords 与 resultRows 数量一致
+[PASS] A08 [bnt] 从统一明细回读答卷
+[PASS] A09 [bnt] 回读值与原作答一致
+[PASS] A01 [mes] 找到可写入的 core 字段
+[PASS] A02 [mes] 合法样例通过答案校验
+[PASS] A03 [mes] core 覆盖后允许提交
+[PASS] A04 [mes] 生成统一库响应头
+[PASS] A05 [mes] 只生成已采集的那 1 条明细
+[PASS] A06 [mes] 明细行字段/类型/状态口径正确
+[PASS] A07 [mes] toResultRecords 与 resultRows 数量一致
+[PASS] A08 [mes] 从统一明细回读答卷
+[PASS] A09 [mes] 回读值与原作答一致
+[PASS] A01 [faq] 找到可写入的 core 字段
+[PASS] A02 [faq] 合法样例通过答案校验
+[PASS] A03 [faq] core 覆盖后允许提交
+[PASS] A04 [faq] 生成统一库响应头
+[PASS] A05 [faq] 只生成已采集的那 1 条明细
+[PASS] A06 [faq] 明细行字段/类型/状态口径正确
+[PASS] A07 [faq] toResultRecords 与 resultRows 数量一致
+[PASS] A08 [faq] 从统一明细回读答卷
+[PASS] A09 [faq] 回读值与原作答一致
+[PASS] A01 [npi] 找到可写入的 core 字段
+[PASS] A02 [npi] 合法样例通过答案校验
+[PASS] A03 [npi] core 覆盖后允许提交
+[PASS] A04 [npi] 生成统一库响应头
+[PASS] A05 [npi] 只生成已采集的那 1 条明细
+[PASS] A06 [npi] 明细行字段/类型/状态口径正确
+[PASS] A07 [npi] toResultRecords 与 resultRows 数量一致
+[PASS] A08 [npi] 从统一明细回读答卷
+[PASS] A09 [npi] 回读值与原作答一致
+[PASS] A01 [ecog] 找到可写入的 core 字段
+[PASS] A02 [ecog] 合法样例通过答案校验
+[PASS] A03 [ecog] core 覆盖后允许提交
+[PASS] A04 [ecog] 生成统一库响应头
+[PASS] A05 [ecog] 只生成已采集的那 1 条明细
+[PASS] A06 [ecog] 明细行字段/类型/状态口径正确
+[PASS] A07 [ecog] toResultRecords 与 resultRows 数量一致
+[PASS] A08 [ecog] 从统一明细回读答卷
+[PASS] A09 [ecog] 回读值与原作答一致
+[PASS] A01 [psqi] 找到可写入的 core 字段
+[PASS] A02 [psqi] 合法样例通过答案校验
+[PASS] A03 [psqi] core 覆盖后允许提交
+[PASS] A04 [psqi] 生成统一库响应头
+[PASS] A05 [psqi] 只生成已采集的那 1 条明细
+[PASS] A06 [psqi] 明细行字段/类型/状态口径正确
+[PASS] A07 [psqi] toResultRecords 与 resultRows 数量一致
+[PASS] A08 [psqi] 从统一明细回读答卷
+[PASS] A09 [psqi] 回读值与原作答一致
+[PASS] A01 [rbdsq] 找到可写入的 core 字段
+[PASS] A02 [rbdsq] 合法样例通过答案校验
+[PASS] A03 [rbdsq] core 覆盖后允许提交
+[PASS] A04 [rbdsq] 生成统一库响应头
+[PASS] A05 [rbdsq] 只生成已采集的那 1 条明细
+[PASS] A06 [rbdsq] 明细行字段/类型/状态口径正确
+[PASS] A07 [rbdsq] toResultRecords 与 resultRows 数量一致
+[PASS] A08 [rbdsq] 从统一明细回读答卷
+[PASS] A09 [rbdsq] 回读值与原作答一致
+[PASS] A01 [ess] 找到可写入的 core 字段
+[PASS] A02 [ess] 合法样例通过答案校验
+[PASS] A03 [ess] core 覆盖后允许提交
+[PASS] A04 [ess] 生成统一库响应头
+[PASS] A05 [ess] 只生成已采集的那 1 条明细
+[PASS] A06 [ess] 明细行字段/类型/状态口径正确
+[PASS] A07 [ess] toResultRecords 与 resultRows 数量一致
+[PASS] A08 [ess] 从统一明细回读答卷
+[PASS] A09 [ess] 回读值与原作答一致
+[PASS] S01 ecog.q1 选 NA：answer_state=na、value=NULL、option_code=NA
+[PASS] S02 cdr.io_1 选 9：answer_state=unknown、value=NULL、option_code=9
+[PASS] S03 样例选择 0 分作为有效数值
+[PASS] S04 有效 0 分写 answered/0；未施测写 not_tested/NULL 行
+[PASS] S05 VFT 词语原答保留顺序与重复词
+[PASS] S06 找到 avlt 多选字段
+[PASS] S07 多选必须按字典顺序、不得重复
+[PASS] S08 找到 mocab 计时字段
+[PASS] S09 duration 为整数秒且非负，time 为 HH:mm:ss
+[PASS] S10 STT 练习耗时仅本地，不写统一结果表（只写 2 个正式耗时）
+[PASS] S11 MMSE 汇总前 total 未填写
+[PASS] S12 MMSE 30 题有效作答后 total 自动等于得分和（15）
+[PASS] S13 MMSE 自动汇总后可提交
+[PASS] S14 MMSE 未全部有效作答时不自动生成总分
+[PASS] S15 构造待破坏的统一明细
+[PASS] S16 非法 JSON 值被回读拒绝
+[PASS] S17 purpose 与字典不一致被拒绝
+[PASS] S18 未知字段被拒绝
+[PASS] S19 空 hospital_id 被拒绝
+[PASS] S20 带首尾空白的 hospital_id 被拒绝
+[PASS] S21 非法评估日期被拒绝
+[PASS] S22 revision<1 被拒绝
+[PASS] M01 打开 field_mapping.csv
+[PASS] M02 field_mapping.csv 共 943 数据行 + 表头
+[PASS] M03 映射表列齐全
+[PASS] M04 E 侧映射行数 = 683
+[PASS] M05 683 行 internal_code / internal_label 全部非空
+[PASS] M06 E 侧映射不再含“待实现”标记
+[PASS] M07 16 个通用量表 internal_code=field_code；ESS 保留专用内码
+[PASS] M08 通用量表 internal_label=field_label
+[PASS] M09 purpose/value_type/core 与字段字典逐项一致
+[PASS] M10 ESS 8 行保留专用适配层内码
+[PASS] M11 映射表与 fields.csv 的 E 侧字段集合完全一致（683/683）
+
+========================================
+E-02/E-03 适配层自测：通过 207 项，失败 0 项
+全部通过，退出码 0。

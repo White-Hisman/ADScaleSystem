@@ -1,7 +1,7 @@
 #include "PatientFormPage.h"
 
 #include "PatientRules.h"
-#include "PatientStore.h"
+#include "PatientServiceAdapter.h"
 #include "ui/theme/Theme.h"
 #include "ui/widgets/CommonWidgets.h"
 
@@ -18,16 +18,76 @@
 
 namespace {
 
-const QString HospitalQingdao = QStringLiteral("青岛院区");
-const QString HospitalShinan = QStringLiteral("市南院区");
+// 未配置医院服务时的兜底提示，避免把「没有医院」误判成表单填写错误。
+QString noHospitalMessage()
+{
+    return QStringLiteral("未配置建档医院（医院编码）：请先由医院管理登记医院，"
+                          "或接入患者数据服务后重试");
+}
 
 }
 
-PatientFormPage::PatientFormPage(PatientStore *store, QWidget *parent)
+PatientFormPage::PatientFormPage(PatientServiceAdapter *store, QWidget *parent)
     : QWidget(parent)
-    , m_store(store)
+    , m_repo(store)
 {
     buildUi();
+}
+
+void PatientFormPage::setHospitals(const QVector<HospitalOption> &hospitals)
+{
+    m_hospitals = hospitals;
+    rebuildHospitalCombo(currentHospitalId());
+}
+
+void PatientFormPage::rebuildHospitalCombo(const QString &keepId)
+{
+    m_hospital->blockSignals(true);
+    m_hospital->clear();
+
+    for (const HospitalOption &option : m_hospitals) {
+        m_hospital->addItem(option.display(), option.id);
+        m_hospital->setItemData(m_hospital->count() - 1, option.name, Qt::UserRole + 1);
+    }
+
+    if (m_hospital->count() == 0)
+        m_hospital->addItem(QStringLiteral("未配置建档医院"));
+
+    int index = keepId.isEmpty() ? 0 : m_hospital->findData(keepId);
+    m_hospital->setCurrentIndex(index >= 0 ? index : 0);
+    m_hospital->blockSignals(false);
+}
+
+int PatientFormPage::hospitalCount() const
+{
+    return m_hospitals.size();
+}
+
+QString PatientFormPage::currentHospitalId() const
+{
+    if (m_hospitals.isEmpty() || !m_hospital || m_hospital->currentIndex() < 0)
+        return QString();
+    return m_hospital->currentData().toString();
+}
+
+QString PatientFormPage::hospitalDisplayName(const QString &hospitalId) const
+{
+    for (const HospitalOption &option : m_hospitals) {
+        if (option.id == hospitalId)
+            return option.name;
+    }
+
+    // 历史记录补入的候选：显示名放在 UserRole+1，取不到时退回编码本身。
+    if (m_hospital) {
+        const int index = m_hospital->findData(hospitalId);
+        if (index >= 0) {
+            const QString name = m_hospital->itemData(index, Qt::UserRole + 1).toString();
+            if (!name.isEmpty())
+                return name;
+        }
+    }
+
+    return hospitalId;
 }
 
 void PatientFormPage::buildUi()
@@ -144,7 +204,9 @@ QWidget *PatientFormPage::buildFormColumn()
     auto *archive = new SectionCard(QStringLiteral("建档信息"), container);
 
     m_hospital = new QComboBox(container);
-    m_hospital->addItems({HospitalQingdao, HospitalShinan});
+    m_hospitalField = new FormField(QStringLiteral("建档医院"), m_hospital, true, container);
+    m_hospitalField->setToolTip(
+        QStringLiteral("保存时写入医院编码（hospitalId），统一结果库按医院编码归集答卷"));
 
     m_createdAt = new QDateEdit(container);
     m_createdAt->setCalendarPopup(true);
@@ -160,7 +222,7 @@ QWidget *PatientFormPage::buildFormColumn()
     m_note->setPlaceholderText(QStringLiteral("补充说明，可留空"));
     m_note->setFixedHeight(72);
 
-    archive->body()->addWidget(new FormField(QStringLiteral("建档医院"), m_hospital, false, container));
+    archive->body()->addWidget(m_hospitalField);
     archive->body()->addWidget(m_createdField);
     archive->body()->addWidget(new FormField(QStringLiteral("状态"), m_status, false, container));
     archive->body()->addWidget(new FormField(QStringLiteral("备注"), m_note, false, container));
@@ -215,7 +277,8 @@ QWidget *PatientFormPage::buildAssistColumn()
         QStringLiteral("出生日期不晚于今天，年龄不超过 120 岁"),
         QStringLiteral("身份证为 18 位，末位可为 X，可留空"),
         QStringLiteral("手机 11 位，座机需带区号"),
-        QStringLiteral("填写联系人后，关系与电话需一并填写")
+        QStringLiteral("填写联系人后，关系与电话需一并填写"),
+        QStringLiteral("建档医院必填，保存时写入医院编码")
     };
     QString rulesHtml;
     for (const QString &line : rulesText) {
@@ -260,7 +323,7 @@ void PatientFormPage::startCreate()
     m_code.clear();
     m_header->setTitle(QStringLiteral("新增患者"));
     m_header->setSubtitle(QStringLiteral("带 * 的字段为必填项"));
-    m_codeValue->setText(QStringLiteral("保存后自动生成，当前预分配 %1").arg(m_store->nextCode()));
+    m_codeValue->setText(QStringLiteral("保存后自动生成，当前预分配 %1").arg(m_repo->nextCode()));
 
     m_name->clear();
     m_gender->setCurrentIndex(0);
@@ -284,9 +347,15 @@ void PatientFormPage::startCreate()
 
 void PatientFormPage::startEdit(const QString &code)
 {
-    const Patient value = m_store->get(code);
-    if (value.code.isEmpty())
+    const Patient value = m_repo->get(code);
+    if (value.code.isEmpty()) {
+        m_summary->setText(QStringLiteral("未找到病历号为 %1 的患者：%2")
+                               .arg(code, m_repo->lastError().isEmpty()
+                                              ? QStringLiteral("请刷新列表后重试")
+                                              : m_repo->lastError()));
+        m_summary->setVisible(true);
         return;
+    }
 
     m_editMode = true;
     m_code = value.code;
@@ -321,7 +390,19 @@ void PatientFormPage::loadFrom(const Patient &value)
 
     m_contactPhone->setText(value.contactPhone);
 
-    const int hospitalIndex = m_hospital->findText(value.hospital);
+    // 建档医院按编码定位（名称只作显示）；编码不在候选表里时保留原值，
+    // 避免编辑旧记录时把医院编码悄悄改掉。
+    const QString keepId = value.hospitalId;
+    int hospitalIndex = keepId.isEmpty() ? -1 : m_hospital->findData(keepId);
+    if (hospitalIndex < 0) {
+        hospitalIndex = m_hospital->findText(value.hospital);
+    }
+    if (hospitalIndex < 0 && !value.hospital.isEmpty()) {
+        // 历史记录带的是医院名：补一个候选，让保存仍然带上原编码。
+        m_hospital->addItem(QStringLiteral("%1（%2）").arg(value.hospital, keepId), keepId);
+        m_hospital->setItemData(m_hospital->count() - 1, value.hospital, Qt::UserRole + 1);
+        hospitalIndex = m_hospital->count() - 1;
+    }
     m_hospital->setCurrentIndex(hospitalIndex >= 0 ? hospitalIndex : 0);
 
     m_createdAt->setDate(value.createdAt.isValid() ? value.createdAt : QDate::currentDate());
@@ -335,7 +416,7 @@ void PatientFormPage::loadFrom(const Patient &value)
 Patient PatientFormPage::collect() const
 {
     Patient value;
-    value.code = m_editMode ? m_code : m_store->nextCode();
+    value.code = m_editMode ? m_code : m_repo->nextCode();
     value.name = m_name->text().trimmed();
     value.gender = m_gender->currentIndex() > 0 ? m_gender->currentText() : QString();
     value.birth = m_birth->date();
@@ -347,13 +428,15 @@ Patient PatientFormPage::collect() const
     value.contactName = m_contactName->text().trimmed();
     value.contactRelation = m_relation->currentIndex() > 0 ? m_relation->currentText() : QString();
     value.contactPhone = m_contactPhone->text().trimmed();
-    value.hospital = m_hospital->currentText();
+    value.hospitalId = currentHospitalId();
+    value.hospital = hospitalDisplayName(value.hospitalId);
     value.createdAt = m_createdAt->date();
     value.status = m_status->currentText();
     value.note = m_note->toPlainText().trimmed();
 
     if (m_editMode) {
-        const Patient origin = m_store->get(m_code);
+        const Patient origin = m_repo->get(m_code);
+        value.uuid = origin.uuid;
         value.scaleDone = origin.scaleDone;
         value.scaleTotal = origin.scaleTotal;
         value.lastVisit = origin.lastVisit;
@@ -371,7 +454,7 @@ void PatientFormPage::clearErrors()
 
     const QVector<FormField *> fields{
         m_nameField, m_genderField, m_birthField, m_idCardField, m_phoneField,
-        m_contactField, m_relationField, m_contactPhoneField, m_createdField
+        m_contactField, m_relationField, m_contactPhoneField, m_hospitalField, m_createdField
     };
     for (FormField *field : fields) {
         if (field)
@@ -404,6 +487,9 @@ int PatientFormPage::validate()
     apply(m_relationField,
           PatientRules::contactRelationError(contactName, m_relation->currentIndex()));
     apply(m_contactPhoneField, PatientRules::contactPhoneError(contactName, contactPhone));
+    // 建档医院必填：写入的是医院编码，缺失时统一结果库无法按医院归集。
+    apply(m_hospitalField,
+          m_hospitals.isEmpty() || currentHospitalId().isEmpty() ? noHospitalMessage() : QString());
     apply(m_createdField, PatientRules::createdError(m_createdAt->date(), today));
 
     if (errors > 0) {
@@ -420,11 +506,16 @@ void PatientFormPage::submit()
         return;
 
     Patient value = collect();
+    QString error;
 
-    if (m_editMode)
-        m_store->update(value);
-    else
-        m_store->add(value);
+    // 新增与编辑都写入患者数据服务（真实环境为 C 的数据库实现）。
+    const bool ok = m_editMode ? m_repo->update(value, &error) : m_repo->add(value, &error);
+    if (!ok) {
+        m_summary->setText(QStringLiteral("保存失败：%1").arg(
+            error.isEmpty() ? QStringLiteral("患者数据服务未响应") : error));
+        m_summary->setVisible(true);
+        return;
+    }
 
     emit saved(value.code);
 }

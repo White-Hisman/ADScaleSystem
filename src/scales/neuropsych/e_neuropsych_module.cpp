@@ -1,5 +1,5 @@
 #include "e_neuropsych_module.h"
-#include "scales/neuropsych/ess/EssPage.h"
+#include "scales/neuropsych/common/NeuropsychModulePage.h"
 
 namespace ads {
 
@@ -30,18 +30,18 @@ QString ENeuropsychModule::owner() const
 
 QString ENeuropsychModule::plannedPhase() const
 {
-    return "第五阶段";
+    return "第五阶段~第六阶段";
 }
 
 QString ENeuropsychModule::description() const
 {
-    return "ESS（SC16）已实现；MMSE、CDR、ADAS-Cog 等量表待后续补齐。";
+    return "17 个公共量表已接入字典驱动分页录入、草稿/提交与统一结果库写入；"
+           "保留 ESS 专用适配层作为回归样例。";
 }
 
 QWidget* ENeuropsychModule::createWidget(ModuleContext* ctx, QWidget* parent)
 {
-    // ESS（SC16）是 E 模块第一个落地量表；其余量表沿用同一“数据 + 页面”结构扩展。
-    return new EssPage(ctx, parent);
+    return new neuropsych::NeuropsychModulePage(ctx, parent);
 }
 
 }

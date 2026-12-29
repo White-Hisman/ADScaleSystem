@@ -1,6 +1,6 @@
 #include "PatientDetailPage.h"
 
-#include "PatientStore.h"
+#include "PatientServiceAdapter.h"
 #include "ui/theme/Theme.h"
 #include "ui/widgets/CommonWidgets.h"
 
@@ -32,9 +32,9 @@ void clearLayout(QLayout *layout)
 
 }
 
-PatientDetailPage::PatientDetailPage(PatientStore *store, QWidget *parent)
+PatientDetailPage::PatientDetailPage(PatientServiceAdapter *store, QWidget *parent)
     : QWidget(parent)
-    , m_store(store)
+    , m_repo(store)
 {
     buildUi();
 }
@@ -46,11 +46,32 @@ void PatientDetailPage::buildUi()
     layout->setSpacing(12);
 
     m_header = new PageHeader(QStringLiteral("患者详情"), QString(), this);
-    QPushButton *editButton = m_header->addAction(QStringLiteral("编辑资料"), true);
+    // 量表录入在临床模块完成：这里按当前患者直接跳转（A 裁定 CO-07 / CO-18），
+    // 传 PatientRecord::uuid，目标模块读取 currentPatientUuid()。
+    m_scaleButton = m_header->addAction(QStringLiteral("进入量表录入"), true);
+    QPushButton *editButton = m_header->addAction(QStringLiteral("编辑资料"));
+    m_removeButton = m_header->addAction(QStringLiteral("删除患者"));
     QPushButton *backButton = m_header->addAction(QStringLiteral("返回列表"));
+    connect(m_scaleButton, &QPushButton::clicked, this, [this]() {
+        if (m_uuid.isEmpty()) {
+            m_hintLabel->setText(QStringLiteral("当前记录没有患者标识（uuid），无法跳转量表录入；"
+                                                "请刷新列表后重试。"));
+            return;
+        }
+        emit openScaleRequested(m_uuid);
+    });
     connect(editButton, &QPushButton::clicked, this, [this]() {
         if (!m_code.isEmpty())
             emit editRequested(m_code);
+    });
+    // 删除走两步确认（再次点击同一按钮），避免误删，也不依赖模态对话框，便于自动化测试。
+    connect(m_removeButton, &QPushButton::clicked, this, [this]() {
+        if (!m_confirmingRemove) {
+            m_confirmingRemove = true;
+            m_removeButton->setText(QStringLiteral("确认删除"));
+            return;
+        }
+        doRemove();
     });
     connect(backButton, &QPushButton::clicked, this, &PatientDetailPage::backRequested);
 
@@ -91,8 +112,13 @@ QWidget *PatientDetailPage::buildMainColumn()
     auto *timeline = new SectionCard(QStringLiteral("随访与评估记录"), container);
     m_timelineBody = timeline->body();
 
+    m_scaleHint = new QLabel(container);
+    m_scaleHint->setObjectName(QStringLiteral("hint"));
+    m_scaleHint->setWordWrap(true);
+
     layout->addWidget(info);
     layout->addWidget(timeline);
+    layout->addWidget(m_scaleHint);
     layout->addStretch(1);
 
     return container;
@@ -124,8 +150,8 @@ QWidget *PatientDetailPage::buildAssistColumn()
 
     auto *planCard = new SectionCard(QStringLiteral("后续计划"), column);
     auto *planText = new QLabel(
-        QStringLiteral("量表录入入口位于随访节点，当前阶段提供页面框架，"
-                       "量表内容由临床与神经心理模块接入。"),
+        QStringLiteral("点右上「进入量表录入」即按本患者打开临床量表模块；"
+                       "答卷保存后可在「查询统计」模块按量表编码与患者检索。"),
         column);
     planText->setObjectName(QStringLiteral("hint"));
     planText->setWordWrap(true);
@@ -141,11 +167,19 @@ QWidget *PatientDetailPage::buildAssistColumn()
 
 void PatientDetailPage::showPatient(const QString &code)
 {
-    const Patient value = m_store->get(code);
-    if (value.code.isEmpty())
+    const Patient value = m_repo->get(code);
+    if (value.code.isEmpty()) {
+        m_header->setTitle(QStringLiteral("患者详情"));
+        m_header->setSubtitle(m_repo->lastError().isEmpty()
+                                  ? QStringLiteral("未找到病历号为 %1 的患者").arg(code)
+                                  : m_repo->lastError());
         return;
+    }
 
     m_code = value.code;
+    m_uuid = value.uuid;
+    m_confirmingRemove = false;
+    m_removeButton->setText(QStringLiteral("删除患者"));
 
     m_header->setTitle(value.name);
     m_header->setSubtitle(QStringLiteral("%1 · %2 · %3 岁 · %4")
@@ -172,7 +206,10 @@ void PatientDetailPage::showPatient(const QString &code)
         {QStringLiteral("与患者关系"), value.contactRelation.isEmpty() ? QStringLiteral("未填写") : value.contactRelation},
         {QStringLiteral("联系人电话"), value.contactPhone.isEmpty() ? QStringLiteral("未填写") : value.contactPhone},
         {QStringLiteral("建档日期"), value.createdAt.toString(QStringLiteral("yyyy-MM-dd"))},
-        {QStringLiteral("建档医院"), value.hospital},
+        {QStringLiteral("建档医院"), value.hospitalId.isEmpty() ? value.hospital
+                                                          : QStringLiteral("%1（%2）")
+                                                                .arg(value.hospital, value.hospitalId)},
+        {QStringLiteral("患者标识"), value.uuid.isEmpty() ? QStringLiteral("未提供") : value.uuid},
         {QStringLiteral("备注"), value.note.isEmpty() ? QStringLiteral("无") : value.note}
     };
 
@@ -260,6 +297,11 @@ void PatientDetailPage::showPatient(const QString &code)
     m_progress->setValue(percent);
     m_progressText->setText(QStringLiteral("%1 / %2 项").arg(value.scaleDone).arg(value.scaleTotal));
 
+    m_scaleHint->setText(
+        QStringLiteral("量表录入在「临床资料与量表」模块完成。点右上「进入量表录入」即按本患者"
+                       "（标识 %1）打开，临床页只列出该患者的随访与答卷。")
+            .arg(value.uuid.isEmpty() ? QStringLiteral("未提供") : value.uuid));
+
     if (percent >= 100)
         m_hintLabel->setText(QStringLiteral("本期量表已全部完成，可归档或安排下一次随访。"));
     else if (percent <= 0)
@@ -271,4 +313,33 @@ void PatientDetailPage::showPatient(const QString &code)
 QString PatientDetailPage::currentCode() const
 {
     return m_code;
+}
+
+QString PatientDetailPage::currentUuid() const
+{
+    return m_uuid;
+}
+
+void PatientDetailPage::notify(const QString &text)
+{
+    if (m_hintLabel)
+        m_hintLabel->setText(text);
+}
+
+void PatientDetailPage::doRemove()
+{
+    QString error;
+    if (!m_repo->remove(m_code, &error)) {
+        m_confirmingRemove = false;
+        m_removeButton->setText(QStringLiteral("删除患者"));
+        m_hintLabel->setText(QStringLiteral("删除失败：%1").arg(
+            error.isEmpty() ? QStringLiteral("患者数据服务未响应") : error));
+        return;
+    }
+
+    m_confirmingRemove = false;
+    m_removeButton->setText(QStringLiteral("删除患者"));
+    m_code.clear();
+    m_uuid.clear();
+    emit removedRequested();
 }

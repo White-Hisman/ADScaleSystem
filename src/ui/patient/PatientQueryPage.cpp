@@ -1,6 +1,6 @@
 #include "PatientQueryPage.h"
 
-#include "PatientStore.h"
+#include "PatientServiceAdapter.h"
 #include "ui/widgets/CommonWidgets.h"
 
 #include <QComboBox>
@@ -14,9 +14,9 @@
 #include <QTableWidget>
 #include <QVBoxLayout>
 
-PatientQueryPage::PatientQueryPage(PatientStore *store, QWidget *parent)
+PatientQueryPage::PatientQueryPage(PatientServiceAdapter *store, QWidget *parent)
     : QWidget(parent)
-    , m_store(store)
+    , m_repo(store)
 {
     buildUi();
     refresh();
@@ -215,7 +215,7 @@ void PatientQueryPage::runQuery()
     }
 
     m_empty->setText(QStringLiteral("没有符合条件的患者"));
-    m_result = m_store->query(condition);
+    m_result = m_repo->query(condition);
     fillTable();
 }
 

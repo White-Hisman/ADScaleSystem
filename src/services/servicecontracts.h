@@ -70,7 +70,13 @@ public:
     virtual ServiceResult removeVisit(const QString &uuid) = 0;
 };
 
-// 患者数据服务契约（B/C 负责，阶段三仅声明）。
+// 患者数据服务契约（B 使用，C 提供数据库实现）。
+// 说明：B 的患者管理界面只通过本接口读写患者数据（经 PatientServiceAdapter），
+//       不直接依赖任何内存仓库；C 在 SqlPatientService 中实现四个方法后，
+//       界面即与数据库通路贯通。
+// 第六阶段裁定（A，CO-03 / CO-11 / CO-13）：查询分工为 listPatients() 返回全集、
+// 页面侧过滤；SqlPatientService 覆盖四个方法并在 registerDemoServices() 之后注册，
+// 自动替换演示服务。
 class IPatientService : public QObject
 {
     Q_OBJECT
@@ -80,6 +86,22 @@ public:
 
     virtual QVector<PatientRecord> listPatients() const = 0;
     virtual ServiceResult addPatient(const PatientRecord &patient) = 0;
+
+    // 编辑与删除：为保证接口扩展不破坏既有实现，这里给出返回失败的默认实现；
+    // 真实实现（C）与演示实现必须覆盖，否则界面会收到明确的“未实现”错误提示。
+    virtual ServiceResult updatePatient(const PatientRecord &patient)
+    {
+        Q_UNUSED(patient)
+        return ServiceResult::failure(
+            QStringLiteral("患者数据服务未实现 updatePatient()，暂时无法编辑患者"));
+    }
+
+    virtual ServiceResult removePatient(const QString &uuid)
+    {
+        Q_UNUSED(uuid)
+        return ServiceResult::failure(
+            QStringLiteral("患者数据服务未实现 removePatient()，暂时无法删除患者"));
+    }
 };
 
 // =============================================================================
@@ -93,6 +115,8 @@ public:
 // 统一口径：
 //   1. 仅正式生效答卷写入 scale_response / scale_result；草稿只写本地扩展层；
 //   2. hospital_id 用医院编码，response_id 用答卷标识，patient_id 用脱敏稳定标识；
+//      A 裁定（CO-03）：AssessmentSession::patientId / AssessmentResponse::patientId
+//      与 PatientRecord::uuid 直接等价，不作转换、不另设映射表；localCode 仅用于界面显示；
 //   3. field_code 原样保留点号、方括号与大小写，每份答卷至少写入一个 core=1 字段；
 //   4. 有效 0 分按 answered 处理；未采集不生成明细行；明确缺失写 SQL NULL 并标注
 //      公共 answer_state；NA 以 option_code 表达；本地四态须转换为公共 13 态；
@@ -130,7 +154,7 @@ struct AssessmentSession
 {
     QString hospitalId;
     QString responseId;
-    QString patientId;
+    QString patientId;      // 与 PatientRecord::uuid 等价（CO-03 裁定）
     QString scaleCode;
     QString assessmentDate; // 评估日期 YYYY-MM-DD
     QString scaleVersion;   // 量表版本号
@@ -155,6 +179,9 @@ enum class AssessmentStatus
 };
 
 // 量表评估服务接口：B/D/E 各模块以此统一保存、提交、更正、作废与查询答卷。
+// A 裁定（CO-08 / CO-15）：本 10 个方法签名自第六阶段统一联调基线起定稿；
+// listSessions 的过滤参数采用带默认值扩展，既有 listSessions() / listSessions(scaleCode)
+// 调用保持源码兼容，同时由 C 在服务端一次性支持按患者、日期区间与状态过滤。
 class IAssessmentService : public QObject
 {
     Q_OBJECT
@@ -196,7 +223,11 @@ public:
                                            const QString &responseId) const = 0;
     virtual QVector<AssessmentResultRow> listResults(const QString &hospitalId,
                                                      const QString &responseId) const = 0;
-    virtual QVector<AssessmentSession> listSessions(const QString &scaleCode = QString()) const = 0;
+    virtual QVector<AssessmentSession> listSessions(const QString &scaleCode = QString(),
+                                                    const QString &patientId = QString(),
+                                                    const QString &dateFrom = QString(),
+                                                    const QString &dateTo = QString(),
+                                                    const QString &state = QString()) const = 0;
 };
 
 } // namespace ads

@@ -70,6 +70,7 @@ inline const QStringList &ageGroupOptions()
 
 struct Patient
 {
+    QString uuid;   // 全局唯一 ID，来自患者数据服务，用于编辑与删除定位记录
     QString code;
     QString name;
     QString gender;
@@ -82,7 +83,8 @@ struct Patient
     QString contactName;
     QString contactRelation;
     QString contactPhone;
-    QString hospital;
+    QString hospitalId; // 所属医院编码（与 PatientRecord::hospitalId 一致，写库必填）
+    QString hospital;   // 所属医院显示名，仅用于界面
     QDate createdAt;
     QString status = PatientStatus::Active;
     QString note;
@@ -96,6 +98,24 @@ struct Patient
     QString maskedIdCard() const;
     QString maskedPhone() const;
 };
+
+// 建档医院选项：id 为医院记录主键（写库用，等同 PatientRecord::hospitalId），
+// code 为医院编码，name 为显示名。
+struct HospitalOption
+{
+    QString id;
+    QString name;
+    QString code;
+
+    QString display() const
+    {
+        const QString label = name.isEmpty() ? id : name;
+        if (code.isEmpty())
+            return label;
+        return QStringLiteral("%1（%2）").arg(label, code);
+    }
+};
+
 
 struct PatientQuery
 {
