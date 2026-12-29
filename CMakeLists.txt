@@ -39,6 +39,12 @@ set(SERVICE_SOURCES
     src/services/demoservices.cpp
     src/services/demopatients.h
     src/services/demopatients.cpp
+    # C 的真实数据服务（第六阶段 C-02 / C-03 整改）：
+    # IPatientService 落到 t_patient，IAssessmentService 以 ScaleStore 为底座。
+    src/services/SqlPatientService.h
+    src/services/SqlPatientService.cpp
+    src/services/SqlAssessmentService.h
+    src/services/SqlAssessmentService.cpp
 )
 
 set(APP_SOURCES
@@ -651,6 +657,32 @@ qt_add_resources(ScaleStoreSelfTest "scale_test_resources"
 target_include_directories(ScaleStoreSelfTest PRIVATE src)
 
 target_link_libraries(ScaleStoreSelfTest
+    PRIVATE
+        Qt::Core
+        Qt::Sql
+)
+
+# ---------------------------------------------------------------------------
+# C 模块第六阶段整改交付物：服务层自测执行器（C-02 / C-03）
+# 覆盖 患者服务真实落库与脱敏标识、量表草稿/生效/更正/作废/过滤全链路；
+# 退出码 0 即通过。
+# ---------------------------------------------------------------------------
+qt_add_executable(SqlServiceSelfTest
+    src/data/sql_service_selftest.cpp
+    ${DATA_SOURCES}
+    ${SERVICE_SOURCES}
+)
+
+qt_add_resources(SqlServiceSelfTest "service_test_resources"
+    PREFIX "/db"
+    BASE src/data
+    FILES src/data/schema.sql
+    FILES src/data/scale_schema.sql
+)
+
+target_include_directories(SqlServiceSelfTest PRIVATE src)
+
+target_link_libraries(SqlServiceSelfTest
     PRIVATE
         Qt::Core
         Qt::Sql

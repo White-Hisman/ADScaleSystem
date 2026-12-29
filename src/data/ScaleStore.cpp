@@ -737,27 +737,61 @@ QVector<ScaleResultRecord> ScaleStore::listResults(const QString &hospitalId, co
     return out;
 }
 
-QVector<ScaleSessionRecord> ScaleStore::listSessions(const QString &scaleCode) const
+QVector<ScaleSessionRecord> ScaleStore::listSessions(const QString &scaleCode,
+                                                     const QString &patientId,
+                                                     const QString &dateFrom,
+                                                     const QString &dateTo,
+                                                     const QString &state) const
 {
     QVector<ScaleSessionRecord> out;
     QSqlDatabase db = DbConnection::instance().database();
     if (!db.isOpen()) {
         return out;
     }
+
+    // 动态拼接过滤条件：五个参数都可空，空值不加条件，避免每个组合写一条 SQL。
+    QString sql = QStringLiteral(
+        "SELECT hospital_id, response_id, patient_id, scale_code, assessment_date, scale_version,"
+        "       submitter_id, evaluator_id, state, elapsed_ms, created_at_ms, updated_at_ms,"
+        "       notes, revision"
+        " FROM t_scale_session");
+    QStringList where;
+    if (!scaleCode.isEmpty()) {
+        where.append(QStringLiteral("scale_code=:scale_code"));
+    }
+    if (!patientId.isEmpty()) {
+        where.append(QStringLiteral("patient_id=:patient_id"));
+    }
+    if (!dateFrom.isEmpty()) {
+        where.append(QStringLiteral("assessment_date>=:date_from"));
+    }
+    if (!dateTo.isEmpty()) {
+        where.append(QStringLiteral("assessment_date<=:date_to"));
+    }
+    if (!state.isEmpty()) {
+        where.append(QStringLiteral("state=:state"));
+    }
+    if (!where.isEmpty()) {
+        sql += QStringLiteral(" WHERE ") + where.join(QStringLiteral(" AND "));
+    }
+    sql += QStringLiteral(" ORDER BY updated_at_ms DESC");
+
     QSqlQuery q(db);
-    if (scaleCode.isEmpty()) {
-        q.prepare(QStringLiteral(
-            "SELECT hospital_id, response_id, patient_id, scale_code, assessment_date, scale_version,"
-            "       submitter_id, evaluator_id, state, elapsed_ms, created_at_ms, updated_at_ms,"
-            "       notes, revision"
-            " FROM t_scale_session ORDER BY updated_at_ms DESC"));
-    } else {
-        q.prepare(QStringLiteral(
-            "SELECT hospital_id, response_id, patient_id, scale_code, assessment_date, scale_version,"
-            "       submitter_id, evaluator_id, state, elapsed_ms, created_at_ms, updated_at_ms,"
-            "       notes, revision"
-            " FROM t_scale_session WHERE scale_code=:scale_code ORDER BY updated_at_ms DESC"));
+    q.prepare(sql);
+    if (!scaleCode.isEmpty()) {
         q.bindValue(QStringLiteral(":scale_code"), scaleCode);
+    }
+    if (!patientId.isEmpty()) {
+        q.bindValue(QStringLiteral(":patient_id"), patientId);
+    }
+    if (!dateFrom.isEmpty()) {
+        q.bindValue(QStringLiteral(":date_from"), dateFrom);
+    }
+    if (!dateTo.isEmpty()) {
+        q.bindValue(QStringLiteral(":date_to"), dateTo);
+    }
+    if (!state.isEmpty()) {
+        q.bindValue(QStringLiteral(":state"), state);
     }
     if (!q.exec()) {
         return out;
