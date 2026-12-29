@@ -287,6 +287,7 @@ Patient PatientServiceAdapter::toPatient(const ads::PatientRecord &record)
     value.contactName = record.contactName;
     value.contactRelation = record.contactRelation;
     value.contactPhone = record.contactPhone;
+    value.hospitalId = record.hospitalId;
     value.hospital = record.hospitalName.isEmpty() ? record.hospitalId : record.hospitalName;
     value.createdAt = record.createdAt;
     value.status = record.status.isEmpty() ? PatientStatus::Active : record.status;
@@ -314,6 +315,9 @@ ads::PatientRecord PatientServiceAdapter::toRecord(const Patient &value)
     record.contactName = value.contactName;
     record.contactRelation = value.contactRelation;
     record.contactPhone = value.contactPhone;
+    // 建档医院：编码写 hospitalId（统一结果库按医院编码归集），名称只作显示。
+    // D 反馈的「新建患者 hospitalId 为空」即在此补齐。
+    record.hospitalId = value.hospitalId;
     record.hospitalName = value.hospital;
     record.status = value.status;
     record.note = value.note;

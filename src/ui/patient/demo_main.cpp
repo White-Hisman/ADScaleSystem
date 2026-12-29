@@ -27,9 +27,10 @@ void shootStandalone(const QString &dirPath)
 {
     QDir().mkpath(dirPath);
 
-    // 演示壳同样走服务通路：使用演示患者服务（虚构数据），不直接读内存仓库。
+    // 演示壳同样走服务通路：使用演示患者/医院服务（虚构数据），不直接读内存仓库。
+    ads::DemoHospitalService hospitals;
     ads::DemoPatientService service;
-    PatientModuleWindow window(&service);
+    PatientModuleWindow window(&service, &hospitals);
     window.resize(Theme::Size::WindowWidth, Theme::Size::WindowHeight);
     window.setMinimumSize(Theme::Size::WindowMinWidth, Theme::Size::WindowMinHeight);
     window.show();
@@ -58,8 +59,9 @@ void shootEmbedded(const QString &dirPath)
 {
     QDir().mkpath(dirPath);
 
+    ads::DemoHospitalService hospitals;
     ads::DemoPatientService service;
-    PatientModuleWindow window(&service, true);
+    PatientModuleWindow window(&service, &hospitals, true);
     window.setStyleSheet(Theme::styleSheet());
     window.resize(1120, 780);
     window.show();
@@ -92,8 +94,9 @@ int main(int argc, char *argv[])
         return 0;
     }
 
+    ads::DemoHospitalService hospitals;
     ads::DemoPatientService service;
-    PatientModuleWindow window(&service);
+    PatientModuleWindow window(&service, &hospitals);
     window.resize(Theme::Size::WindowWidth, Theme::Size::WindowHeight);
     window.setMinimumSize(Theme::Size::WindowMinWidth, Theme::Size::WindowMinHeight);
     window.show();

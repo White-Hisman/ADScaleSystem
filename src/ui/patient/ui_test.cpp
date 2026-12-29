@@ -1,8 +1,10 @@
+#include "PatientDetailPage.h"
 #include "PatientModuleWindow.h"
 #include "services/demoservices.h"
 #include "ui/widgets/CommonWidgets.h"
 
 #include <QApplication>
+#include <QComboBox>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
@@ -90,9 +92,10 @@ int main(int argc, char *argv[])
 {
     QApplication app(argc, argv);
 
-    // 界面只通过 IPatientService 取数据：这里注入演示患者服务（虚构数据）。
+    // 界面只通过 IPatientService / IHospitalService 取数据：注入演示服务（虚构数据）。
+    ads::DemoHospitalService hospitals;
     ads::DemoPatientService service;
-    PatientModuleWindow window(&service);
+    PatientModuleWindow window(&service, &hospitals);
     window.resize(1440, 900);
     window.show();
     QTest::qWait(300);
@@ -183,6 +186,77 @@ int main(int argc, char *argv[])
 
     click(findButton(&window, QStringLiteral("取消")));
     check(QStringLiteral("取消后回到列表"), visibleTable(&window) != nullptr);
+
+    out() << "== 新增患者写入医院编码 ==" << Qt::endl;
+    click(findButton(&window, QStringLiteral("新增患者")));
+    QLineEdit *newName = findEdit(&window, QStringLiteral("姓名"));
+    QLineEdit *newPhone = findEdit(&window, QStringLiteral("手机"));
+    check(QStringLiteral("新增页有姓名与电话输入框"), newName && newPhone);
+    if (newName && newPhone) {
+        newName->setText(QStringLiteral("测试甲"));
+        // 性别必须选择：第 0 项是「请选择」。
+        const auto combos = window.findChildren<QComboBox *>();
+        for (QComboBox *combo : combos) {
+            if (combo->isVisible() && combo->count() > 1
+                && combo->itemText(1) == QStringLiteral("男")) {
+                combo->setCurrentIndex(1);
+                break;
+            }
+        }
+        newPhone->setText(QStringLiteral("13800000000"));
+        click(findButton(&window, QStringLiteral("保存")));
+    }
+    check(QStringLiteral("保存成功后进入详情页"),
+          findButton(&window, QStringLiteral("进入量表录入")) != nullptr);
+    check(QStringLiteral("新患者由服务生成患者标识（uuid 非空）"),
+          !window.detailPage()->currentUuid().isEmpty(),
+          window.detailPage()->currentUuid());
+    bool hospitalShown = false;
+    const auto detailLabels = window.findChildren<QLabel *>();
+    for (QLabel *label : detailLabels) {
+        if (label->isVisible() && label->text().contains(QStringLiteral("HOSP-DEMO-001")))
+            hospitalShown = true;
+    }
+    check(QStringLiteral("详情页显示建档医院编码 HOSP-DEMO-001（D 反馈的空编码已修）"), hospitalShown);
+
+    // 清理：把刚新增的用例患者删掉，后续计数用例仍以演示库的 24 位为基线。
+    click(findButton(&window, QStringLiteral("删除患者")));
+    click(findButton(&window, QStringLiteral("确认删除")));
+    QTest::qWait(150);
+    check(QStringLiteral("清理新增患者后回到列表"), visibleTable(&window) != nullptr);
+
+    out() << "== 跳转量表录入 ==" << Qt::endl;
+    QString activatedUuid;
+    window.setActivationHandler([&activatedUuid](const QString &uuid) { activatedUuid = uuid; });
+    window.openDetail(QStringLiteral("AD2026-0001"), 0);
+    QTest::qWait(120);
+    click(findButton(&window, QStringLiteral("进入量表录入")));
+    check(QStringLiteral("点「进入量表录入」带出患者 UUID PT-DEMO-0001"),
+          activatedUuid == QStringLiteral("PT-DEMO-0001"), activatedUuid);
+    check(QStringLiteral("跳转模块为 scale-clinical"),
+          window.triggerOpenScale(QStringLiteral("PT-DEMO-0002"))
+              && activatedUuid == QStringLiteral("PT-DEMO-0002"),
+          activatedUuid);
+    // 未注入跳转处理时（独立演示壳）给出明确提示而不是静默失败。
+    PatientModuleWindow noHandler(&service, &hospitals);
+    noHandler.resize(1000, 700);
+    noHandler.show();
+    QTest::qWait(150);
+    noHandler.openDetail(QStringLiteral("AD2026-0001"), 0);
+    QTest::qWait(120);
+    click(findButton(&noHandler, QStringLiteral("进入量表录入")));
+    bool notified = false;
+    const auto noHandlerLabels = noHandler.findChildren<QLabel *>();
+    for (QLabel *label : noHandlerLabels) {
+        if (label->isVisible() && label->text().contains(QStringLiteral("无法跳转量表录入")))
+            notified = true;
+    }
+    check(QStringLiteral("独立演示壳点跳转给出明确提示"), notified);
+    noHandler.close();
+
+    // 回到列表页，后续用例仍从列表开始。
+    window.showList();
+    QTest::qWait(120);
 
     out() << "== 进入详情 ==" << Qt::endl;
     table = visibleTable(&window);

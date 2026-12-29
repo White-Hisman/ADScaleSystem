@@ -12,6 +12,11 @@ namespace ads {
 // SqlPatientService 从数据库读取。
 QVector<PatientRecord> demoPatientRecords();
 
+// 演示用医院记录（虚构机构）。
+// 患者记录的 hospitalId / hospitalName 与本表逐条对应，避免出现「患者带医院编码、
+// 医院表里查不到」的悬空引用（D 在《第六阶段跨成员补充说明》中提出的医院来源问题）。
+QVector<HospitalRecord> demoHospitalRecords();
+
 } // namespace ads
 
 #endif // ADS_DEMOPATIENTS_H
