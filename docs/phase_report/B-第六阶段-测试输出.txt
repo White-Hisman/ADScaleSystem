@@ -1,0 +1,1245 @@
+ADScaleSystem · B（舒彦娇）第六阶段测试输出
+生成时间：2026-12-29
+环境：Windows / MSVC 2022 / Qt 6.5.3 msvc2019_64 / Release
+说明：14 个自测目标逐条执行，退出码 0 表示全部通过；数据均为虚构脱敏数据。
+
+===== ADScaleRulesTest  (exit=0) =====
+== 姓名 ==
+PASS  姓名：空值报错
+PASS  姓名：单字报错
+PASS  姓名：两字通过
+PASS  姓名：含数字报错
+PASS  姓名：21 字报错
+PASS  姓名：20 字通过
+== 性别 ==
+PASS  性别：未选报错
+PASS  性别：已选通过
+== 出生日期 ==
+PASS  出生日期：未来日期报错
+PASS  出生日期：1900 年报错
+PASS  出生日期：1960 年通过
+PASS  出生日期：非法值报错
+== 身份证 ==
+PASS  身份证：空值通过
+PASS  身份证：17 位报错
+PASS  身份证：18 位数字通过
+PASS  身份证：末位 X 通过
+PASS  身份证：末位小写 x 通过
+PASS  身份证：末位字母报错
+== 联系电话 ==
+PASS  电话：空值报错
+PASS  电话：手机 11 位通过
+PASS  电话：手机 10 位报错
+PASS  电话：座机带横线通过
+PASS  电话：座机无横线通过
+PASS  电话：非 1 开头报错
+== 联系人 ==
+PASS  联系人：有姓名未选关系报错
+PASS  联系人：有姓名已选关系通过
+PASS  联系人：有电话无姓名报错
+PASS  联系人：均空通过
+PASS  联系人电话：有姓名缺电话报错
+PASS  联系人电话：格式错误报错
+PASS  联系人电话：格式正确通过
+PASS  联系人电话：无姓名时跳过
+== 建档日期 ==
+PASS  建档日期：未来报错
+PASS  建档日期：今天通过
+PASS  建档日期：过去通过
+== 服务适配层（IPatientService） ==
+PASS  适配层：已接入服务
+PASS  仓库：种子共 24 条
+PASS  仓库：在访 20 条
+PASS  查询：无条件命中 24 条
+PASS  查询：已归档命中 4 条
+PASS  查询：女性命中 12 条
+PASS  查询：病历号精确命中 1 条
+PASS  查询：姓名命中 1 条
+PASS  查询：建档区间 2026-01-01~02-01 命中 3 条
+PASS  查询：80 岁及以上命中数 > 0
+== 新增与脱敏 ==
+PASS  仓库：新增后 25 条
+PASS  仓库：新增自动生成编号 AD2026-0025
+PASS  仓库：编辑后姓名已更新
+PASS  脱敏：姓名 张伟 -> 张*
+PASS  脱敏：电话 138****8000
+PASS  脱敏：身份证前 3 后 4
+PASS  年龄：出生 70 年前算得 70 岁
+PASS  完成度：3/6 为 0.5
+PASS  分页：24 条按每页 10 条分 3 页
+
+合计 54 项，通过 54 项，失败 0 项
+
+===== ADScalePatientServiceTest  (exit=0) =====
+== 字段映射 ==
+PASS  演示记录 24 条
+PASS  映射：病历号取 localCode
+PASS  映射：姓名
+PASS  映射：性别
+PASS  映射：出生日期
+PASS  映射：身份证
+PASS  映射：电话
+PASS  映射：文化程度
+PASS  映射：职业
+PASS  映射：现住址
+PASS  映射：联系人
+PASS  映射：与患者关系
+PASS  映射：联系人电话
+PASS  映射：医院显示名优先于医院 ID
+PASS  映射：建档日期
+PASS  映射：状态
+PASS  映射：最近随访时间
+PASS  映射：量表完成度
+PASS  往返：字段无损
+== 未接入服务 ==
+PASS  未接入：isAvailable 为 false
+PASS  未接入：读取返回空集合
+PASS  未接入：count 为 0
+PASS  未接入：给出可展示的提示
+PASS  未接入：新增返回失败
+PASS  未接入：失败原因透传
+== 读取通路 ==
+PASS  已接入：isAvailable 为 true
+PASS  读取：24 条患者
+PASS  读取：在访 20 条
+PASS  读取：按病历号取到 李秀英
+PASS  读取：带出全局 ID
+PASS  读取：自动计算年龄 > 0
+PASS  读取：不存在的病历号返回空
+PASS  读取：contains 命中
+PASS  编号：下一号 AD2026-0025
+== 写入通路 ==
+PASS  新增：返回成功
+PASS  新增：服务内 25 条
+PASS  新增：自动分配病历号 AD2026-0025
+PASS  新增：文化程度写入服务
+PASS  新增：联系人关系写入服务
+PASS  新增：服务生成全局 ID
+PASS  编辑：返回成功
+PASS  编辑：姓名已更新
+PASS  编辑：状态已更新
+PASS  编辑：全局 ID 未变
+PASS  删除：返回成功
+PASS  删除：回到 24 条
+PASS  删除：记录已不存在
+PASS  删除：不存在的病历号返回失败
+PASS  删除：失败原因含病历号
+== 查询过滤 ==
+PASS  查询：无条件命中 24 条
+PASS  查询：已归档 4 条
+PASS  查询：女性 12 条
+PASS  查询：病历号命中 1 条
+PASS  查询：姓名命中 1 条
+PASS  查询：电话命中 1 条
+PASS  查询：建档区间命中 3 条
+PASS  查询：80 岁及以上命中数 > 0
+== 失败传播 ==
+PASS  失败：新增返回 false
+PASS  失败：服务原因透传到界面
+PASS  失败：lastError 与错误一致
+PASS  兼容：旧实现可直接接入
+PASS  兼容：未实现 update 时返回失败
+PASS  兼容：update 失败提示含“未实现”
+PASS  兼容：未实现 remove 时返回失败
+PASS  兼容：remove 失败提示含“未实现”
+
+合计 65 项，通过 65 项，失败 0 项
+
+===== ADScaleUiTest  (exit=0) =====
+== 患者列表 ==
+PASS  列表页渲染 10 行
+PASS  首行病历号为 AD2026-0001
+PASS  首行姓名已脱敏为 张*
+PASS  分页器存在且停在第 1 页
+== 分页 ==
+PASS  点「下一页」进入第 2 页
+PASS  第 2 页首行为 AD2026-0011
+PASS  点两次进入第 3 页
+PASS  末页「下一页」禁用
+PASS  末页只剩 4 行
+PASS  回到第 1 页
+== 列表筛选 ==
+PASS  列表搜索框存在
+PASS  按姓名「张伟」筛出 1 行
+PASS  点「重置」恢复 10 行
+== 选中与编辑 ==
+PASS  未选中时「编辑选中」禁用
+PASS  选中后「编辑选中」可用
+PASS  进入编辑页
+PASS  编辑页带出姓名 张伟
+PASS  点「取消」返回列表
+== 新增与校验 ==
+PASS  进入新增页
+PASS  空表单保存被拦截并给出错误汇总
+PASS  错误汇总计数为 3 项
+PASS  取消后回到列表
+== 新增患者写入医院编码 ==
+PASS  新增页有姓名与电话输入框
+PASS  保存成功后进入详情页
+PASS  新患者由服务生成患者标识（uuid 非空）
+PASS  详情页显示建档医院编码 HOSP-DEMO-001（D 反馈的空编码已修）
+PASS  清理新增患者后回到列表
+== 跳转量表录入 ==
+PASS  点「进入量表录入」带出患者 UUID PT-DEMO-0001
+PASS  跳转模块为 scale-clinical
+PASS  独立演示壳点跳转给出明确提示
+== 进入详情 ==
+  诊断: 行矩形=0,0 130x36 viewport=1158x588 currentRow=0
+PASS  双击行切到详情页（索引 3）
+PASS  双击行进入患者详情
+PASS  详情页「返回列表」可用
+== 患者查询 ==
+PASS  侧栏导航存在
+PASS  导航切到患者查询
+PASS  统计卡 4 个
+PASS  命中人数为 24
+PASS  在访 20 人
+PASS  按病历号查询命中 1 行
+PASS  查询结果姓名脱敏为 李**
+PASS  导航切回患者管理
+== 服务通路与删除 ==
+PASS  窗口已接入患者数据服务
+PASS  未接入服务时给出明确提示
+PASS  未接入服务时 hasPatientService 为 false
+PASS  未接入服务时列表为空
+PASS  详情页有「删除患者」按钮
+PASS  首次点击进入确认态
+PASS  确认态下尚未删除，仍停留详情页
+PASS  二次点击后退回列表
+PASS  删除后服务内剩 23 位患者
+PASS  删除后首行变为 AD2026-0002
+
+合计 51 项，通过 51 项，失败 0 项
+
+===== ADScaleQueryUiTest  (exit=0) =====
+ADScaleSystem 查询统计界面自测（第六阶段，B）
+
+--- 准备数据 ---
+[PASS] Q01 内存库打开成功
+[PASS] Q02 统一结果表安装成功
+[PASS] Q03 写入 mocab 已生效答卷
+[PASS] Q04 写入第二份 mocab 答卷
+[PASS] Q05 写入 gds15 已生效答卷
+[PASS] Q06 写入 mmse 草稿
+
+--- 量表查询页 ---
+[PASS] Q07 未注册服务时回落到本地统一结果库
+[PASS] Q08 列表加载 4 份答卷
+[PASS] Q09 默认选中首行并带出明细（mmse 草稿 2 行）
+[PASS] Q10 量表编码下拉框含库中编码
+[PASS] Q11 按量表编码 mocab 过滤得 2 行
+[PASS] Q12 状态下拉框存在
+[PASS] Q13 按状态草稿过滤得 1 行
+[PASS] Q14 草稿明细取本地草稿层（2 行）
+[PASS] Q15 日期区间输入框存在
+[PASS] Q16 2026-12-10 至 2026-12-12 命中 2 份
+[PASS] Q17 日期格式非法时给提示且不出结果
+[PASS] Q18 清空日期后恢复 4 份
+[PASS] Q19 关键字输入框存在
+[PASS] Q20 关键字命中患者 PT-DEMO-0003
+[PASS] Q21 无命中时显示空状态提示
+
+--- 跳转临床量表 ---
+[PASS] Q22 答卷表格存在
+[PASS] Q23 双击/回车答卷带出患者标识 PT-DEMO-0004
+
+--- 量表统计页 ---
+[PASS] Q24 统计页列出 3 个量表编码
+[PASS] Q25 mocab 汇总为 2 份
+[PASS] Q26 gds15 汇总为 1 份
+[PASS] Q27 mmse 汇总为 1 份（草稿计入总数）
+[PASS] Q28 统计页展示数据来源说明
+
+--- 无数据源 ---
+[PASS] Q29 无服务且无库时标记不可用
+[PASS] Q30 页面给出未接入说明
+[PASS] Q31 无数据源时结果表格隐藏
+
+通过 31 项，失败 0 项
+
+===== ADScaleFormsTest  (exit=0) =====
+PASS  字典：文件加载成功
+== 字典解析 ==
+PASS  字典：943 个字段
+PASS  字典：26 份表单
+PASS  字典：gds15 标题非空
+PASS  字典：gds15 共 31 字段
+PASS  字典：gds15.q1 存在
+PASS  字典：gds15.q1 为单选
+PASS  字典：gds15.q1 核心字段
+PASS  字典：gds15.q1 两个选项
+PASS  字典：gds15.q1 选项码 1/0
+PASS  字典：gds15.q1 无缺失选项
+PASS  字典：ecog.q1 含缺失选项 NA
+PASS  字典：a9_2 互斥项为 6
+PASS  字典：mocab 词语数组允空
+PASS  字典：gds15.total 上界 15
+PASS  字典：gds15.total 小数位 0
+PASS  字典：gds15.total 派生用途
+PASS  字典：mocab 总用时为 duration
+PASS  字典：core 字段共 66 个
+== CSV 解析 ==
+PASS  CSV：4 列
+PASS  CSV：保留逗号
+PASS  CSV：还原双引号
+PASS  CSV：尾列空串
+PASS  CSV：跨行引号合并为两行
+PASS  CSV：引号内换行保留
+== answer_state 与本地四态 ==
+PASS  状态：共 13 种
+PASS  状态：显式缺失 12 种
+PASS  状态：码值与枚举往返一致
+PASS  状态：非法码不解析
+PASS  状态：na 的标签
+PASS  本地四态：有效 → answered
+PASS  本地四态：NA → 不适用
+PASS  本地四态：未施测 → 未检查
+PASS  本地四态：拒答 → 未填写
+PASS  本地四态：反向映射
+== 单选 ==
+PASS  单选：合法码 1
+PASS  单选：合法码 0（0 分仍算已作答）
+PASS  单选：非字典码
+PASS  单选：写数字而非字符串
+PASS  单选：已作答却带 option_code
+PASS  单选：缺失选项写 na + option_code
+PASS  单选：缺失选项却写 answered
+PASS  单选：缺失状态写错
+PASS  单选：缺失却带取值
+== 多选 ==
+PASS  多选：选项 5 个
+PASS  多选：允许空数组
+PASS  多选：字典顺序子集
+PASS  多选：单个选项
+PASS  多选：顺序颠倒
+PASS  多选：重复项
+PASS  多选：非字典码
+PASS  多选：写字符串而非数组
+PASS  多选：不允许空数组
+PASS  多选：互斥项单独选中
+PASS  多选：互斥项与其他并存
+PASS  多选：普通组合
+== 数值 ==
+PASS  数值：0 分合法
+PASS  数值：上界 15 合法
+PASS  数值：越上界
+PASS  数值：负数越下界
+PASS  数值：小数位超限
+PASS  数值：写字符串
+PASS  数值：fruit_count 无上界
+PASS  数值：无上界时大数合法
+== 时长、日期、时间 ==
+PASS  时长：94 秒
+PASS  时长：0 秒
+PASS  时长：小数秒
+PASS  时长：负数
+PASS  日期：标准格式
+PASS  日期：非法日历日
+PASS  日期：斜杠格式
+PASS  时间：09:30:00
+PASS  时间：缺秒
+PASS  时间：越界小时
+== 文本与词语原答 ==
+PASS  文本：正常内容
+PASS  文本：空白内容
+PASS  词语：保留重复词
+PASS  词语：允许空数组
+PASS  词语：含空白词
+PASS  词语：非数组
+== JSON 落库形态 ==
+PASS  JSON：单选写成带引号字符串
+PASS  JSON：多选写成数组
+PASS  JSON：整数不带小数点
+PASS  JSON：小数保留
+PASS  JSON：空数组写成 []
+PASS  JSON：明确缺失无取值
+PASS  JSON：未采集无取值
+PASS  JSON：中文词语转义正确
+== 答卷汇总 ==
+PASS  答卷：载入 31 个字段
+PASS  答卷：初始未采集 31
+PASS  答卷：15 题已作答
+PASS  答卷：核心字段已覆盖
+PASS  答卷：明确缺失计数
+PASS  答卷：未采集计数
+PASS  答卷：无校验错误
+PASS  答卷：明细 15 行（14 作答 + 1 缺失）
+PASS  答卷：已作答行字段齐全
+PASS  答卷：缺失行取值为 NULL 且无 option_code
+PASS  答卷：清除后未采集
+PASS  答卷：MoCA-B 核心候选 2 个
+PASS  答卷：未覆盖核心字段
+== 真实字典抽样 ==
+PASS  抽样：单选字段首个普通选项全部可写（520 个）
+PASS  抽样：缺失选项全部可按字典状态写入（43 个）
+
+合计 103 项：通过 103，失败 0
+
+===== ADScaleFormsUiTest  (exit=0) =====
+
+
+===== ScaleStoreSelfTest  (exit=0) =====
+ADScaleSystem 量表结果写入层自测（第四、五阶段）
+数据库  ：C:/Users/16838/AppData/Local/Temp/ADScaleSystemSelfTest-wDnNLO/data/adscale_scale_test.sqlite
+
+--- 建库与统一表安装 ---
+[PASS] T01 本地库打开成功
+[PASS] T02 统一结果表安装成功
+[PASS] T02b 重复安装幂等返回成功
+[PASS] T03 安装后统一表为空（草稿不入库）
+
+--- 草稿保存与加载 ---
+[PASS] T04 草稿保存成功
+[PASS] T05 草稿未写入统一结果表
+[PASS] T06 草稿明细可回读（3 条）
+
+--- 首次生效 ---
+[PASS] T07 首次生效返回 Ok
+[PASS] T08 主表 1 行
+[PASS] T09 明细 3 行
+[PASS] T10 首次生效 revision=1
+
+--- 相同内容重试 ---
+[PASS] T11 相同修订号 + 相同内容返回 Ok
+[PASS] T12 相同修订号内容不一致返回 Conflict
+
+--- 更正生效 ---
+[PASS] T13 更正生效返回 Ok
+[PASS] T14 更正后 revision 递增为 2
+[PASS] T15 更正后旧明细已替换
+[PASS] T16 持旧修订号更正返回 RevisionMismatch
+
+--- 缺失与本地元数据 ---
+[PASS] T17 缺失值答卷生效
+[PASS] T18 缺失行 value=NULL 且 answer_state/option_code 正确
+[PASS] T19 本地会话元数据已保存（录入者/评定者/计时/版本）
+[PASS] T20 正式生效后草稿明细已清理
+
+--- 作废答卷 ---
+[PASS] T21 作废返回 Ok
+[PASS] T22 主表级联删除明细（仅剩 r02 一份）
+[PASS] T23 本地会话状态置为 voided
+
+========================================
+通过 24 项，失败 0 项
+全部通过，退出码 0。
+
+===== DbSelfTest  (exit=0) =====
+ADScaleSystem 数据层自测（第三阶段：医院 / 患者 / 随访）
+建库脚本：:/db/schema.sql
+数据库  ：C:/Users/16838/AppData/Local/Temp/ADScaleSystemSelfTest-HobTZv/data/adscale_test.sqlite
+
+--- 建库与初始化 ---
+[PASS] T01 首次启动建库成功
+[PASS] T02 isOpen() 为真
+[PASS] T03 表已创建：t_hospital
+[PASS] T03 表已创建：t_patient
+[PASS] T03 表已创建：t_visit
+[PASS] T03 表已创建：t_sync_meta
+[PASS] T03 表已创建：t_code_dict
+[PASS] T04 编码字典已初始化（24 条）
+[PASS] T04b 外键约束已开启
+
+--- 医院表 ---
+[PASS] T05 新增医院成功
+[PASS] T05b 回写本机主键
+[PASS] T05c 自动生成全局 UUID
+[PASS] T06 医院编码重复被拒绝
+[PASS] T06b 重复编码给出中文提示
+[PASS] T06c 缺必填字段被拒绝
+[PASS] T07 修改医院成功
+[PASS] T07b 改名已落库
+[PASS] T07c row_version 自增为 2
+[PASS] T08 更新不存在的医院返回失败
+[PASS] T08b 失败原因可读
+
+--- 患者表 ---
+[PASS] T10 新增患者成功
+[PASS] T10b 回写主键与 UUID
+[PASS] T11 按 UUID 读取患者
+[PASS] T11b 数值字段读写一致
+[PASS] T11c 日期字段按 YYYY-MM-DD 存取
+[PASS] T12 按姓名模糊查询命中 1 条
+[PASS] T12b 按手机号片段查询命中 1 条
+[PASS] T12c 按院内编号查询命中 1 条
+[PASS] T12d 关键词 % 被转义，不会误命中全表
+[PASS] T12e 按医院过滤查询命中 1 条
+[PASS] T13 同一医院内院内编号重复被拒绝
+[PASS] T14 建档医院不存在时外键拦截
+[PASS] T15 修改患者成功
+[PASS] T15b 患者 row_version 自增为 2
+[PASS] T15c 修改内容已落库
+
+--- 随访表 ---
+[PASS] T16 新增基线随访成功
+[PASS] T16b 首访序号自动为 1
+[PASS] T16c 医院按患者所属自动补齐
+[PASS] T16d 状态默认为 1 进行中
+[PASS] T17 新增随访成功
+[PASS] T17b 第二个随访序号自动为 2
+[PASS] T18 按患者查到 2 条随访
+[PASS] T18b 最近随访按就诊日期取到 12-20
+[PASS] T18c 按医院查到 2 条随访
+[PASS] T19 修改随访状态成功
+[PASS] T19b 状态已改为 2 已完成
+
+--- 事务 ---
+[PASS] T20 开启事务
+[PASS] T20b 事务内插入成功
+[PASS] T20c 回滚事务
+[PASS] T20d 回滚后医院数仍为 1
+
+--- 软删除 ---
+[PASS] T21 软删除患者成功
+[PASS] T21b 软删除后按主键查不到
+[PASS] T21c 软删除后不出现在查询结果
+[PASS] T21d 只置标记不物理删行
+[PASS] T21e 重复删除返回失败
+
+--- 二次启动（幂等回归） ---
+[PASS] T22 关闭数据库
+[PASS] T23 二次启动可正常打开数据库
+[PASS] T23b 二次启动字典不重复插入
+[PASS] T24 二次启动后数据仍在
+[PASS] T24b 二次启动后可继续写入
+
+=====================================
+通过 60 项，失败 0 项
+全部通过，退出码 0。
+
+===== EssAnswerSelfTest  (exit=0) =====
+ESS-01 PASS  validCount=7 totalScore=10 rows=8 submitOk=true
+ESS-02 PASS  validCount=8 totalScore=0 rows=8 submitOk=true
+ESS-03 PASS  validCount=7 totalScore=16 rows=8 submitOk=true
+ESS-04 PASS  validCount=6 totalScore=9 rows=6 submitOk=false
+ESS-05 PASS  validCount=0 totalScore=0 rows=8 submitOk=false
+ESS-AD-06 非法选项码 PASS  rejected=true error=第 1 题：“4”不是字典中的选项码
+ESS-AD-07 单题往返 PASS  roundTrip=true invalidRejected=true
+ESS-AD-08 字段反序 PASS  reversedFields=true
+ESS-AD-09 响应上下文缺失 PASS  missingHospitalRejected=true invalidRevisionRejected=true
+合计 9 例：通过 9 例，失败 0 例
+
+===== ENeuropsychAdapterSelfTest  (exit=0) =====
+[PASS] D01 加载公共字段字典
+[PASS] D02 E 侧公共量表共 17 个
+[PASS] D03 [mmse] 字典字段与 core 字段存在（31 字段 / 2 core）
+[PASS] D03 [mocab] 字典字段与 core 字段存在（33 字段 / 2 core）
+[PASS] D03 [cdr] 字典字段与 core 字段存在（124 字段 / 4 core）
+[PASS] D03 [adas_cog] 字典字段与 core 字段存在（156 字段 / 3 core）
+[PASS] D03 [handedness] 字典字段与 core 字段存在（11 字段 / 2 core）
+[PASS] D03 [logical_memory] 字典字段与 core 字段存在（8 字段 / 4 core）
+[PASS] D03 [stt] 字典字段与 core 字段存在（4 字段 / 2 core）
+[PASS] D03 [avlt] 字典字段与 core 字段存在（41 字段 / 3 core）
+[PASS] D03 [vft] 字典字段与 core 字段存在（5 字段 / 5 core）
+[PASS] D03 [bnt] 字典字段与 core 字段存在（91 字段 / 2 core）
+[PASS] D03 [mes] 字典字段与 core 字段存在（28 字段 / 3 core）
+[PASS] D03 [faq] 字典字段与 core 字段存在（14 字段 / 2 core）
+[PASS] D03 [npi] 字典字段与 core 字段存在（64 字段 / 3 core）
+[PASS] D03 [ecog] 字典字段与 core 字段存在（16 字段 / 2 core）
+[PASS] D03 [psqi] 字典字段与 core 字段存在（34 字段 / 3 core）
+[PASS] D03 [rbdsq] 字典字段与 core 字段存在（15 字段 / 2 core）
+[PASS] D03 [ess] 字典字段与 core 字段存在（8 字段 / 1 core）
+[PASS] D04 E 侧 17 个 scale_code 合计 683 个字段
+[PASS] D05 E 侧 core=1 字段合计 45 个（全字典 66，D 侧 21）
+[PASS] A01 [mmse] 找到可写入的 core 字段
+[PASS] A02 [mmse] 合法样例通过答案校验
+[PASS] A03 [mmse] core 覆盖后允许提交
+[PASS] A04 [mmse] 生成统一库响应头
+[PASS] A05 [mmse] 只生成已采集的那 1 条明细
+[PASS] A06 [mmse] 明细行字段/类型/状态口径正确
+[PASS] A07 [mmse] toResultRecords 与 resultRows 数量一致
+[PASS] A08 [mmse] 从统一明细回读答卷
+[PASS] A09 [mmse] 回读值与原作答一致
+[PASS] A01 [mocab] 找到可写入的 core 字段
+[PASS] A02 [mocab] 合法样例通过答案校验
+[PASS] A03 [mocab] core 覆盖后允许提交
+[PASS] A04 [mocab] 生成统一库响应头
+[PASS] A05 [mocab] 只生成已采集的那 1 条明细
+[PASS] A06 [mocab] 明细行字段/类型/状态口径正确
+[PASS] A07 [mocab] toResultRecords 与 resultRows 数量一致
+[PASS] A08 [mocab] 从统一明细回读答卷
+[PASS] A09 [mocab] 回读值与原作答一致
+[PASS] A01 [cdr] 找到可写入的 core 字段
+[PASS] A02 [cdr] 合法样例通过答案校验
+[PASS] A03 [cdr] core 覆盖后允许提交
+[PASS] A04 [cdr] 生成统一库响应头
+[PASS] A05 [cdr] 只生成已采集的那 1 条明细
+[PASS] A06 [cdr] 明细行字段/类型/状态口径正确
+[PASS] A07 [cdr] toResultRecords 与 resultRows 数量一致
+[PASS] A08 [cdr] 从统一明细回读答卷
+[PASS] A09 [cdr] 回读值与原作答一致
+[PASS] A01 [adas_cog] 找到可写入的 core 字段
+[PASS] A02 [adas_cog] 合法样例通过答案校验
+[PASS] A03 [adas_cog] core 覆盖后允许提交
+[PASS] A04 [adas_cog] 生成统一库响应头
+[PASS] A05 [adas_cog] 只生成已采集的那 1 条明细
+[PASS] A06 [adas_cog] 明细行字段/类型/状态口径正确
+[PASS] A07 [adas_cog] toResultRecords 与 resultRows 数量一致
+[PASS] A08 [adas_cog] 从统一明细回读答卷
+[PASS] A09 [adas_cog] 回读值与原作答一致
+[PASS] A01 [handedness] 找到可写入的 core 字段
+[PASS] A02 [handedness] 合法样例通过答案校验
+[PASS] A03 [handedness] core 覆盖后允许提交
+[PASS] A04 [handedness] 生成统一库响应头
+[PASS] A05 [handedness] 只生成已采集的那 1 条明细
+[PASS] A06 [handedness] 明细行字段/类型/状态口径正确
+[PASS] A07 [handedness] toResultRecords 与 resultRows 数量一致
+[PASS] A08 [handedness] 从统一明细回读答卷
+[PASS] A09 [handedness] 回读值与原作答一致
+[PASS] A01 [logical_memory] 找到可写入的 core 字段
+[PASS] A02 [logical_memory] 合法样例通过答案校验
+[PASS] A03 [logical_memory] core 覆盖后允许提交
+[PASS] A04 [logical_memory] 生成统一库响应头
+[PASS] A05 [logical_memory] 只生成已采集的那 1 条明细
+[PASS] A06 [logical_memory] 明细行字段/类型/状态口径正确
+[PASS] A07 [logical_memory] toResultRecords 与 resultRows 数量一致
+[PASS] A08 [logical_memory] 从统一明细回读答卷
+[PASS] A09 [logical_memory] 回读值与原作答一致
+[PASS] A01 [stt] 找到可写入的 core 字段
+[PASS] A02 [stt] 合法样例通过答案校验
+[PASS] A03 [stt] core 覆盖后允许提交
+[PASS] A04 [stt] 生成统一库响应头
+[PASS] A05 [stt] 只生成已采集的那 1 条明细
+[PASS] A06 [stt] 明细行字段/类型/状态口径正确
+[PASS] A07 [stt] toResultRecords 与 resultRows 数量一致
+[PASS] A08 [stt] 从统一明细回读答卷
+[PASS] A09 [stt] 回读值与原作答一致
+[PASS] A01 [avlt] 找到可写入的 core 字段
+[PASS] A02 [avlt] 合法样例通过答案校验
+[PASS] A03 [avlt] core 覆盖后允许提交
+[PASS] A04 [avlt] 生成统一库响应头
+[PASS] A05 [avlt] 只生成已采集的那 1 条明细
+[PASS] A06 [avlt] 明细行字段/类型/状态口径正确
+[PASS] A07 [avlt] toResultRecords 与 resultRows 数量一致
+[PASS] A08 [avlt] 从统一明细回读答卷
+[PASS] A09 [avlt] 回读值与原作答一致
+[PASS] A01 [vft] 找到可写入的 core 字段
+[PASS] A02 [vft] 合法样例通过答案校验
+[PASS] A03 [vft] core 覆盖后允许提交
+[PASS] A04 [vft] 生成统一库响应头
+[PASS] A05 [vft] 只生成已采集的那 1 条明细
+[PASS] A06 [vft] 明细行字段/类型/状态口径正确
+[PASS] A07 [vft] toResultRecords 与 resultRows 数量一致
+[PASS] A08 [vft] 从统一明细回读答卷
+[PASS] A09 [vft] 回读值与原作答一致
+[PASS] A01 [bnt] 找到可写入的 core 字段
+[PASS] A02 [bnt] 合法样例通过答案校验
+[PASS] A03 [bnt] core 覆盖后允许提交
+[PASS] A04 [bnt] 生成统一库响应头
+[PASS] A05 [bnt] 只生成已采集的那 1 条明细
+[PASS] A06 [bnt] 明细行字段/类型/状态口径正确
+[PASS] A07 [bnt] toResultRecords 与 resultRows 数量一致
+[PASS] A08 [bnt] 从统一明细回读答卷
+[PASS] A09 [bnt] 回读值与原作答一致
+[PASS] A01 [mes] 找到可写入的 core 字段
+[PASS] A02 [mes] 合法样例通过答案校验
+[PASS] A03 [mes] core 覆盖后允许提交
+[PASS] A04 [mes] 生成统一库响应头
+[PASS] A05 [mes] 只生成已采集的那 1 条明细
+[PASS] A06 [mes] 明细行字段/类型/状态口径正确
+[PASS] A07 [mes] toResultRecords 与 resultRows 数量一致
+[PASS] A08 [mes] 从统一明细回读答卷
+[PASS] A09 [mes] 回读值与原作答一致
+[PASS] A01 [faq] 找到可写入的 core 字段
+[PASS] A02 [faq] 合法样例通过答案校验
+[PASS] A03 [faq] core 覆盖后允许提交
+[PASS] A04 [faq] 生成统一库响应头
+[PASS] A05 [faq] 只生成已采集的那 1 条明细
+[PASS] A06 [faq] 明细行字段/类型/状态口径正确
+[PASS] A07 [faq] toResultRecords 与 resultRows 数量一致
+[PASS] A08 [faq] 从统一明细回读答卷
+[PASS] A09 [faq] 回读值与原作答一致
+[PASS] A01 [npi] 找到可写入的 core 字段
+[PASS] A02 [npi] 合法样例通过答案校验
+[PASS] A03 [npi] core 覆盖后允许提交
+[PASS] A04 [npi] 生成统一库响应头
+[PASS] A05 [npi] 只生成已采集的那 1 条明细
+[PASS] A06 [npi] 明细行字段/类型/状态口径正确
+[PASS] A07 [npi] toResultRecords 与 resultRows 数量一致
+[PASS] A08 [npi] 从统一明细回读答卷
+[PASS] A09 [npi] 回读值与原作答一致
+[PASS] A01 [ecog] 找到可写入的 core 字段
+[PASS] A02 [ecog] 合法样例通过答案校验
+[PASS] A03 [ecog] core 覆盖后允许提交
+[PASS] A04 [ecog] 生成统一库响应头
+[PASS] A05 [ecog] 只生成已采集的那 1 条明细
+[PASS] A06 [ecog] 明细行字段/类型/状态口径正确
+[PASS] A07 [ecog] toResultRecords 与 resultRows 数量一致
+[PASS] A08 [ecog] 从统一明细回读答卷
+[PASS] A09 [ecog] 回读值与原作答一致
+[PASS] A01 [psqi] 找到可写入的 core 字段
+[PASS] A02 [psqi] 合法样例通过答案校验
+[PASS] A03 [psqi] core 覆盖后允许提交
+[PASS] A04 [psqi] 生成统一库响应头
+[PASS] A05 [psqi] 只生成已采集的那 1 条明细
+[PASS] A06 [psqi] 明细行字段/类型/状态口径正确
+[PASS] A07 [psqi] toResultRecords 与 resultRows 数量一致
+[PASS] A08 [psqi] 从统一明细回读答卷
+[PASS] A09 [psqi] 回读值与原作答一致
+[PASS] A01 [rbdsq] 找到可写入的 core 字段
+[PASS] A02 [rbdsq] 合法样例通过答案校验
+[PASS] A03 [rbdsq] core 覆盖后允许提交
+[PASS] A04 [rbdsq] 生成统一库响应头
+[PASS] A05 [rbdsq] 只生成已采集的那 1 条明细
+[PASS] A06 [rbdsq] 明细行字段/类型/状态口径正确
+[PASS] A07 [rbdsq] toResultRecords 与 resultRows 数量一致
+[PASS] A08 [rbdsq] 从统一明细回读答卷
+[PASS] A09 [rbdsq] 回读值与原作答一致
+[PASS] A01 [ess] 找到可写入的 core 字段
+[PASS] A02 [ess] 合法样例通过答案校验
+[PASS] A03 [ess] core 覆盖后允许提交
+[PASS] A04 [ess] 生成统一库响应头
+[PASS] A05 [ess] 只生成已采集的那 1 条明细
+[PASS] A06 [ess] 明细行字段/类型/状态口径正确
+[PASS] A07 [ess] toResultRecords 与 resultRows 数量一致
+[PASS] A08 [ess] 从统一明细回读答卷
+[PASS] A09 [ess] 回读值与原作答一致
+[PASS] S01 ecog.q1 选 NA：answer_state=na、value=NULL、option_code=NA
+[PASS] S02 cdr.io_1 选 9：answer_state=unknown、value=NULL、option_code=9
+[PASS] S03 样例选择 0 分作为有效数值
+[PASS] S04 有效 0 分写 answered/0；未施测写 not_tested/NULL 行
+[PASS] S05 VFT 词语原答保留顺序与重复词
+[PASS] S06 找到 avlt 多选字段
+[PASS] S07 多选必须按字典顺序、不得重复
+[PASS] S08 找到 mocab 计时字段
+[PASS] S09 duration 为整数秒且非负，time 为 HH:mm:ss
+[PASS] S10 STT 练习耗时仅本地，不写统一结果表（只写 2 个正式耗时）
+[PASS] S11 MMSE 汇总前 total 未填写
+[PASS] S12 MMSE 30 题有效作答后 total 自动等于得分和（15）
+[PASS] S13 MMSE 自动汇总后可提交
+[PASS] S14 MMSE 未全部有效作答时不自动生成总分
+[PASS] S15 构造待破坏的统一明细
+[PASS] S16 非法 JSON 值被回读拒绝
+[PASS] S17 purpose 与字典不一致被拒绝
+[PASS] S18 未知字段被拒绝
+[PASS] S19 空 hospital_id 被拒绝
+[PASS] S20 带首尾空白的 hospital_id 被拒绝
+[PASS] S21 非法评估日期被拒绝
+[PASS] S22 revision<1 被拒绝
+[PASS] M01 打开 field_mapping.csv
+[PASS] M02 field_mapping.csv 共 943 数据行 + 表头
+[PASS] M03 映射表列齐全
+[PASS] M04 E 侧映射行数 = 683
+[PASS] M05 683 行 internal_code / internal_label 全部非空
+[PASS] M06 E 侧映射不再含“待实现”标记
+[PASS] M07 16 个通用量表 internal_code=field_code；ESS 保留专用内码
+[PASS] M08 通用量表 internal_label=field_label
+[PASS] M09 purpose/value_type/core 与字段字典逐项一致
+[PASS] M10 ESS 8 行保留专用适配层内码
+[PASS] M11 映射表与 fields.csv 的 E 侧字段集合完全一致（683/683）
+
+========================================
+E-02/E-03 适配层自测：通过 207 项，失败 0 项
+全部通过，退出码 0。
+
+===== ENeuropsychIntegrationSelfTest  (exit=0) =====
+[PASS] I01 加载公共字段字典
+[PASS] I02 创建临时目录
+[PASS] I03 打开临时 SQLite 数据库
+[PASS] I04 安装统一结果表
+
+--- 17 个量表统一库流水线（草稿→提交→回读） ---
+[PASS] P01 [mmse] 填写全部 core=1 字段（2 个）
+[PASS] P02 [mmse] 输入通过适配层统一校验
+[PASS] P03 [mmse] 生成响应头
+[PASS] P04 [mmse] 生成统一明细（2 条）
+[PASS] P06 [mmse] 草稿保存成功（本地扩展表）
+[PASS] P07 [mmse] 草稿明细回读一致
+[PASS] P08 [mmse] 草稿不写统一结果表
+[PASS] P09 [mmse] 会话状态为 draft
+[PASS] P10 [mmse] 首次提交返回 Ok
+[PASS] P11 [mmse] 统一结果明细回读一致（2 条）
+[PASS] P12 [mmse] 统一主记录字段/修订号正确
+[PASS] P13 [mmse] 提交后会话状态 submitted / revision=1
+[PASS] P14 [mmse] 提交后本地草稿明细已清理
+[PASS] P15 [mmse] 从统一结果表回读为答卷
+[PASS] P16 [mmse] 至少写入一个 core=1 字段（score_01）
+[PASS] P19 [mmse] 相同内容重试幂等返回 Ok
+[PASS] P01 [mocab] 填写全部 core=1 字段（2 个）
+[PASS] P02 [mocab] 输入通过适配层统一校验
+[PASS] P03 [mocab] 生成响应头
+[PASS] P04 [mocab] 生成统一明细（2 条）
+[PASS] P06 [mocab] 草稿保存成功（本地扩展表）
+[PASS] P07 [mocab] 草稿明细回读一致
+[PASS] P08 [mocab] 草稿不写统一结果表
+[PASS] P09 [mocab] 会话状态为 draft
+[PASS] P10 [mocab] 首次提交返回 Ok
+[PASS] P11 [mocab] 统一结果明细回读一致（2 条）
+[PASS] P12 [mocab] 统一主记录字段/修订号正确
+[PASS] P13 [mocab] 提交后会话状态 submitted / revision=1
+[PASS] P14 [mocab] 提交后本地草稿明细已清理
+[PASS] P15 [mocab] 从统一结果表回读为答卷
+[PASS] P16 [mocab] 至少写入一个 core=1 字段（executive_score）
+[PASS] P19 [mocab] 相同内容重试幂等返回 Ok
+[PASS] P01 [cdr] 填写全部 core=1 字段（4 个）
+[PASS] P02 [cdr] 输入通过适配层统一校验
+[PASS] P03 [cdr] 生成响应头
+[PASS] P04 [cdr] 生成统一明细（5 条）
+[PASS] P06 [cdr] 草稿保存成功（本地扩展表）
+[PASS] P07 [cdr] 草稿明细回读一致
+[PASS] P08 [cdr] 草稿不写统一结果表
+[PASS] P09 [cdr] 会话状态为 draft
+[PASS] P10 [cdr] 首次提交返回 Ok
+[PASS] P11 [cdr] 统一结果明细回读一致（5 条）
+[PASS] P12 [cdr] 统一主记录字段/修订号正确
+[PASS] P13 [cdr] 提交后会话状态 submitted / revision=1
+[PASS] P14 [cdr] 提交后本地草稿明细已清理
+[PASS] P15 [cdr] 从统一结果表回读为答卷
+[PASS] P16 [cdr] 至少写入一个 core=1 字段（im_1）
+[PASS] P18 [cdr.io_1] 统一库中 9：unknown / NULL / option_code=9
+[PASS] P19 [cdr] 相同内容重试幂等返回 Ok
+[PASS] P01 [adas_cog] 填写全部 core=1 字段（3 个）
+[PASS] P02 [adas_cog] 输入通过适配层统一校验
+[PASS] P03 [adas_cog] 生成响应头
+[PASS] P04 [adas_cog] 生成统一明细（3 条）
+[PASS] P06 [adas_cog] 草稿保存成功（本地扩展表）
+[PASS] P07 [adas_cog] 草稿明细回读一致
+[PASS] P08 [adas_cog] 草稿不写统一结果表
+[PASS] P09 [adas_cog] 会话状态为 draft
+[PASS] P10 [adas_cog] 首次提交返回 Ok
+[PASS] P11 [adas_cog] 统一结果明细回读一致（3 条）
+[PASS] P12 [adas_cog] 统一主记录字段/修订号正确
+[PASS] P13 [adas_cog] 提交后会话状态 submitted / revision=1
+[PASS] P14 [adas_cog] 提交后本地草稿明细已清理
+[PASS] P15 [adas_cog] 从统一结果表回读为答卷
+[PASS] P16 [adas_cog] 至少写入一个 core=1 字段（q1_r1[w01].recalled）
+[PASS] P19 [adas_cog] 相同内容重试幂等返回 Ok
+[PASS] P01 [handedness] 填写全部 core=1 字段（2 个）
+[PASS] P02 [handedness] 输入通过适配层统一校验
+[PASS] P03 [handedness] 生成响应头
+[PASS] P04 [handedness] 生成统一明细（2 条）
+[PASS] P06 [handedness] 草稿保存成功（本地扩展表）
+[PASS] P07 [handedness] 草稿明细回读一致
+[PASS] P08 [handedness] 草稿不写统一结果表
+[PASS] P09 [handedness] 会话状态为 draft
+[PASS] P10 [handedness] 首次提交返回 Ok
+[PASS] P11 [handedness] 统一结果明细回读一致（2 条）
+[PASS] P12 [handedness] 统一主记录字段/修订号正确
+[PASS] P13 [handedness] 提交后会话状态 submitted / revision=1
+[PASS] P14 [handedness] 提交后本地草稿明细已清理
+[PASS] P15 [handedness] 从统一结果表回读为答卷
+[PASS] P16 [handedness] 至少写入一个 core=1 字段（movements[write].hand）
+[PASS] P19 [handedness] 相同内容重试幂等返回 Ok
+[PASS] P01 [logical_memory] 填写全部 core=1 字段（4 个）
+[PASS] P02 [logical_memory] 输入通过适配层统一校验
+[PASS] P03 [logical_memory] 生成响应头
+[PASS] P04 [logical_memory] 生成统一明细（4 条）
+[PASS] P06 [logical_memory] 草稿保存成功（本地扩展表）
+[PASS] P07 [logical_memory] 草稿明细回读一致
+[PASS] P08 [logical_memory] 草稿不写统一结果表
+[PASS] P09 [logical_memory] 会话状态为 draft
+[PASS] P10 [logical_memory] 首次提交返回 Ok
+[PASS] P11 [logical_memory] 统一结果明细回读一致（4 条）
+[PASS] P12 [logical_memory] 统一主记录字段/修订号正确
+[PASS] P13 [logical_memory] 提交后会话状态 submitted / revision=1
+[PASS] P14 [logical_memory] 提交后本地草稿明细已清理
+[PASS] P15 [logical_memory] 从统一结果表回读为答卷
+[PASS] P16 [logical_memory] 至少写入一个 core=1 字段（immediate_story）
+[PASS] P19 [logical_memory] 相同内容重试幂等返回 Ok
+[PASS] P01 [stt] 填写全部 core=1 字段（2 个）
+[PASS] P02 [stt] 输入通过适配层统一校验
+[PASS] P03 [stt] 生成响应头
+[PASS] P04 [stt] 生成统一明细（2 条）
+[PASS] P05 [stt] 只写 2 个正式耗时，不写练习耗时
+[PASS] P06 [stt] 草稿保存成功（本地扩展表）
+[PASS] P07 [stt] 草稿明细回读一致
+[PASS] P08 [stt] 草稿不写统一结果表
+[PASS] P09 [stt] 会话状态为 draft
+[PASS] P10 [stt] 首次提交返回 Ok
+[PASS] P11 [stt] 统一结果明细回读一致（2 条）
+[PASS] P12 [stt] 统一主记录字段/修订号正确
+[PASS] P13 [stt] 提交后会话状态 submitted / revision=1
+[PASS] P14 [stt] 提交后本地草稿明细已清理
+[PASS] P15 [stt] 从统一结果表回读为答卷
+[PASS] P16 [stt] 至少写入一个 core=1 字段（a_test_elapsed）
+[PASS] P19 [stt] 相同内容重试幂等返回 Ok
+[PASS] P01 [avlt] 填写全部 core=1 字段（3 个）
+[PASS] P02 [avlt] 输入通过适配层统一校验
+[PASS] P03 [avlt] 生成响应头
+[PASS] P04 [avlt] 生成统一明细（3 条）
+[PASS] P06 [avlt] 草稿保存成功（本地扩展表）
+[PASS] P07 [avlt] 草稿明细回读一致
+[PASS] P08 [avlt] 草稿不写统一结果表
+[PASS] P09 [avlt] 会话状态为 draft
+[PASS] P10 [avlt] 首次提交返回 Ok
+[PASS] P11 [avlt] 统一结果明细回读一致（3 条）
+[PASS] P12 [avlt] 统一主记录字段/修订号正确
+[PASS] P13 [avlt] 提交后会话状态 submitted / revision=1
+[PASS] P14 [avlt] 提交后本地草稿明细已清理
+[PASS] P15 [avlt] 从统一结果表回读为答卷
+[PASS] P16 [avlt] 至少写入一个 core=1 字段（learning[n1].hits）
+[PASS] P19 [avlt] 相同内容重试幂等返回 Ok
+[PASS] P01 [vft] 填写全部 core=1 字段（5 个）
+[PASS] P02 [vft] 输入通过适配层统一校验
+[PASS] P03 [vft] 生成响应头
+[PASS] P04 [vft] 生成统一明细（5 条）
+[PASS] P06 [vft] 草稿保存成功（本地扩展表）
+[PASS] P07 [vft] 草稿明细回读一致
+[PASS] P08 [vft] 草稿不写统一结果表
+[PASS] P09 [vft] 会话状态为 draft
+[PASS] P10 [vft] 首次提交返回 Ok
+[PASS] P11 [vft] 统一结果明细回读一致（5 条）
+[PASS] P12 [vft] 统一主记录字段/修订号正确
+[PASS] P13 [vft] 提交后会话状态 submitted / revision=1
+[PASS] P14 [vft] 提交后本地草稿明细已清理
+[PASS] P15 [vft] 从统一结果表回读为答卷
+[PASS] P16 [vft] 至少写入一个 core=1 字段（animals[seconds_01_15].words）
+[PASS] P19 [vft] 相同内容重试幂等返回 Ok
+[PASS] P01 [bnt] 填写全部 core=1 字段（2 个）
+[PASS] P02 [bnt] 输入通过适配层统一校验
+[PASS] P03 [bnt] 生成响应头
+[PASS] P04 [bnt] 生成统一明细（2 条）
+[PASS] P06 [bnt] 草稿保存成功（本地扩展表）
+[PASS] P07 [bnt] 草稿明细回读一致
+[PASS] P08 [bnt] 草稿不写统一结果表
+[PASS] P09 [bnt] 会话状态为 draft
+[PASS] P10 [bnt] 首次提交返回 Ok
+[PASS] P11 [bnt] 统一结果明细回读一致（2 条）
+[PASS] P12 [bnt] 统一主记录字段/修订号正确
+[PASS] P13 [bnt] 提交后会话状态 submitted / revision=1
+[PASS] P14 [bnt] 提交后本地草稿明细已清理
+[PASS] P15 [bnt] 从统一结果表回读为答卷
+[PASS] P16 [bnt] 至少写入一个 core=1 字段（cards[item_01].spontaneous）
+[PASS] P19 [bnt] 相同内容重试幂等返回 Ok
+[PASS] P01 [mes] 填写全部 core=1 字段（3 个）
+[PASS] P02 [mes] 输入通过适配层统一校验
+[PASS] P03 [mes] 生成响应头
+[PASS] P04 [mes] 生成统一明细（3 条）
+[PASS] P06 [mes] 草稿保存成功（本地扩展表）
+[PASS] P07 [mes] 草稿明细回读一致
+[PASS] P08 [mes] 草稿不写统一结果表
+[PASS] P09 [mes] 会话状态为 draft
+[PASS] P10 [mes] 首次提交返回 Ok
+[PASS] P11 [mes] 统一结果明细回读一致（3 条）
+[PASS] P12 [mes] 统一主记录字段/修订号正确
+[PASS] P13 [mes] 提交后会话状态 submitted / revision=1
+[PASS] P14 [mes] 提交后本地草稿明细已清理
+[PASS] P15 [mes] 从统一结果表回读为答卷
+[PASS] P16 [mes] 至少写入一个 core=1 字段（learning[n1].points）
+[PASS] P19 [mes] 相同内容重试幂等返回 Ok
+[PASS] P01 [faq] 填写全部 core=1 字段（2 个）
+[PASS] P02 [faq] 输入通过适配层统一校验
+[PASS] P03 [faq] 生成响应头
+[PASS] P04 [faq] 生成统一明细（3 条）
+[PASS] P06 [faq] 草稿保存成功（本地扩展表）
+[PASS] P07 [faq] 草稿明细回读一致
+[PASS] P08 [faq] 草稿不写统一结果表
+[PASS] P09 [faq] 会话状态为 draft
+[PASS] P10 [faq] 首次提交返回 Ok
+[PASS] P11 [faq] 统一结果明细回读一致（3 条）
+[PASS] P12 [faq] 统一主记录字段/修订号正确
+[PASS] P13 [faq] 提交后会话状态 submitted / revision=1
+[PASS] P14 [faq] 提交后本地草稿明细已清理
+[PASS] P15 [faq] 从统一结果表回读为答卷
+[PASS] P16 [faq] 至少写入一个 core=1 字段（q1）
+[PASS] P19 [faq] 相同内容重试幂等返回 Ok
+[PASS] P01 [npi] 填写全部 core=1 字段（3 个）
+[PASS] P02 [npi] 输入通过适配层统一校验
+[PASS] P03 [npi] 生成响应头
+[PASS] P04 [npi] 生成统一明细（3 条）
+[PASS] P06 [npi] 草稿保存成功（本地扩展表）
+[PASS] P07 [npi] 草稿明细回读一致
+[PASS] P08 [npi] 草稿不写统一结果表
+[PASS] P09 [npi] 会话状态为 draft
+[PASS] P10 [npi] 首次提交返回 Ok
+[PASS] P11 [npi] 统一结果明细回读一致（3 条）
+[PASS] P12 [npi] 统一主记录字段/修订号正确
+[PASS] P13 [npi] 提交后会话状态 submitted / revision=1
+[PASS] P14 [npi] 提交后本地草稿明细已清理
+[PASS] P15 [npi] 从统一结果表回读为答卷
+[PASS] P16 [npi] 至少写入一个 core=1 字段（symptoms[q1].present）
+[PASS] P19 [npi] 相同内容重试幂等返回 Ok
+[PASS] P01 [ecog] 填写全部 core=1 字段（2 个）
+[PASS] P02 [ecog] 输入通过适配层统一校验
+[PASS] P03 [ecog] 生成响应头
+[PASS] P04 [ecog] 生成统一明细（3 条）
+[PASS] P06 [ecog] 草稿保存成功（本地扩展表）
+[PASS] P07 [ecog] 草稿明细回读一致
+[PASS] P08 [ecog] 草稿不写统一结果表
+[PASS] P09 [ecog] 会话状态为 draft
+[PASS] P10 [ecog] 首次提交返回 Ok
+[PASS] P11 [ecog] 统一结果明细回读一致（3 条）
+[PASS] P12 [ecog] 统一主记录字段/修订号正确
+[PASS] P13 [ecog] 提交后会话状态 submitted / revision=1
+[PASS] P14 [ecog] 提交后本地草稿明细已清理
+[PASS] P15 [ecog] 从统一结果表回读为答卷
+[PASS] P16 [ecog] 至少写入一个 core=1 字段（q1）
+[PASS] P17 [ecog.q2] 统一库中 NA：na / NULL / option_code=NA
+[PASS] P19 [ecog] 相同内容重试幂等返回 Ok
+[PASS] P01 [psqi] 填写全部 core=1 字段（3 个）
+[PASS] P02 [psqi] 输入通过适配层统一校验
+[PASS] P03 [psqi] 生成响应头
+[PASS] P04 [psqi] 生成统一明细（3 条）
+[PASS] P06 [psqi] 草稿保存成功（本地扩展表）
+[PASS] P07 [psqi] 草稿明细回读一致
+[PASS] P08 [psqi] 草稿不写统一结果表
+[PASS] P09 [psqi] 会话状态为 draft
+[PASS] P10 [psqi] 首次提交返回 Ok
+[PASS] P11 [psqi] 统一结果明细回读一致（3 条）
+[PASS] P12 [psqi] 统一主记录字段/修订号正确
+[PASS] P13 [psqi] 提交后会话状态 submitted / revision=1
+[PASS] P14 [psqi] 提交后本地草稿明细已清理
+[PASS] P15 [psqi] 从统一结果表回读为答卷
+[PASS] P16 [psqi] 至少写入一个 core=1 字段（q1）
+[PASS] P19 [psqi] 相同内容重试幂等返回 Ok
+[PASS] P01 [rbdsq] 填写全部 core=1 字段（2 个）
+[PASS] P02 [rbdsq] 输入通过适配层统一校验
+[PASS] P03 [rbdsq] 生成响应头
+[PASS] P04 [rbdsq] 生成统一明细（2 条）
+[PASS] P06 [rbdsq] 草稿保存成功（本地扩展表）
+[PASS] P07 [rbdsq] 草稿明细回读一致
+[PASS] P08 [rbdsq] 草稿不写统一结果表
+[PASS] P09 [rbdsq] 会话状态为 draft
+[PASS] P10 [rbdsq] 首次提交返回 Ok
+[PASS] P11 [rbdsq] 统一结果明细回读一致（2 条）
+[PASS] P12 [rbdsq] 统一主记录字段/修订号正确
+[PASS] P13 [rbdsq] 提交后会话状态 submitted / revision=1
+[PASS] P14 [rbdsq] 提交后本地草稿明细已清理
+[PASS] P15 [rbdsq] 从统一结果表回读为答卷
+[PASS] P16 [rbdsq] 至少写入一个 core=1 字段（q1）
+[PASS] P19 [rbdsq] 相同内容重试幂等返回 Ok
+[PASS] P01 [ess] 填写全部 core=1 字段（1 个）
+[PASS] P02 [ess] 输入通过适配层统一校验
+[PASS] P03 [ess] 生成响应头
+[PASS] P04 [ess] 生成统一明细（1 条）
+[PASS] P06 [ess] 草稿保存成功（本地扩展表）
+[PASS] P07 [ess] 草稿明细回读一致
+[PASS] P08 [ess] 草稿不写统一结果表
+[PASS] P09 [ess] 会话状态为 draft
+[PASS] P10 [ess] 首次提交返回 Ok
+[PASS] P11 [ess] 统一结果明细回读一致（1 条）
+[PASS] P12 [ess] 统一主记录字段/修订号正确
+[PASS] P13 [ess] 提交后会话状态 submitted / revision=1
+[PASS] P14 [ess] 提交后本地草稿明细已清理
+[PASS] P15 [ess] 从统一结果表回读为答卷
+[PASS] P16 [ess] 至少写入一个 core=1 字段（situations[q1].response）
+[PASS] P19 [ess] 相同内容重试幂等返回 Ok
+[PASS] P20 scale_response 共 17 份（17 个 scale_code）
+[PASS] P21 统一库覆盖 E 侧 17 个 scale_code
+[PASS] P22 scale_result 行数等于适配层生成总数（48）
+[PASS] P23 MMSE 更正提交返回 Ok（revision 1→2）
+[PASS] P24 更正后 revision=2
+[PASS] P25 更正后旧明细被替换（2 条）
+[PASS] P26 持旧 revision 再提交被拦截为 Conflict
+
+--- 17 个字典驱动页面创建与字段数 ---
+[PASS] U01 NeuropsychModulePage 字典加载成功
+[PASS] U02 模块页提供 E 侧 17 个量表入口
+[PASS] U03 [mmse] 打开量表页面
+[PASS] U04 [mmse] 页面字段/分页/首个 core 行与字典一致（31 字段，7 页）
+[PASS] U03 [mocab] 打开量表页面
+[PASS] U04 [mocab] 页面字段/分页/首个 core 行与字典一致（33 字段，7 页）
+[PASS] U03 [cdr] 打开量表页面
+[PASS] U04 [cdr] 页面字段/分页/首个 core 行与字典一致（124 字段，25 页）
+[PASS] U03 [adas_cog] 打开量表页面
+[PASS] U04 [adas_cog] 页面字段/分页/首个 core 行与字典一致（156 字段，32 页）
+[PASS] U03 [handedness] 打开量表页面
+[PASS] U04 [handedness] 页面字段/分页/首个 core 行与字典一致（11 字段，3 页）
+[PASS] U03 [logical_memory] 打开量表页面
+[PASS] U04 [logical_memory] 页面字段/分页/首个 core 行与字典一致（8 字段，2 页）
+[PASS] U03 [stt] 打开量表页面
+[PASS] U04 [stt] 页面字段/分页/首个 core 行与字典一致（4 字段，1 页）
+[PASS] U03 [avlt] 打开量表页面
+[PASS] U04 [avlt] 页面字段/分页/首个 core 行与字典一致（41 字段，9 页）
+[PASS] U03 [vft] 打开量表页面
+[PASS] U04 [vft] 页面字段/分页/首个 core 行与字典一致（5 字段，1 页）
+[PASS] U03 [bnt] 打开量表页面
+[PASS] U04 [bnt] 页面字段/分页/首个 core 行与字典一致（91 字段，19 页）
+[PASS] U03 [mes] 打开量表页面
+[PASS] U04 [mes] 页面字段/分页/首个 core 行与字典一致（28 字段，6 页）
+[PASS] U03 [faq] 打开量表页面
+[PASS] U04 [faq] 页面字段/分页/首个 core 行与字典一致（14 字段，3 页）
+[PASS] U03 [npi] 打开量表页面
+[PASS] U04 [npi] 页面字段/分页/首个 core 行与字典一致（64 字段，13 页）
+[PASS] U03 [ecog] 打开量表页面
+[PASS] U04 [ecog] 页面字段/分页/首个 core 行与字典一致（16 字段，4 页）
+[PASS] U03 [psqi] 打开量表页面
+[PASS] U04 [psqi] 页面字段/分页/首个 core 行与字典一致（34 字段，7 页）
+[PASS] U03 [rbdsq] 打开量表页面
+[PASS] U04 [rbdsq] 页面字段/分页/首个 core 行与字典一致（15 字段，3 页）
+[PASS] U03 [ess] 打开量表页面
+[PASS] U04 [ess] 页面字段/分页/首个 core 行与字典一致（8 字段，2 页）
+[PASS] U05 17 个量表页面全部创建成功
+
+--- NeuropsychScalePage 草稿/提交/载入流程（MMSE） ---
+[PASS] U06 打开 MMSE 页面
+[PASS] U07 MMSE 页面保存草稿成功
+[PASS] U08 保存草稿后页面状态 draft/revision=1
+[PASS] U09 保存草稿时 MMSE 自动汇总 total=17 并入草稿（31 行）
+[PASS] U10 页面保存草稿不写统一结果表
+[PASS] U11 MMSE 页面提交成功
+[PASS] U12 提交后页面状态 submitted
+[PASS] U13 页面提交写出 31 条明细、主表 revision=1
+[PASS] U14 提交后题项控件锁定只读
+[PASS] U15 提交后保存/提交按钮禁用
+[PASS] U16 新建空白答卷生成新 response_id 并清空
+[PASS] U17 新建后题项控件恢复可编辑
+[PASS] U18 重新载入已提交的 MMSE 答卷
+[PASS] U19 载入后答案与总分恢复且仍只读
+[PASS] U20 载入已提交卷后控件仍锁定
+
+--- ESS 草稿载入后继续提交 ---
+[PASS] U21 ESS 8 个字段均为 choice
+[PASS] U22 ESS 页面保存草稿成功
+[PASS] U23 ESS 草稿未写统一表
+[PASS] U24 ESS 草稿 8 条明细（含有效 0 分）
+[PASS] U25 ESS 重新载入草稿成功
+[PASS] U26 载入后有效 0 分仍为 answered/0
+[PASS] U27 ESS 从草稿继续提交成功
+[PASS] U28 ESS 提交写出 8 条明细与统一主记录
+
+--- ECOG 编辑器选 NA 的 option_code 落库 ---
+[PASS] U29 找到 ECOG q1 的 ChoiceEditor
+[PASS] U30 ChoiceEditor 选 NA 后编辑器答案保留 option_code
+[PASS] U31 页面保存草稿时 q1 NA 的 option_code 未丢失
+[PASS] U32 页面提交后统一库 q1 NA 的 option_code 保留
+
+--- 默认构造从 Qt 资源加载字段字典 ---
+[PASS] U33 默认构造从 :/dict/fields.csv 加载字典成功
+[PASS] U34 资源字典提供 17 个 E 侧 scale_code
+[PASS] U35 资源字典打开 ADAS-Cog 页面（156 字段 / 32 页）
+[PASS] U36 无患者上下文时默认患者标识为统一病例 PT-DEMO-0001
+[PASS] U37 量表页面从 ModuleContext::currentPatientUuid() 预填患者 UUID
+
+========================================
+E 侧第六阶段集成自测：通过 355 项，失败 0 项
+全部通过，退出码 0。
+
+===== ScaleFormSelfTest  (exit=0) =====
+�����Բ�ִ������������֪�½�����������SCD-Q9��
+�����ļ���C:/Users/16838/Desktop/ADScaleSystem/tests/data/scdq9_cases.json
+��������6��������룺ϵͳ���ر��루GBK����
+
+����Ԫ���ݣ�SCD-Q9��
+
+����ִ��
+[SCD-01] ȫѡ��߷֣�9 ��ȫ����/�������ܷ� 9
+       ͨ��
+[SCD-02] ȫѡ��ͷ֣�6 ��� + 3 ���δ���ܷ� 0
+       ͨ��
+[SCD-03] ���ֵ���� 0.5 �ֵ��� 0 �ֵ����ܷ� 4.5
+       ͨ��
+[SCD-04] ��ֵ���3 ��ȫż����6 ��ȫ���ܷ� 1.5
+       ͨ��
+[SCD-05] ȱ 1 �⣺D9 δ���Ѵ� 8 ��� 8 �ֵ��ύ����
+       ͨ��
+[SCD-06] �Ƿ����룺D4 ����9����У�鱨������Ⱦ������Ϊδ��д
+       ͨ��
+
+���� 6 ����ͨ�� 6��ʧ�� 0
+�����Բ�ִ����������ʷ
+�����ļ���C:/Users/16838/Desktop/ADScaleSystem/tests/data/past_history_cases.json
+��������7��������룺ϵͳ���ر��루GBK����
+
+����Ԫ���ݣ�����ʷ��
+
+����ִ��
+[PH-01] 11 �鸸��ȫ�񣺽���ʾ 13 �⣬�ύ����
+       ͨ��
+[PH-02] B1 ��Ѫ�ܲ���չ������ȫ 5 ������� 5 ѡ 1 �����⣩
+       ͨ��
+[PH-03] B2 ��Ѫѹ + B11 ����ʷ����ֵ�����ı��Ⲣ��
+       ͨ��
+[PH-04] ����������B1 ѡ���񡱵��� 5 ��������ֵ�����뱻����
+       ͨ��
+[PH-05] B1 ѡ���ǡ��� 5 ������ȫȱ���ύ̬�� 5 �����ݸ�̬����
+       ͨ��
+[PH-06] B6 ƶѪ����ԭ�� CB.1�CCB.3 ���չ������ȫ
+       ͨ��
+[PH-07] B12 �Ƿ����롰3����У�鱨������Ⱦ������Ϊδ��д
+       ͨ��
+
+���� 7 ����ͨ�� 7��ʧ�� 0
+�����Բ�ִ����������ʷ
+�����ļ���C:/Users/16838/Desktop/ADScaleSystem/tests/data/personal_history_cases.json
+��������7��������룺ϵͳ���ر��루GBK����
+
+����Ԫ���ݣ�����ʷ��
+
+����ִ��
+[PS-01] C1/C2 ȫ��C3 ȫ��մ���� 7 ��ɼ����ύ����
+       ͨ��
+[PS-02] C1 ���̲��ѽ��̣�����Ƕ�� C1.4 ��ȷչ��
+       ͨ��
+[PS-03] C2 ���Ʋ��ѽ�ƣ�������� + ����Ƕ�� C2.3.1
+       ͨ��
+[PS-04] ���� D3 ��ͻ��C3.2=�� ��Ƶ��=�Ӳ�������ʾ�������
+       ͨ��
+[PS-05] ����������C1 ѡ���񡱵��� C1.1/C1.3/C1.4 ��ֵ
+       ͨ��
+[PS-06] C1 ѡ���ǡ��� 3 ������ȫȱ���ύ�� 3 �����ݸ����
+       ͨ��
+[PS-07] C3 ����Ƶ���⣺�� C3.2.1 �г�ͻ�����������Ӳ�������ʾ
+       ͨ��
+
+���� 7 ����ͨ�� 7��ʧ�� 0
+
+�ܼ� 20 ����ͨ�� 20��ʧ�� 0������ͨ�� 424��ʧ�� 0
+
+===== GeneralInfoSelfTest  (exit=0) =====
+һ������ҳ���������ִ����
+�����ļ���C:/Users/16838/Desktop/ADScaleSystem/tests/data/general_info_cases.json
+��������8��������룺ϵͳ���ر��루GBK����
+
+[GI-01] �������������������ͬס����ѡ��������д˵��
+       ͨ��
+[GI-02] ���ӣ����δ����� A9.2 �������뱻���
+       ͨ��
+[GI-03] ��С���ֻ���������Ա𡢾�ס���ţ��ܽ�������Ϊ 0 ��
+       ͨ��
+[GI-04] ��ʽ��������֤���������ڡ����ߡ��ֻ����Ĵ�Խ��
+       ͨ��
+[GI-05] ���������ѡ��ǩ��֪��ͬ�⵫��ϸȫ��
+       ͨ��
+[GI-06] ����ȱʧ���������Ա𡢾�ס��������δ��
+       ͨ��
+[GI-07] ��������ȱʧ�������ͬס��ͬס��Աѡ��������ûд˵��
+       ͨ��
+[GI-08] �������գ�2 �� 29 �ճ�����ҳ��������ύ���ñ���
+       ͨ��
+
+����߽磨�̶����ڣ������������ڱ仯��
+[AGE-01] �������գ�ƽ������֮ǰ����ʵ������Ϊ 74��
+       ���� 1952-02-29����׼ 2026-02-01������ 73��ʵ�� 73
+       ͨ��
+[AGE-02] �������գ�ƽ��������ǰһ��
+       ���� 1952-02-29����׼ 2026-02-27������ 73��ʵ�� 73
+       ͨ��
+[AGE-03] �������գ�ƽ�� 2 �� 28 ����δ���꣨�뻼���б��ھ�һ�£�
+       ���� 1952-02-29����׼ 2026-02-28������ 73��ʵ�� 73
+       ͨ��
+[AGE-04] �������գ�ƽ�� 3 �� 1 ������
+       ���� 1952-02-29����׼ 2026-03-01������ 74��ʵ�� 74
+       ͨ��
+[AGE-05] �������գ���������ǰһ��
+       ���� 1952-02-29����׼ 2024-02-28������ 71��ʵ�� 71
+       ͨ��
+[AGE-06] �������գ��������յ�������
+       ���� 1952-02-29����׼ 2024-02-29������ 72��ʵ�� 72
+       ͨ��
+[AGE-07] �����������գ�ƽ�� 2 �� 28 ����δ����
+       ���� 2000-02-29����׼ 2025-02-28������ 24��ʵ�� 24
+       ͨ��
+[AGE-08] ��ͨ���գ�����ǰһ��
+       ���� 1990-06-15����׼ 2026-06-14������ 35��ʵ�� 35
+       ͨ��
+[AGE-09] ��ͨ���գ����յ�������
+       ���� 1990-06-15����׼ 2026-06-15������ 36��ʵ�� 36
+       ͨ��
+[AGE-10] �������죬���� 0
+       ���� 2026-12-07����׼ 2026-12-07������ 0��ʵ�� 0
+       ͨ��
+[AGE-11] �����������ڻ�׼���ڣ�Ӧ������
+       ���� 2026-12-08����׼ 2026-12-07������ <δ����>��ʵ�� <δ����>
+       ͨ��
+[AGE-12] ��������δ�Ӧ������
+       ���� <δ��>����׼ 2026-12-07������ <δ����>��ʵ�� <δ����>
+       ͨ��
+[AGE-13] �����������գ�ƽ�� 3 �� 1 ������
+       ���� 2000-02-29����׼ 2025-03-01������ 25��ʵ�� 25
+       ͨ��
+
+�ϼ� 8 ��ҳ������ + 13 ������߽磺ͨ�� 21��ʧ�� 0
+
+===== ClinicalIntegrationSelfTest  (exit=0) =====
+

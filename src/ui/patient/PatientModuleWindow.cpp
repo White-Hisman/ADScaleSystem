@@ -18,16 +18,24 @@
 #include <QStackedWidget>
 #include <QVBoxLayout>
 
+PatientModuleWindow::PatientModuleWindow(ads::IPatientService *service,
+                                         ads::IHospitalService *hospitals,
+                                         bool embedded, QWidget *parent)
+    : QWidget(parent)
+{
+    setup(service, hospitals, embedded);
+}
+
 PatientModuleWindow::PatientModuleWindow(ads::IPatientService *service, bool embedded, QWidget *parent)
     : QWidget(parent)
 {
-    setup(service, embedded);
+    setup(service, nullptr, embedded);
 }
 
 PatientModuleWindow::PatientModuleWindow(bool embedded, QWidget *parent)
     : QWidget(parent)
 {
-    setup(nullptr, embedded);
+    setup(nullptr, nullptr, embedded);
 }
 
 bool PatientModuleWindow::hasPatientService() const
@@ -35,10 +43,47 @@ bool PatientModuleWindow::hasPatientService() const
     return m_repo && m_repo->isAvailable();
 }
 
-void PatientModuleWindow::setup(ads::IPatientService *service, bool embedded)
+void PatientModuleWindow::setActivationHandler(std::function<void(const QString &)> handler)
+{
+    m_activation = std::move(handler);
+}
+
+bool PatientModuleWindow::triggerOpenScale(const QString &patientUuid)
+{
+    if (!m_activation || patientUuid.isEmpty())
+        return false;
+    m_activation(patientUuid);
+    return true;
+}
+
+void PatientModuleWindow::reloadHospitals()
+{
+    QVector<HospitalOption> options;
+    if (m_hospitals) {
+        const QVector<ads::HospitalRecord> records = m_hospitals->listHospitals();
+        options.reserve(records.size());
+        for (const ads::HospitalRecord &record : records) {
+            HospitalOption option;
+            // hospitalId 用医院记录的主键（与 PatientRecord::hospitalId、
+            // scale_response.hospital_id 同一标识）；医院编码与名称只作显示，
+            // 避免「新建患者 hospitalId 为空」或与已有记录对不上（D 的反馈）。
+            option.id = record.id;
+            option.name = record.name;
+            option.code = record.code;
+            options.append(option);
+        }
+    }
+
+    if (m_formPage)
+        m_formPage->setHospitals(options);
+}
+
+void PatientModuleWindow::setup(ads::IPatientService *service, ads::IHospitalService *hospitals,
+                                bool embedded)
 {
     // 唯一的患者数据入口：由 ModuleContext 注入的 IPatientService。
     m_repo = new PatientServiceAdapter(service);
+    m_hospitals = hospitals;
     m_embedded = embedded;
 
     setObjectName(QStringLiteral("contentArea"));
@@ -50,6 +95,8 @@ void PatientModuleWindow::setup(ads::IPatientService *service, bool embedded)
     m_queryPage = new PatientQueryPage(m_repo, this);
     m_formPage = new PatientFormPage(m_repo, this);
     m_detailPage = new PatientDetailPage(m_repo, this);
+
+    reloadHospitals();
 
     m_stack->addWidget(m_listPage);
     m_stack->addWidget(m_queryPage);
@@ -107,6 +154,16 @@ void PatientModuleWindow::setup(ads::IPatientService *service, bool embedded)
 
     connect(m_detailPage, &PatientDetailPage::editRequested, this, &PatientModuleWindow::openEdit);
     connect(m_detailPage, &PatientDetailPage::removedRequested, this, &PatientModuleWindow::backToList);
+    connect(m_detailPage, &PatientDetailPage::openScaleRequested, this,
+            [this](const QString &patientUuid) {
+                if (triggerOpenScale(patientUuid))
+                    return;
+                // 独立演示壳没有主窗口：明确告知，不静默失败。
+                m_detailPage->notify(
+                    QStringLiteral("当前是独立演示壳，没有主窗口，无法跳转量表录入模块；"
+                                   "请在主程序中从患者详情页进入（标识 %1）。")
+                        .arg(patientUuid));
+            });
     connect(m_detailPage, &PatientDetailPage::backRequested, this, [this]() {
         m_stack->setCurrentIndex(m_detailReturn);
         syncNav(m_detailReturn);
@@ -242,6 +299,7 @@ PatientDetailPage *PatientModuleWindow::detailPage() const
 
 void PatientModuleWindow::openCreate()
 {
+    reloadHospitals();
     m_formPage->startCreate();
     m_stack->setCurrentIndex(2);
     syncNav(-1);
@@ -249,6 +307,7 @@ void PatientModuleWindow::openCreate()
 
 void PatientModuleWindow::openEdit(const QString &code)
 {
+    reloadHospitals();
     m_formPage->startEdit(code);
     m_stack->setCurrentIndex(2);
     syncNav(-1);

@@ -115,6 +115,25 @@ set(PATIENT_MODULE_SOURCES
     src/ui/patient/PatientModule.cpp
 )
 
+# 查询统计模块（B，第六阶段）：量表查询与量表统计两页。
+# 答卷读取统一经 AssessmentQueryGateway：已注册 IAssessmentService 时走服务，
+# 否则按 D 的口径回落到 C 的 ScaleStore 直读统一结果库，因此本组需要 DATA_SOURCES。
+set(QUERY_UI_SOURCES
+    src/ui/query/AssessmentQueryGateway.h
+    src/ui/query/AssessmentQueryGateway.cpp
+    src/ui/query/ScaleQueryPage.h
+    src/ui/query/ScaleQueryPage.cpp
+    src/ui/query/ScaleStatPage.h
+    src/ui/query/ScaleStatPage.cpp
+    src/ui/query/ScaleQueryWindow.h
+    src/ui/query/ScaleQueryWindow.cpp
+)
+
+set(QUERY_MODULE_SOURCES
+    src/ui/query/ScaleQueryModule.h
+    src/ui/query/ScaleQueryModule.cpp
+)
+
 # 通用表单控件（B）：字段字典驱动，按 value_type 适配控件，含分页、计时、进度与复杂表格。
 # 该层只依赖字典与 Qt Widgets，不直接访问数据库；明细行由 C 的写入层消费。
 set(FORM_SOURCES
@@ -167,6 +186,8 @@ qt_add_executable(ADScaleSystem
     ${CLINICAL_SOURCES}
     ${PATIENT_UI_SOURCES}
     ${PATIENT_MODULE_SOURCES}
+    ${QUERY_UI_SOURCES}
+    ${QUERY_MODULE_SOURCES}
     ${FORM_SOURCES}
     ${DATA_SOURCES}
 )
@@ -275,6 +296,7 @@ target_link_libraries(GeneralInfoDemo
 
 source_group("Ui" FILES ${PATIENT_UI_SOURCES})
 source_group("Ui/Forms (B)" FILES ${FORM_SOURCES})
+source_group("Ui/Query (B)" FILES ${QUERY_UI_SOURCES} ${QUERY_MODULE_SOURCES})
 
 # 患者模块独立演示程序：不依赖主窗口，便于单独验收界面，支持 --shots 批量导出截图。
 qt_add_executable(ADScalePatientDemo
@@ -526,6 +548,63 @@ target_link_libraries(ADScaleFormsUiTest
     PRIVATE
         Qt::Core
         Qt::Widgets
+        Qt::Test
+)
+
+# ---------------------------------------------------------------------------
+# 查询统计模块（B）独立演示程序：在内存库里写入演示答卷，再渲染量表查询与
+# 量表统计两页；支持 --shots <目录> 批量导出截图，便于阶段报告与评审。
+# ---------------------------------------------------------------------------
+qt_add_executable(ADScaleQueryDemo
+    src/ui/query/demo_main.cpp
+    src/services/servicecontracts.h
+    ${QUERY_UI_SOURCES}
+    ${FORM_THEME_SOURCES}
+    ${DATA_SOURCES}
+)
+
+qt_add_resources(ADScaleQueryDemo "query_demo_db"
+    PREFIX "/db"
+    BASE src/data
+    FILES src/data/schema.sql
+    FILES src/data/scale_schema.sql
+)
+
+target_include_directories(ADScaleQueryDemo PRIVATE src)
+
+target_link_libraries(ADScaleQueryDemo
+    PRIVATE
+        Qt::Core
+        Qt::Widgets
+        Qt::Sql
+)
+
+# ---------------------------------------------------------------------------
+# 查询统计界面自测（B，第六阶段）：内存库写入统一结果表数据后驱动真实界面，
+# 覆盖筛选、明细联动、统计汇总、跳转与无数据源提示；退出码 0 即通过。
+# ---------------------------------------------------------------------------
+qt_add_executable(ADScaleQueryUiTest
+    src/ui/query/query_ui_test.cpp
+    src/services/servicecontracts.h
+    ${QUERY_UI_SOURCES}
+    ${FORM_THEME_SOURCES}
+    ${DATA_SOURCES}
+)
+
+qt_add_resources(ADScaleQueryUiTest "query_ui_test_db"
+    PREFIX "/db"
+    BASE src/data
+    FILES src/data/schema.sql
+    FILES src/data/scale_schema.sql
+)
+
+target_include_directories(ADScaleQueryUiTest PRIVATE src)
+
+target_link_libraries(ADScaleQueryUiTest
+    PRIVATE
+        Qt::Core
+        Qt::Widgets
+        Qt::Sql
         Qt::Test
 )
 

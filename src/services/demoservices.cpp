@@ -8,7 +8,6 @@ namespace ads {
 
 namespace {
 // 与全局唯一 ID 规则一致：真实数据使用 UUID。演示 ID 固定便于测试。
-const QString kDemoHospitalId = QStringLiteral("HOSP-DEMO-001");
 const QString kDemoPatientUuid = QStringLiteral("PT-DEMO-0001");
 }
 
@@ -17,9 +16,9 @@ const QString kDemoPatientUuid = QStringLiteral("PT-DEMO-0001");
 DemoHospitalService::DemoHospitalService(QObject *parent)
     : IHospitalService(parent)
 {
-    // 全部为虚构数据，不含真实机构或患者信息。
-    m_items.append({kDemoHospitalId, QStringLiteral("DEMO-HOSP"),
-                    QStringLiteral("示例医院（虚构）"), QStringLiteral("示例地区")});
+    // 医院与患者共用 demopatients.cpp 中的演示表：全部虚构，且患者记录里的
+    // hospitalId / hospitalName 总能在这张表里查到，不出现悬空医院引用。
+    m_items = demoHospitalRecords();
 }
 
 QVector<HospitalRecord> DemoHospitalService::listHospitals() const

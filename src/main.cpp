@@ -11,6 +11,7 @@
 #include "scales/neuropsych/e_neuropsych_module.h"
 #include "services/demoservices.h"
 #include "ui/patient/PatientModule.h"
+#include "ui/query/ScaleQueryModule.h"
 
 #include <QApplication>
 #include <QDebug>
@@ -62,6 +63,9 @@ void registerModules(ads::ModuleRegistry *registry)
     // E：神经心理量表（第五阶段交付 ESS 页面与统一答案适配层）。
     // 模块 id 统一为 scale-neuro，覆盖上方占位入口，导航中不出现重复项。
     registry->registerModule(new ads::ENeuropsychModule());
+    // B：查询统计（第六阶段交付量表查询与量表统计页面）。
+    // CSV 导出、备份恢复与多医院合并仍由 C 在数据层实现（data-exchange 入口）。
+    registry->registerModule(new ads::ScaleQueryModule());
 }
 
 // 注册演示服务。C 的真实数据访问实现注册同名接口后会自动覆盖这些演示服务。

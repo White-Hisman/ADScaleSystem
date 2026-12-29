@@ -69,11 +69,12 @@ const QStringList &demoRelations()
     return items;
 }
 
-const QString &demoHospitalName(int index)
+QString demoHospitalName(int index)
 {
-    static const QString qingdao = QStringLiteral("青岛院区");
-    static const QString shinan = QStringLiteral("市南院区");
-    return (index % 2 == 0) ? qingdao : shinan;
+    const QVector<HospitalRecord> hospitals = demoHospitalRecords();
+    if (hospitals.isEmpty())
+        return QString();
+    return hospitals.at(index % hospitals.size()).name;
 }
 
 const QString &demoHospitalId(int index)
@@ -84,6 +85,17 @@ const QString &demoHospitalId(int index)
 }
 
 } // namespace
+
+QVector<HospitalRecord> demoHospitalRecords()
+{
+    // 与 demopatients 的 hospitalId 一一对应；名称标「示例」，不使用真实机构名。
+    QVector<HospitalRecord> records;
+    records.append({QStringLiteral("HOSP-DEMO-001"), QStringLiteral("DEMO-HOSP-001"),
+                    QStringLiteral("青岛院区（示例）"), QStringLiteral("示例地区")});
+    records.append({QStringLiteral("HOSP-DEMO-002"), QStringLiteral("DEMO-HOSP-002"),
+                    QStringLiteral("市南院区（示例）"), QStringLiteral("示例地区")});
+    return records;
+}
 
 QVector<PatientRecord> demoPatientRecords()
 {
