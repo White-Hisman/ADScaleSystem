@@ -177,6 +177,31 @@ set(DATA_SOURCES
     src/data/ScaleStore.cpp
 )
 
+# A 负责的角色界面层：登录门禁、医生工作站、患者填表端，以及叠加在 C 的数据层
+# 之上的迁移补丁（账号 / 审计 / 待填任务 / 答案提供者）。只新增表，不改 C 的脚本。
+set(ROLE_SOURCES
+    src/roles/RoleDb.h
+    src/roles/RoleDb.cpp
+    src/roles/RoleWindow.h
+    src/roles/RoleWindow.cpp
+    src/roles/LoginPage.h
+    src/roles/LoginPage.cpp
+    src/roles/AdminShell.h
+    src/roles/AdminShell.cpp
+    src/roles/DoctorShell.h
+    src/roles/DoctorShell.cpp
+    src/roles/PatientShell.h
+    src/roles/PatientShell.cpp
+    src/roles/ResponseDialog.h
+    src/roles/ResponseDialog.cpp
+    src/roles/ScaleFormDialog.h
+    src/roles/ScaleFormDialog.cpp
+    src/roles/ShellUtil.h
+    src/roles/ShellUtil.cpp
+    src/roles/ThemeEngine.h
+    src/roles/ThemeEngine.cpp
+)
+
 # E 负责的神经心理量表静态库：保持主窗口与量表页面解耦。
 add_subdirectory(src/scales/neuropsych)
 
@@ -196,6 +221,27 @@ qt_add_executable(ADScaleSystem
     ${QUERY_MODULE_SOURCES}
     ${FORM_SOURCES}
     ${DATA_SOURCES}
+    ${ROLE_SOURCES}
+)
+
+# A 的迁移补丁脚本（账号 / 审计 / 待填任务 / 答案提供者），按版本号顺序执行。
+# 资源别名 = 文件相对 BASE 的路径，因此 BASE 要指到 sql 目录，
+# 运行期路径才是 :/auth-sql/001_auth_audit.sql。
+qt_add_resources(ADScaleSystem "auth_migrations"
+    PREFIX "/auth-sql"
+    BASE src/auth/sql
+    FILES src/auth/sql/001_auth_audit.sql
+          src/auth/sql/002_fill_code_party.sql
+)
+
+# Inter 字体（Fontsource，SIL OFL 1.1）：只用于拉丁字母与数字，中文回退系统字体。
+qt_add_resources(ADScaleSystem "role_fonts"
+    PREFIX "/fonts"
+    BASE resources/fonts
+    FILES resources/fonts/inter-400.ttf
+          resources/fonts/inter-500.ttf
+          resources/fonts/inter-600.ttf
+          resources/fonts/inter-700.ttf
 )
 
 qt_add_resources(ADScaleSystem "app_resources"
@@ -228,6 +274,7 @@ target_include_directories(ADScaleSystem
     PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/src
         ${CMAKE_CURRENT_SOURCE_DIR}/src/app
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/roles
 )
 
 target_link_libraries(ADScaleSystem
