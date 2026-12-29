@@ -67,11 +67,11 @@
 
 | 对象 | 字段与取值 |
 | --- | --- |
-| 医院 | `HOSP-DEMO-001` / `DEMO-HOSP` / 示例医院（虚构） |
+| 医院 | `HOSP-DEMO-001` / `DEMO-HOSP-001` / 青岛院区（示例） |
 | 患者 | `uuid = PT-DEMO-0001`（即答卷 `patientId`）、`localCode = AD2026-0001`、姓名「张伟」（虚构）、男、1960-01-01、`hospitalId = HOSP-DEMO-001` |
 | 随访 | `VISIT-DEMO-0001`、`patientUuid = PT-DEMO-0001`、基线、2026-01-15、进行中 |
 
-> 基础资料统一说明（2026-12-26）：本表原写「示例患者（虚构）」/女/1950-06-01，与 `src/services/demopatients.cpp` 首条演示记录不一致。现按代码演示数据统一为「张伟」/男/1960-01-01，与 `tests/data/general_info_cases.json` 的出生日期 `1960-01-01` 及 B 的首行病历号 `AD2026-0001` 断言一致；仅改文档，不改动演示数据，D/B/C 全部按标识（`PT-DEMO-0001` / `AD2026-0001` / `HOSP-DEMO-001`）核对答卷即可。
+> 基础资料统一说明（2026-12-26，医院行更新于 2026-12-29）：本表原写「示例患者（虚构）」/女/1950-06-01 及医院 `DEMO-HOSP` /「示例医院（虚构）」，与代码演示数据不一致。现按 `demopatients.cpp` 首条记录与 B-06 新增的 `demoHospitalRecords()` 统一为「张伟」/男/1960-01-01、医院 `HOSP-DEMO-001` / `DEMO-HOSP-001` /「青岛院区（示例）」，与 `tests/data/general_info_cases.json` 的出生日期 `1960-01-01` 及 B 的首行病历号 `AD2026-0001` 断言一致；仅改文档，不改动演示数据，D/B/C 全部按标识（`PT-DEMO-0001` / `AD2026-0001` / `HOSP-DEMO-001`）核对答卷即可。
 
 **标准答卷序列（医院 `HOSP-DEMO-001`，评估日期 `2026-01-15`）**
 
@@ -193,6 +193,19 @@ B 可据此立即继续第六阶段查询统计页开发，无需等待 C/D/E。
 | --- | --- |
 | 统一演示病例基础资料差异 | **A 已闭环**：见第四节基础资料统一说明，文档改为与 `demopatients.cpp` 首条记录一致，不改演示数据 |
 | 正式服务注册 | **A 侧注册机制已就绪，实现待 C**：`main.cpp` 先 `registerDemoServices()`，真实服务以同名接口注册后自动替换；`SqlPatientService` 与 `IAssessmentService` 实现属 C-02/C-03，未交付前无法完成正式注册 |
-| 整组集成验收 | **待 B/C 交付后由 A 主导**：A 侧已具备 13 套自测全绿、943 行映射全回填、E/D 闭环；标准病例全链路（建档→随访→提交→重启回读→查询→CSV 导出）依赖 B 的详情页实际跳转入口、新建患者真实 `hospitalId`、查询统计页，以及 C 的正式服务与查询导出 |
+| 整组集成验收 | **B 已交付（PR #19），仅剩 C**：A 侧具备 14 套自测全绿、943 行映射全回填、E/D/B 闭环；标准病例全链路（建档→随访→提交→重启回读→查询→CSV 导出）现在只差 C 的正式服务与查询导出 |
 
-另确认 D 补充说明 18 行所指缺口：`PatientServiceAdapter::toRecord` 新增记录 `hospitalId` 为空属 **B** 侧待办（B 清单「新建患者医院编码」），D 不用医院名称或默认编码代填的口径成立。
+另确认 D 补充说明 18 行所指 `PatientServiceAdapter` 新增记录 `hospitalId` 为空的缺口，已由 B 在 PR #19 修复（建档医院必填下拉 + `demoHospitalRecords()` 同源），D 不用医院名称或默认编码代填的口径成立。
+
+### 9.6 PR #19（B-06）复核合入与 CO-29 ~ CO-32 裁定（2026-12-29）
+
+**复核结论：通过并已合入 `origin/A@070a32a`（Merge pull request #19）。** `215b10e` 基于 `c33a838`，44 文件 +3960/-34，纯增量、零冲突；`clinical/`、`neuropsych/`、943 行字典均未触碰；CMake 仅追加 `QUERY_UI_SOURCES` / `QUERY_MODULE_SOURCES` 及 `ADScaleQueryDemo`、`ADScaleQueryUiTest` 两目标，既有 C/D/E 目标全保留。B 侧 14 套自测全绿，新增 `ADScaleQueryUiTest` 31/31 在内存库真实写入统一结果表后驱动界面。
+
+| 编号 | 裁定 |
+| --- | --- |
+| **CO-29** | `PatientRecord::hospitalId` 统一填 `HospitalRecord::id`（即 `HOSP-DEMO-001`），与第四节统一病例及 D 的核对口径一致；`HospitalRecord::code`（`DEMO-HOSP-001`）与名称仅用于界面显示，不得写入 `hospitalId`。B 现实现正确，C 的 `SqlPatientService` 按此口径对齐。 |
+| **CO-30** | `IAssessmentService::listSessions(scaleCode, patientId, dateFrom, dateTo, state)` 五个参数传空串一律表示「该维度不过滤」，A 确认；C 实现服务端过滤时按此口径执行。 |
+| **CO-31** | 查询统计口径确认：按 `scale_code` 汇总、覆盖患者按 `patient_id` 去重、日期取答卷评估日期（`submitted_at` / `assessmentDate`）。C 的 CSV 导出须与本口径一致，避免查询结果与导出文件对不上。 |
+| **CO-32** | CSV/Excel 导出仍归 C（data-exchange 入口），B 本 PR 未实现导出符合分工；`AssessmentQueryGateway` 提供的数据读取接口可供 C 导出复用。 |
+
+**当前剩余阻塞项仅 C**：C-02 `SqlPatientService`（在 `registerDemoServices()` 之后注册覆盖四方法）、C-03 `IAssessmentService` 适配 `ScaleStore` 并落地 CO-30/CO-31、查询导出与 `verify-sqlite.sql` 独立验收（第九节 9.3）。
