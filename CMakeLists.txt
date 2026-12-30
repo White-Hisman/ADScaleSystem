@@ -180,6 +180,8 @@ set(DATA_SOURCES
 # A 负责的角色界面层：登录门禁、医生工作站、患者填表端，以及叠加在 C 的数据层
 # 之上的迁移补丁（账号 / 审计 / 待填任务 / 答案提供者）。只新增表，不改 C 的脚本。
 set(ROLE_SOURCES
+    src/roles/DemoSeedData.h
+    src/roles/DemoSeedData.cpp
     src/roles/RoleDb.h
     src/roles/RoleDb.cpp
     src/roles/ResultExchange.h

@@ -50,6 +50,7 @@ private:
     void verifyExchange();
     void viewExchangeDetail();
     void summarizeExchange();
+    void loadDemoData();
 
     void submitHospital();
     void beginEditHospital(const QString &code);
@@ -78,6 +79,7 @@ private:
     QPushButton *m_hospitalSubmitButton = nullptr;
     QPushButton *m_hospitalCancelButton = nullptr;
     QLabel *m_hospitalResult = nullptr;
+    QLabel *m_demoSeedLabel = nullptr;
     QString m_editingHospitalCode;
 
     // 医生账号

@@ -1,5 +1,7 @@
 #include "AdminShell.h"
 
+#include "roles/DemoSeedData.h"
+
 #include <QComboBox>
 #include <QDateTime>
 #include <QDialog>
@@ -146,6 +148,19 @@ QWidget *AdminShell::buildHospitalPage()
     subtitle->setWordWrap(true);
     layout->addWidget(subtitle);
 
+    auto *demoRow = new QHBoxLayout;
+    demoRow->setSpacing(10);
+    auto *demoButton = new QPushButton(QStringLiteral("载入脱敏演示数据"), page);
+    demoButton->setObjectName(QStringLiteral("primary"));
+    demoButton->setCursor(Qt::PointingHandCursor);
+    connect(demoButton, &QPushButton::clicked, this, &AdminShell::loadDemoData);
+    m_demoSeedLabel = new QLabel(page);
+    m_demoSeedLabel->setObjectName(QStringLiteral("muted"));
+    m_demoSeedLabel->setWordWrap(true);
+    demoRow->addWidget(demoButton);
+    demoRow->addWidget(m_demoSeedLabel, 1);
+    layout->addLayout(demoRow);
+
     auto *formCard = new QFrame(page);
     formCard->setObjectName(QStringLiteral("card"));
     auto *formLayout = new QVBoxLayout(formCard);
@@ -244,6 +259,12 @@ void AdminShell::reloadHospitals()
         m_hospitalTable->setCellWidget(i, 7, makeActionCell(m_hospitalTable,
                                                             {editButton, deleteButton}));
         m_hospitalTable->setRowHeight(i, 42);
+    }
+    if (m_demoSeedLabel) {
+        m_demoSeedLabel->setText(
+            DemoSeedData::isLoaded(*m_db)
+                ? QStringLiteral("脱敏演示数据已载入（虚构医院 / 账号 / 患者 / 答卷），可重复点击校验幂等。")
+                : QStringLiteral("首次使用可一键载入脱敏演示数据，便于多医院与答卷流程演示。"));
     }
 }
 
@@ -1013,4 +1034,30 @@ void AdminShell::summarizeExchange()
                      .arg(totalSheets).arg(totalDetails)
                      .arg(hospitals.size()).arg(scales.size()));
     m_exchangeResult->setPlainText(lines.join(QLatin1Char('\n')));
+}
+
+void AdminShell::loadDemoData()
+{
+    if (!m_db) {
+        return;
+    }
+    const int reply = QMessageBox::question(
+        this, QStringLiteral("载入脱敏演示数据"),
+        QStringLiteral("将写入 3 家示例医院、示例医生账号、3 位虚构患者及 5 份已提交答卷"
+                       "（另留 1 份待填写任务），全部为虚构脱敏数据，不含真实患者信息。\n\n"
+                       "已存在的医院与真实数据不会被覆盖；重复点击不会重复插入。\n\n"
+                       "确认载入吗？"),
+        QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes);
+    if (reply != QMessageBox::Yes) {
+        return;
+    }
+    DemoSeedData::Result result;
+    QString err;
+    if (!DemoSeedData::load(*m_db, &result, &err)) {
+        QMessageBox::warning(this, QStringLiteral("载入失败"), err);
+        return;
+    }
+    refresh();
+    QMessageBox::information(this, QStringLiteral("载入脱敏演示数据"),
+                             DemoSeedData::summaryText(result));
 }
