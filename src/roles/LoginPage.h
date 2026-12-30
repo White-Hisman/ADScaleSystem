@@ -38,6 +38,7 @@ private:
     QLabel *m_doctorError = nullptr;
     QLineEdit *m_idCardEdit = nullptr;
     QLabel *m_patientError = nullptr;
+    bool m_loggingIn = false;   // 防止 returnPressed 与按钮点击重复触发登录
 };
 
 #endif

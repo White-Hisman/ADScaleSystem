@@ -1,5 +1,6 @@
 #include "ThemeEngine.h"
 
+#include <QAbstractScrollArea>
 #include <QApplication>
 #include <QFile>
 #include <QFont>
@@ -251,6 +252,31 @@ QString replaceInDeclaration(const QString &decl, const QString &selector, Mode 
 
 Mode g_mode = Mode::Light;
 
+// 主题切换时，已经存在的窗口不会自动重新应用调色板；QScrollArea 的 viewport
+// 尤其容易残留旧底色（QSS 里没有背景规则的普通 QWidget 靠 palette 取色），
+// 于是出现「白底 + 深色卡片 + 浅色字看不清」和标签栏间隙黑竖条。
+// 这里递归刷新现存控件树，让 stylesheet 与 palette 同步生效。
+void refreshWidgetTree(QWidget *widget, const QPalette &palette)
+{
+    if (!widget) {
+        return;
+    }
+    widget->setPalette(palette);
+    widget->style()->unpolish(widget);
+    widget->style()->polish(widget);
+    widget->update();
+
+    for (QObject *child : widget->children()) {
+        if (auto *childWidget = qobject_cast<QWidget *>(child)) {
+            refreshWidgetTree(childWidget, palette);
+        }
+    }
+    if (auto *scrollArea = qobject_cast<QAbstractScrollArea *>(widget)) {
+        // viewport 有时不作为 children() 里的 QWidget 直接可见，显式再刷一次。
+        refreshWidgetTree(scrollArea->viewport(), palette);
+    }
+}
+
 } // namespace
 
 QString token(const QString &name)
@@ -352,6 +378,19 @@ QFrame#card, QFrame#panel, QFrame#actionBar {
 /* 表单滚动区：内容与视口都铺窗口底色，避免卡片间隙露出黑色 */
 QWidget#formScrollContent, QWidget#contentArea {
     background-color: %6;
+}
+
+/* 滚动区视口与标签栏：显式铺底色，主题来回切换时不残留旧主题颜色，
+   也不会在标签之间露出黑 / 白竖条。 */
+QScrollArea, QScrollArea > QWidget, QScrollArea > QWidget > QWidget {
+    background-color: %6;
+    border: none;
+}
+QTabBar {
+    background-color: %6;
+}
+QTabBar::tab {
+    margin-right: 0;
 }
 
 QFrame#questionCard {
@@ -555,6 +594,12 @@ void apply(QApplication *app, Mode mode)
     palette.setColor(QPalette::ToolTipBase, QColor(token(QStringLiteral("text"))));
     palette.setColor(QPalette::ToolTipText, QColor(token(QStringLiteral("textOnAccent"))));
     app->setPalette(palette);
+
+    // 已经创建的窗口需要同步刷新，否则只有新建控件跟随新主题。
+    const QList<QWidget *> windows = QApplication::topLevelWidgets();
+    for (QWidget *window : windows) {
+        refreshWidgetTree(window, palette);
+    }
 }
 
 void setMode(QApplication *app, Mode mode)

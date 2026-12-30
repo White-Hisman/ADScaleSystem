@@ -67,7 +67,8 @@ AdminShell::AdminShell(RoleDb *db, const RoleDb::User &user, QWidget *parent)
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(0);
 
-    layout->addWidget(makeSideBar(QStringLiteral("系统管理端"), &m_nav, this));
+    QFrame *sideBar = makeSideBar(QStringLiteral("系统管理端"), &m_nav, this);
+    layout->addWidget(sideBar);
 
     m_pages = new QStackedWidget(this);
     m_pages->setObjectName(QStringLiteral("contentArea"));
@@ -79,16 +80,18 @@ AdminShell::AdminShell(RoleDb *db, const RoleDb::User &user, QWidget *parent)
     m_pages->addWidget(buildUserPage());
     m_nav->addItem(QStringLiteral("审计日志"));
     m_pages->addWidget(buildAuditPage());
-    m_nav->addItem(QStringLiteral("进入医生工作站 →"));
+
+    // 「进入医生工作站」是切换入口，不是管理页，单独做成侧栏底部按钮：
+    // 避免它被当成导航项，在登录按键 / 焦点切换时被误触发直接跳走。
+    auto *doctorButton = new QPushButton(QStringLiteral("进入医生工作站 →"), sideBar);
+    doctorButton->setObjectName(QStringLiteral("primary"));
+    doctorButton->setCursor(Qt::PointingHandCursor);
+    connect(doctorButton, &QPushButton::clicked, this, &AdminShell::openDoctorRequested);
+    if (auto *sideLayout = sideBar->layout()) {
+        sideLayout->addWidget(doctorButton);
+    }
 
     connect(m_nav, &QListWidget::currentRowChanged, m_pages, &QStackedWidget::setCurrentIndex);
-    connect(m_nav, &QListWidget::itemClicked, this, [this](QListWidgetItem *item) {
-        if (!item || m_nav->row(item) != 3) {
-            return;
-        }
-        m_nav->setCurrentRow(0);
-        emit openDoctorRequested();
-    });
 
     refresh();
     showPage(0);

@@ -104,6 +104,7 @@ QWidget *LoginPage::buildDoctorTab()
 
     auto *loginButton = new QPushButton(QStringLiteral("登录医生工作站"), tab);
     loginButton->setObjectName(QStringLiteral("primary"));
+    loginButton->setAutoDefault(false);
     connect(loginButton, &QPushButton::clicked, this, &LoginPage::tryDoctorLogin);
     connect(m_passwordEdit, &QLineEdit::returnPressed, this, &LoginPage::tryDoctorLogin);
     layout->addWidget(loginButton);
@@ -149,6 +150,7 @@ QWidget *LoginPage::buildPatientTab()
 
     auto *enterButton = new QPushButton(QStringLiteral("进入填表"), tab);
     enterButton->setObjectName(QStringLiteral("primary"));
+    enterButton->setAutoDefault(false);
     connect(enterButton, &QPushButton::clicked, this, &LoginPage::tryPatientLogin);
     connect(m_idCardEdit, &QLineEdit::returnPressed, this, &LoginPage::tryPatientLogin);
     layout->addWidget(enterButton);
@@ -167,9 +169,14 @@ QWidget *LoginPage::buildPatientTab()
 
 void LoginPage::tryDoctorLogin()
 {
-    if (!m_db) {
+    if (m_loggingIn || !m_db) {
         return;
     }
+    m_loggingIn = true;
+    struct Guard {
+        bool &flag;
+        ~Guard() { flag = false; }
+    } guard{m_loggingIn};
     const QString hospitalCode = m_hospitalBox->currentData().toString();
     const QString account = m_accountEdit->text().trimmed();
     const QString password = m_passwordEdit->text();
@@ -193,14 +200,22 @@ void LoginPage::tryDoctorLogin()
     m_db->writeAudit(QStringLiteral("doctor"), account, hospitalCode, QStringLiteral("login"),
                      QStringLiteral("session"), QString(),
                      QStringLiteral("%1 登录成功").arg(user.displayName));
+    // 清空密码并释放焦点，避免同一次回车/点击的后续按键事件落到切换后的界面。
+    m_passwordEdit->clear();
+    m_passwordEdit->clearFocus();
     emit doctorLoginSucceeded(user);
 }
 
 void LoginPage::tryPatientLogin()
 {
-    if (!m_db) {
+    if (m_loggingIn || !m_db) {
         return;
     }
+    m_loggingIn = true;
+    struct Guard {
+        bool &flag;
+        ~Guard() { flag = false; }
+    } guard{m_loggingIn};
     const QString idCard = m_idCardEdit->text().trimmed().toUpper();
     if (idCard.isEmpty()) {
         m_patientError->setText(QStringLiteral("请输入患者本人的身份证号。"));

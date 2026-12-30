@@ -8,6 +8,7 @@
 #include "data/DbConnection.h"
 #include "data/ScaleStore.h"
 #include "roles/RoleDb.h"
+#include "roles/RoleVisitService.h"
 #include "roles/RoleWindow.h"
 #include "roles/ShellUtil.h"
 #include "scales/clinical/ClinicalModule.h"
@@ -56,6 +57,7 @@ void registerDataServices(ads::ModuleContext *context)
         return;
     }
     context->registerService<ads::IPatientService>(new ads::SqlPatientService(context));
+    context->registerService<ads::IVisitService>(new ads::RoleVisitService(context));
     context->registerService<ads::IAssessmentService>(new ads::SqlAssessmentService(context));
 }
 

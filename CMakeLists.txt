@@ -182,6 +182,8 @@ set(DATA_SOURCES
 set(ROLE_SOURCES
     src/roles/RoleDb.h
     src/roles/RoleDb.cpp
+    src/roles/RoleVisitService.h
+    src/roles/RoleVisitService.cpp
     src/roles/RoleWindow.h
     src/roles/RoleWindow.cpp
     src/roles/LoginPage.h
