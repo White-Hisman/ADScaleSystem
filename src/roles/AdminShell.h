@@ -48,6 +48,8 @@ private:
     void exportExchange(bool onlySelected);
     void importExchange();
     void verifyExchange();
+    void viewExchangeDetail();
+    void summarizeExchange();
 
     void submitHospital();
     void beginEditHospital(const QString &code);

@@ -251,6 +251,75 @@ QVector<ResultExchange::SheetRow> ResultExchange::listSheets(QString *err) const
     return listSheets(m_dbPath, err);
 }
 
+QVector<ResultExchange::DetailRow> ResultExchange::listDetails(const QString &hospitalId,
+                                                               const QString &responseId,
+                                                               QString *err)
+{
+    QVector<DetailRow> result;
+    ads::DbConnection &db = ads::DbConnection::instance();
+    if (!db.isOpen()) {
+        if (err) *err = db.lastError();
+        return result;
+    }
+    QSqlQuery query(db.database());
+    query.prepare(QStringLiteral(
+        "SELECT hospital_id, response_id, field_code, occurrence_key, purpose, value_type, "
+        "       value, answer_state, option_code "
+        "FROM scale_result WHERE hospital_id = ? AND response_id = ? "
+        "ORDER BY field_code, occurrence_key"));
+    query.addBindValue(hospitalId);
+    query.addBindValue(responseId);
+    if (!query.exec()) {
+        if (err) *err = query.lastError().text();
+        return result;
+    }
+    while (query.next()) {
+        DetailRow d;
+        d.hospitalId = query.value(0).toString();
+        d.responseId = query.value(1).toString();
+        d.fieldCode = query.value(2).toString();
+        d.occurrenceKey = query.value(3).toString();
+        d.purpose = query.value(4).toString();
+        d.valueType = query.value(5).toString();
+        d.valueNull = query.isNull(6);
+        d.value = d.valueNull ? QString() : query.value(6).toString();
+        d.answerState = query.value(7).toString();
+        d.optionCode = query.isNull(8) ? QString() : query.value(8).toString();
+        result.append(d);
+    }
+    return result;
+}
+
+QVector<ResultExchange::SummaryRow> ResultExchange::listSummary(const QString &dbPath, QString *err)
+{
+    QVector<SummaryRow> result;
+    ads::DbConnection &db = ads::DbConnection::instance();
+    if (!db.isOpen() && !db.open(dbPath)) {
+        if (err) *err = db.lastError();
+        return result;
+    }
+    QSqlQuery query(db.database());
+    if (!query.exec(QStringLiteral(
+            "SELECT s.hospital_id, s.scale_code, COUNT(DISTINCT s.response_id), "
+            "       COUNT(r.field_code) "
+            "FROM scale_response s "
+            "LEFT JOIN scale_result r USING (hospital_id, response_id) "
+            "GROUP BY s.hospital_id, s.scale_code "
+            "ORDER BY s.hospital_id, s.scale_code"))) {
+        if (err) *err = query.lastError().text();
+        return result;
+    }
+    while (query.next()) {
+        SummaryRow row;
+        row.hospitalId = query.value(0).toString();
+        row.scaleCode = query.value(1).toString();
+        row.sheets = query.value(2).toInt();
+        row.details = query.value(3).toInt();
+        result.append(row);
+    }
+    return result;
+}
+
 bool ResultExchange::exportPackage(const QString &targetPath, const QStringList &selectedKeys,
                                    Stats *stats, QString *err) const
 {

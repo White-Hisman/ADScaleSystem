@@ -49,6 +49,14 @@ public:
         QVector<DetailRow> details;
     };
 
+    // 按医院 + 量表的汇总（用于「以便进行分析」）。
+    struct SummaryRow {
+        QString hospitalId;
+        QString scaleCode;
+        int sheets = 0;
+        int details = 0;
+    };
+
     struct Stats {
         int exportedSheets = 0;
         int exportedDetails = 0;
@@ -65,6 +73,12 @@ public:
     // 列出本机统一结果表中的答卷（按医院、答卷编号排序）。
     static QVector<SheetRow> listSheets(const QString &dbPath, QString *err = nullptr);
     QVector<SheetRow> listSheets(QString *err = nullptr) const;
+
+    // 读取某份答卷的逐题明细（scale_result），用于查看合并后的答案内容。
+    static QVector<DetailRow> listDetails(const QString &hospitalId, const QString &responseId,
+                                          QString *err = nullptr);
+    // 按医院 + 量表汇总答卷数与明细数，用于多院数据合并后的分析。
+    static QVector<SummaryRow> listSummary(const QString &dbPath, QString *err = nullptr);
 
     // 导出答卷包。selectedKeys 为空表示导出全部答卷；键格式见 SheetRow::key()。
     bool exportPackage(const QString &targetPath, const QStringList &selectedKeys,

@@ -2,6 +2,7 @@
 
 #include <QComboBox>
 #include <QDateTime>
+#include <QDialog>
 #include <QDir>
 #include <QFileDialog>
 #include <QFileInfo>
@@ -744,8 +745,11 @@ QWidget *AdminShell::buildExchangePage()
     auto *exportAll = new QPushButton(QStringLiteral("导出全部答卷…"), page);
     exportAll->setObjectName(QStringLiteral("primary"));
     auto *importButton = new QPushButton(QStringLiteral("导入并合并…"), page);
+    auto *detailButton = new QPushButton(QStringLiteral("查看答卷明细"), page);
+    auto *summaryButton = new QPushButton(QStringLiteral("汇总统计"), page);
     auto *verifyButton = new QPushButton(QStringLiteral("运行 v1.0.0 验收"), page);
-    for (QPushButton *button : {exportSelected, exportAll, importButton, verifyButton}) {
+    for (QPushButton *button : {exportSelected, exportAll, importButton, detailButton,
+                                summaryButton, verifyButton}) {
         button->setCursor(Qt::PointingHandCursor);
         actions->addWidget(button);
     }
@@ -776,7 +780,11 @@ QWidget *AdminShell::buildExchangePage()
     connect(exportSelected, &QPushButton::clicked, this, [this]() { exportExchange(true); });
     connect(exportAll, &QPushButton::clicked, this, [this]() { exportExchange(false); });
     connect(importButton, &QPushButton::clicked, this, &AdminShell::importExchange);
+    connect(detailButton, &QPushButton::clicked, this, &AdminShell::viewExchangeDetail);
+    connect(summaryButton, &QPushButton::clicked, this, &AdminShell::summarizeExchange);
     connect(verifyButton, &QPushButton::clicked, this, &AdminShell::verifyExchange);
+    connect(m_exchangeTable, &QTableWidget::cellDoubleClicked, this,
+            [this](int, int) { viewExchangeDetail(); });
     return page;
 }
 
@@ -910,4 +918,99 @@ void AdminShell::verifyExchange()
                      QStringLiteral("v1.0.0"),
                      QStringLiteral("验收问题行 %1 条").arg(stats.verifyIssues));
     m_exchangeResult->setPlainText(report);
+}
+
+void AdminShell::viewExchangeDetail()
+{
+    const int row = m_exchangeTable->currentRow();
+    if (row < 0 || !m_exchangeTable->item(row, 0) || !m_exchangeTable->item(row, 1)) {
+        QMessageBox::information(this, QStringLiteral("查看答卷明细"),
+                                 QStringLiteral("请先在列表中选中一份答卷（也可双击行）。"));
+        return;
+    }
+    const QString hospital = m_exchangeTable->item(row, 0)->text();
+    const QString response = m_exchangeTable->item(row, 1)->text();
+    QString err;
+    const QVector<ResultExchange::DetailRow> details =
+        ResultExchange::listDetails(hospital, response, &err);
+    if (!err.isEmpty()) {
+        QMessageBox::warning(this, QStringLiteral("读取明细失败"), err);
+        return;
+    }
+
+    QDialog dialog(this);
+    dialog.setWindowTitle(QStringLiteral("答卷明细：%1 / %2").arg(hospital, response));
+    dialog.resize(980, 560);
+    auto *layout = new QVBoxLayout(&dialog);
+    layout->setContentsMargins(14, 14, 14, 14);
+    layout->setSpacing(10);
+    auto *caption = new QLabel(
+        QStringLiteral("医院 %1 · 答卷 %2 · 共 %3 条明细（v1.0.0 scale_result）")
+            .arg(hospital, response).arg(details.size()), &dialog);
+    caption->setObjectName(QStringLiteral("muted"));
+    layout->addWidget(caption);
+
+    auto *table = new QTableWidget(&dialog);
+    setupTable(table, {QStringLiteral("字段编码"), QStringLiteral("实例"), QStringLiteral("用途"),
+                       QStringLiteral("值类型"), QStringLiteral("值（JSON）"),
+                       QStringLiteral("作答状态"), QStringLiteral("选项码")});
+    table->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
+    fixWidth(table, 1, 80);
+    fixWidth(table, 2, 100);
+    fixWidth(table, 3, 90);
+    table->horizontalHeader()->setSectionResizeMode(4, QHeaderView::Stretch);
+    fixWidth(table, 5, 120);
+    fixWidth(table, 6, 90);
+    table->setRowCount(details.size());
+    for (int i = 0; i < details.size(); ++i) {
+        const ResultExchange::DetailRow &d = details.at(i);
+        table->setItem(i, 0, new QTableWidgetItem(d.fieldCode));
+        table->setItem(i, 1, new QTableWidgetItem(d.occurrenceKey));
+        table->setItem(i, 2, new QTableWidgetItem(d.purpose));
+        table->setItem(i, 3, new QTableWidgetItem(d.valueType));
+        table->setItem(i, 4, new QTableWidgetItem(d.valueNull ? QStringLiteral("NULL") : d.value));
+        table->setItem(i, 5, new QTableWidgetItem(d.answerState));
+        table->setItem(i, 6, new QTableWidgetItem(d.optionCode));
+        table->setRowHeight(i, 32);
+    }
+    layout->addWidget(table, 1);
+
+    auto *closeButton = new QPushButton(QStringLiteral("关闭"), &dialog);
+    closeButton->setObjectName(QStringLiteral("primary"));
+    connect(closeButton, &QPushButton::clicked, &dialog, &QDialog::accept);
+    auto *buttonRow = new QHBoxLayout;
+    buttonRow->addStretch(1);
+    buttonRow->addWidget(closeButton);
+    layout->addLayout(buttonRow);
+    dialog.exec();
+}
+
+void AdminShell::summarizeExchange()
+{
+    QString err;
+    const QVector<ResultExchange::SummaryRow> rows =
+        ResultExchange::listSummary(m_db->databasePath(), &err);
+    if (!err.isEmpty()) {
+        QMessageBox::warning(this, QStringLiteral("汇总统计失败"), err);
+        return;
+    }
+    int totalSheets = 0;
+    int totalDetails = 0;
+    QStringList hospitals;
+    QStringList scales;
+    QStringList lines;
+    lines.append(QStringLiteral("按医院 / 量表的答卷与明细汇总（v1.0.0 统一结果表）："));
+    for (const ResultExchange::SummaryRow &row : rows) {
+        totalSheets += row.sheets;
+        totalDetails += row.details;
+        if (!hospitals.contains(row.hospitalId)) hospitals.append(row.hospitalId);
+        if (!scales.contains(row.scaleCode)) scales.append(row.scaleCode);
+        lines.append(QStringLiteral("医院 %1 · 量表 %2：答卷 %3 份，明细 %4 条")
+                         .arg(row.hospitalId, row.scaleCode)
+                         .arg(row.sheets).arg(row.details));
+    }
+    lines.append(QStringLiteral("合计：答卷 %1 份，明细 %2 条，覆盖 %3 家医院 / %4 个量表")
+                     .arg(totalSheets).arg(totalDetails)
+                     .arg(hospitals.size()).arg(scales.size()));
+    m_exchangeResult->setPlainText(lines.join(QLatin1Char('\n')));
 }
