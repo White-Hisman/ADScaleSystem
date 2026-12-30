@@ -1,6 +1,7 @@
 #ifndef ADMINSHELL_H
 #define ADMINSHELL_H
 
+#include "ResultExchange.h"
 #include "RoleDb.h"
 #include "ShellUtil.h"
 
@@ -11,12 +12,13 @@
 class QComboBox;
 class QLabel;
 class QLineEdit;
+class QPlainTextEdit;
 class QPushButton;
 class QTableWidget;
 
 // 系统管理端（B 风格：深蓝侧栏 + 白顶栏），专门管理医院与医生账号。
 // 只由 role = admin 的账号进入；与医生工作站之间可一键切换。
-// 页面：医院管理 / 医生账号 / 审计日志，导航末项为「进入医生工作站 →」。
+// 页面：医院管理 / 医生账号 / 审计日志 / 数据交换，侧栏底部为「进入医生工作站 →」。
 class AdminShell : public QWidget
 {
     Q_OBJECT
@@ -36,10 +38,16 @@ private:
     QWidget *buildHospitalPage();
     QWidget *buildUserPage();
     QWidget *buildAuditPage();
+    QWidget *buildExchangePage();
 
     void reloadHospitals();
     void reloadUsers();
     void reloadAudit();
+    void reloadExchange();
+
+    void exportExchange(bool onlySelected);
+    void importExchange();
+    void verifyExchange();
 
     void submitHospital();
     void beginEditHospital(const QString &code);
@@ -85,6 +93,10 @@ private:
 
     // 审计日志
     QTableWidget *m_auditTable = nullptr;
+
+    // v1.0.0 统一结果库数据交换
+    QTableWidget *m_exchangeTable = nullptr;
+    QPlainTextEdit *m_exchangeResult = nullptr;
 };
 
 #endif // ADMINSHELL_H

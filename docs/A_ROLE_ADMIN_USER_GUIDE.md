@@ -167,6 +167,31 @@ RoleDb::submit() 与 SqlAssessmentService::submitResponse 在同一事务写
   D / E 的量表模块保留并挂载到医生工作站导航末尾。
 - 主题沿用 B 的 `resources/styles/app.qss`（一字未改），由 `ThemeEngine` 按 Radix Colors
   语义色阶重写，支持浅色 / 深色切换；字体使用 Fontsource Inter（中文回退系统字体）。
-- 本地 SQLite 为单机文件库，不支持多台电脑实时共用同一份数据；多院区汇总通过
-  「数据合并」页按全局 UUID 合并，冲突只列清单不自动覆盖。
+- 本地 SQLite 为单机文件库，不支持多台电脑实时共用同一份数据；离线汇总有两条路径：
+  按全局 UUID 合并外院库（冲突只列清单不自动覆盖），以及下面第 9 节的 v1.0.0 答卷包合并。
 - 身份证号登录扩大了隐私暴露面，正式部署请结合院内权限与网络隔离策略使用。
+
+---
+
+## 9. 多设备 / 多医院数据汇总（v1.0.0 答卷包）
+
+对应实践要求第 4、5 条：离线本地保存、上线后上传合并；多医院数据方便合并以便分析。
+v1.0.0 发布包统一的是表结构与字段字典，各组独立部署；跨设备汇总按以下步骤完成：
+
+1. **各设备离线录入**：每台电脑用本机 `adscale.sqlite` 正常建档、填表、提交。
+2. **导出答卷包**：管理员端 →「数据交换」→「导出全部答卷…」或「导出选中答卷…」，
+   得到 `.sql` 交换包（只含 `scale_response` + `scale_result`，主键 `(hospital_id, response_id)`）。
+3. **汇总到总库**：在汇总电脑上管理员端 →「数据交换」→「导入并合并…」，一次可选多个包。
+   合并规则：`revision` 更大则更新（删旧明细、写新修订）；相同则逐字段比对，一致视为幂等重复、
+   不一致报冲突并保留本地；更旧则跳过。全程一个事务，失败回滚。
+4. **验收**：点「运行 v1.0.0 验收」，在独立连接执行 `verify-sqlite.sql`；0 条问题行即通过。
+
+也可离线批处理（`scripts/merge_results.py`）：
+
+```sh
+python scripts/merge_results.py export --db 本机.sqlite --out 设备A.sql
+python scripts/merge_results.py import --db 总库.sqlite --init --packages 设备A.sql 设备B.sql
+python scripts/merge_results.py verify --db 总库.sqlite
+```
+
+实测：本机 5 份答卷 / 30 条明细导出 → 空总库合并新增 5 → 验收 0 条问题行 → 重复导入 5 份无变化。

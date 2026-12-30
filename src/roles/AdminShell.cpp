@@ -1,6 +1,10 @@
 #include "AdminShell.h"
 
 #include <QComboBox>
+#include <QDateTime>
+#include <QDir>
+#include <QFileDialog>
+#include <QFileInfo>
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QHeaderView>
@@ -9,7 +13,9 @@
 #include <QLineEdit>
 #include <QListWidgetItem>
 #include <QMessageBox>
+#include <QPlainTextEdit>
 #include <QPushButton>
+#include <QStandardPaths>
 #include <QTableWidget>
 #include <QTableWidgetItem>
 #include <QVBoxLayout>
@@ -80,6 +86,8 @@ AdminShell::AdminShell(RoleDb *db, const RoleDb::User &user, QWidget *parent)
     m_pages->addWidget(buildUserPage());
     m_nav->addItem(QStringLiteral("审计日志"));
     m_pages->addWidget(buildAuditPage());
+    m_nav->addItem(QStringLiteral("数据交换"));
+    m_pages->addWidget(buildExchangePage());
 
     // 「进入医生工作站」是切换入口，不是管理页，单独做成侧栏底部按钮：
     // 避免它被当成导航项，在登录按键 / 焦点切换时被误触发直接跳走。
@@ -111,6 +119,7 @@ void AdminShell::refresh()
     reloadHospitals();
     reloadUsers();
     reloadAudit();
+    reloadExchange();
 }
 
 // ---------------------------------------------------------------------------
@@ -702,4 +711,203 @@ void AdminShell::reloadAudit()
         m_auditTable->setItem(i, 5, new QTableWidgetItem(row.rowHash));
         m_auditTable->setRowHeight(i, 38);
     }
+}
+
+// ---------------------------------------------------------------------------
+// 数据交换（v1.0.0 统一结果库：离线导出 → 汇总合并 → 验收）
+// ---------------------------------------------------------------------------
+
+QWidget *AdminShell::buildExchangePage()
+{
+    auto *page = new QWidget;
+    page->setObjectName(QStringLiteral("contentArea"));
+    auto *layout = new QVBoxLayout(page);
+    layout->setContentsMargins(20, 18, 20, 18);
+    layout->setSpacing(12);
+
+    auto *title = new QLabel(QStringLiteral("数据交换（v1.0.0 统一结果库）"), page);
+    title->setObjectName(QStringLiteral("pageTitle"));
+    layout->addWidget(title);
+
+    auto *subtitle = new QLabel(
+        QStringLiteral("各设备 / 各医院离线录入 → 导出 scale_response + scale_result 答卷包 → "
+                       "汇总导入总库 → 运行 verify-sqlite.sql 验收。主键 (hospital_id, response_id) "
+                       "不冲突；合并按 revision 判新旧，同修订号明细不同时保留本地并报冲突。"),
+        page);
+    subtitle->setObjectName(QStringLiteral("muted"));
+    subtitle->setWordWrap(true);
+    layout->addWidget(subtitle);
+
+    auto *actions = new QHBoxLayout;
+    actions->setSpacing(8);
+    auto *exportSelected = new QPushButton(QStringLiteral("导出选中答卷…"), page);
+    auto *exportAll = new QPushButton(QStringLiteral("导出全部答卷…"), page);
+    exportAll->setObjectName(QStringLiteral("primary"));
+    auto *importButton = new QPushButton(QStringLiteral("导入并合并…"), page);
+    auto *verifyButton = new QPushButton(QStringLiteral("运行 v1.0.0 验收"), page);
+    for (QPushButton *button : {exportSelected, exportAll, importButton, verifyButton}) {
+        button->setCursor(Qt::PointingHandCursor);
+        actions->addWidget(button);
+    }
+    actions->addStretch(1);
+    layout->addLayout(actions);
+
+    m_exchangeTable = new QTableWidget(page);
+    setupTable(m_exchangeTable, {QStringLiteral("医院编码"), QStringLiteral("答卷编号"),
+                                 QStringLiteral("患者标识"), QStringLiteral("量表"),
+                                 QStringLiteral("评估日期"), QStringLiteral("修订号"),
+                                 QStringLiteral("明细数")});
+    fixWidth(m_exchangeTable, 0, 150);
+    fixWidth(m_exchangeTable, 1, 150);
+    m_exchangeTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Stretch);
+    fixWidth(m_exchangeTable, 3, 120);
+    fixWidth(m_exchangeTable, 4, 120);
+    fixWidth(m_exchangeTable, 5, 80);
+    fixWidth(m_exchangeTable, 6, 80);
+    layout->addWidget(m_exchangeTable, 1);
+
+    m_exchangeResult = new QPlainTextEdit(page);
+    m_exchangeResult->setReadOnly(true);
+    m_exchangeResult->setMaximumHeight(140);
+    m_exchangeResult->setPlaceholderText(
+        QStringLiteral("导出 / 导入 / 验收结果会显示在这里。"));
+    layout->addWidget(m_exchangeResult);
+
+    connect(exportSelected, &QPushButton::clicked, this, [this]() { exportExchange(true); });
+    connect(exportAll, &QPushButton::clicked, this, [this]() { exportExchange(false); });
+    connect(importButton, &QPushButton::clicked, this, &AdminShell::importExchange);
+    connect(verifyButton, &QPushButton::clicked, this, &AdminShell::verifyExchange);
+    return page;
+}
+
+void AdminShell::reloadExchange()
+{
+    if (!m_exchangeTable || !m_db) {
+        return;
+    }
+    QString err;
+    const QVector<ResultExchange::SheetRow> rows = ResultExchange(m_db->databasePath()).listSheets(&err);
+    m_exchangeTable->setRowCount(rows.size());
+    for (int i = 0; i < rows.size(); ++i) {
+        const ResultExchange::SheetRow &row = rows.at(i);
+        m_exchangeTable->setItem(i, 0, new QTableWidgetItem(row.hospitalId));
+        m_exchangeTable->setItem(i, 1, new QTableWidgetItem(row.responseId));
+        m_exchangeTable->setItem(i, 2, new QTableWidgetItem(row.patientId));
+        m_exchangeTable->setItem(i, 3, new QTableWidgetItem(row.scaleCode));
+        m_exchangeTable->setItem(i, 4, new QTableWidgetItem(row.assessmentDate));
+        m_exchangeTable->setItem(i, 5, new QTableWidgetItem(QString::number(row.revision)));
+        m_exchangeTable->setItem(i, 6, new QTableWidgetItem(QString::number(row.detailCount)));
+        m_exchangeTable->setRowHeight(i, 34);
+    }
+    if (!err.isEmpty() && m_exchangeResult) {
+        m_exchangeResult->setPlainText(QStringLiteral("读取统一结果表失败：%1").arg(err));
+    }
+}
+
+void AdminShell::exportExchange(bool onlySelected)
+{
+    QStringList keys;
+    if (onlySelected) {
+        const QList<QTableWidgetItem *> selected = m_exchangeTable->selectedItems();
+        for (QTableWidgetItem *item : selected) {
+            const int row = item->row();
+            const QString key = QStringLiteral("%1|%2")
+                                    .arg(m_exchangeTable->item(row, 0)->text(),
+                                         m_exchangeTable->item(row, 1)->text());
+            if (!keys.contains(key)) {
+                keys.append(key);
+            }
+        }
+        if (keys.isEmpty()) {
+            QMessageBox::information(this, QStringLiteral("导出答卷"),
+                                     QStringLiteral("请先在列表中选中至少一份答卷，或改用「导出全部答卷」。"));
+            return;
+        }
+    }
+
+    const QString defaultDir = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+    const QString defaultName = QStringLiteral("adscale-results-%1.sql")
+                                    .arg(QDateTime::currentDateTime().toString(
+                                        QStringLiteral("yyyyMMdd-HHmmss")));
+    const QString path = QFileDialog::getSaveFileName(
+        this, QStringLiteral("导出 v1.0.0 答卷交换包"),
+        QDir(defaultDir).filePath(defaultName),
+        QStringLiteral("答卷交换包 (*.sql);;所有文件 (*)"));
+    if (path.isEmpty()) {
+        return;
+    }
+
+    ResultExchange::Stats stats;
+    QString err;
+    if (!ResultExchange(m_db->databasePath()).exportPackage(path, keys, &stats, &err)) {
+        QMessageBox::warning(this, QStringLiteral("导出失败"), err);
+        return;
+    }
+    m_db->writeAudit(QStringLiteral("admin"), m_user.account, m_user.hospitalCode,
+                     QStringLiteral("export_results"), QStringLiteral("package"),
+                     QFileInfo(path).fileName(),
+                     QStringLiteral("导出 %1 份答卷 / %2 条明细")
+                         .arg(stats.exportedSheets).arg(stats.exportedDetails));
+    m_exchangeResult->setPlainText(
+        QStringLiteral("已导出：%1\n答卷 %2 份，明细 %3 条。\n把该文件带到汇总设备，在管理端「导入并合并」。")
+            .arg(path).arg(stats.exportedSheets).arg(stats.exportedDetails));
+}
+
+void AdminShell::importExchange()
+{
+    const QStringList paths = QFileDialog::getOpenFileNames(
+        this, QStringLiteral("选择要合并的答卷交换包"),
+        QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation),
+        QStringLiteral("答卷交换包 (*.sql);;所有文件 (*)"));
+    if (paths.isEmpty()) {
+        return;
+    }
+
+    ResultExchange exchange(m_db->databasePath());
+    ResultExchange::Stats total;
+    QStringList log;
+    QString err;
+    for (const QString &path : paths) {
+        ResultExchange::Stats one;
+        if (!exchange.importPackage(path, &one, &err)) {
+            QMessageBox::warning(this, QStringLiteral("导入失败"),
+                                 QStringLiteral("%1\n%2").arg(QFileInfo(path).fileName(), err));
+            return;
+        }
+        total.addedSheets += one.addedSheets;
+        total.updatedSheets += one.updatedSheets;
+        total.unchangedSheets += one.unchangedSheets;
+        total.conflictSheets += one.conflictSheets;
+        total.notes.append(one.notes);
+        log.append(QStringLiteral("%1：新增 %2，更新 %3，无变化 %4，冲突 %5")
+                       .arg(QFileInfo(path).fileName())
+                       .arg(one.addedSheets).arg(one.updatedSheets)
+                       .arg(one.unchangedSheets).arg(one.conflictSheets));
+    }
+    m_db->writeAudit(QStringLiteral("admin"), m_user.account, m_user.hospitalCode,
+                     QStringLiteral("merge_results"), QStringLiteral("package"),
+                     QString::number(paths.size()),
+                     QStringLiteral("合并 %1 个包：新增 %2 / 更新 %3 / 冲突 %4")
+                         .arg(paths.size()).arg(total.addedSheets)
+                         .arg(total.updatedSheets).arg(total.conflictSheets));
+    log.append(total.notes);
+    log.append(QStringLiteral("建议接着点击「运行 v1.0.0 验收」确认总库数据合规。"));
+    m_exchangeResult->setPlainText(log.join(QLatin1Char('\n')));
+    reloadExchange();
+}
+
+void AdminShell::verifyExchange()
+{
+    ResultExchange::Stats stats;
+    QString report;
+    QString err;
+    if (!ResultExchange(m_db->databasePath()).verify(&stats, &report, &err)) {
+        QMessageBox::warning(this, QStringLiteral("验收失败"), err);
+        return;
+    }
+    m_db->writeAudit(QStringLiteral("admin"), m_user.account, m_user.hospitalCode,
+                     QStringLiteral("verify_results"), QStringLiteral("schema"),
+                     QStringLiteral("v1.0.0"),
+                     QStringLiteral("验收问题行 %1 条").arg(stats.verifyIssues));
+    m_exchangeResult->setPlainText(report);
 }

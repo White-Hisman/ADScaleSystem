@@ -182,6 +182,8 @@ set(DATA_SOURCES
 set(ROLE_SOURCES
     src/roles/RoleDb.h
     src/roles/RoleDb.cpp
+    src/roles/ResultExchange.h
+    src/roles/ResultExchange.cpp
     src/roles/RoleVisitService.h
     src/roles/RoleVisitService.cpp
     src/roles/RoleWindow.h
@@ -270,6 +272,13 @@ qt_add_resources(ADScaleSystem "data_resources"
     BASE src/data
     FILES src/data/schema.sql
     FILES src/data/scale_schema.sql
+)
+
+# v1.0.0 官方验收脚本：随程序打包，管理端「数据交换」在独立连接中执行。
+qt_add_resources(ADScaleSystem "verify_script"
+    PREFIX "/verify"
+    BASE scripts
+    FILES scripts/verify-sqlite.sql
 )
 
 target_include_directories(ADScaleSystem
