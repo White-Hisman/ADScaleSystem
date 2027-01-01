@@ -1,3 +1,5 @@
+#include <QComboBox>
+#include <QSignalBlocker>
 #include "FormWidgets.h"
 
 #include "ui/theme/Theme.h"
@@ -223,15 +225,15 @@ ProgressControl::ProgressControl(QWidget *parent)
     m_bar->setRange(0, 100);
     m_bar->setValue(0);
     m_bar->setTextVisible(false);
-    m_bar->setFixedHeight(8);
+    m_bar->setFixedHeight(4);
 
     m_detail = new QLabel(QStringLiteral("已作答 0 · 明确缺失 0 · 未采集 0"), this);
     m_detail->setObjectName(QStringLiteral("muted"));
     m_detail->setWordWrap(true);
 
+    top->addWidget(m_detail, 4);
     layout->addLayout(top);
     layout->addWidget(m_bar);
-    layout->addWidget(m_detail);
 }
 
 void ProgressControl::setCounts(int answered, int missing, int untouched, int total, int errors)
@@ -241,7 +243,7 @@ void ProgressControl::setCounts(int answered, int missing, int untouched, int to
 
     m_bar->setValue(m_percentValue);
     m_percent->setText(QStringLiteral("%1%").arg(m_percentValue));
-    m_detail->setText(QStringLiteral("已作答 %1 · 明确缺失 %2 · 未采集 %3 / 共 %4")
+    m_detail->setText(QStringLiteral("已填 %1   缺失 %2   未填 %3   共 %4")
                           .arg(answered)
                           .arg(missing)
                           .arg(untouched)
@@ -267,99 +269,40 @@ int ProgressControl::percent() const
     return m_percentValue;
 }
 
-PageNavigator::PageNavigator(QWidget *parent)
-    : QWidget(parent)
+PageNavigator::PageNavigator(QWidget *parent) : QWidget(parent)
 {
-    auto *layout = new QVBoxLayout(this);
+    auto *layout = new QHBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
-    layout->setSpacing(6);
-
-    auto *caption = new QLabel(QStringLiteral("表单分页"), this);
-    caption->setObjectName(QStringLiteral("sectionTitle"));
-    layout->addWidget(caption);
-
-    m_list = new QVBoxLayout();
-    m_list->setContentsMargins(0, 0, 0, 0);
-    m_list->setSpacing(6);
-    layout->addLayout(m_list);
-    layout->addStretch(1);
+    m_pages = new QComboBox(this);
+    m_pages->setAccessibleName("跳转到指定页");
+    m_pages->setMaxVisibleItems(10);
+    layout->addWidget(m_pages);
+    connect(m_pages, &QComboBox::activated, this, &PageNavigator::pageRequested);
 }
 
 void PageNavigator::setPages(const QStringList &titles)
 {
-    for (QPushButton *button : m_buttons) {
-        m_list->removeWidget(button);
-        button->deleteLater();
-    }
-
-    m_buttons.clear();
-    m_titles = titles;
-    m_filled.fill(0, titles.size());
-    m_totals.fill(0, titles.size());
-    m_errors.fill(false, titles.size());
-    m_current = 0;
-
-    for (int index = 0; index < titles.size(); ++index) {
-        auto *button = new QPushButton(this);
-        button->setObjectName(QStringLiteral("pageNavButton"));
-        button->setCheckable(true);
-        button->setCursor(Qt::PointingHandCursor);
-        button->setChecked(index == 0);
-        connect(button, &QPushButton::clicked, this, [this, index]() { emit pageRequested(index); });
-        m_list->addWidget(button);
-        m_buttons.append(button);
-    }
-
-    updateTitles();
+    m_pages->clear();
+    for (int i = 0; i < titles.size(); ++i)
+        m_pages->addItem(QString("%1 / %2 页").arg(i + 1).arg(titles.size()));
+    setCurrentPage(0);
 }
 
 void PageNavigator::setCurrentPage(int index)
 {
     m_current = index;
-    for (int position = 0; position < m_buttons.size(); ++position)
-        m_buttons.at(position)->setChecked(position == index);
+    m_pages->setCurrentIndex(index);
 }
 
 void PageNavigator::setPageState(int index, int filled, int total, bool hasError)
 {
-    if (index < 0 || index >= m_buttons.size())
-        return;
-
-    m_filled[index] = filled;
-    m_totals[index] = total;
-    m_errors[index] = hasError;
-    updateTitles();
+    const auto hint = QString("已填 %1 / %2").arg(filled).arg(total) + (hasError ? " · 请检查" : "");
+    if (m_pages->itemData(index, Qt::ToolTipRole) != hint)
+        m_pages->setItemData(index, hint, Qt::ToolTipRole);
 }
 
-int PageNavigator::currentPage() const
-{
-    return m_current;
-}
-
-int PageNavigator::pageCount() const
-{
-    return m_buttons.size();
-}
-
-void PageNavigator::updateTitles()
-{
-    for (int index = 0; index < m_buttons.size(); ++index) {
-        QString text = QStringLiteral("第 %1 页").arg(index + 1);
-        if (index < m_titles.size() && !m_titles.at(index).isEmpty())
-            text += QStringLiteral(" · %1").arg(m_titles.at(index));
-        if (index < m_totals.size() && m_totals.at(index) > 0)
-            text += QStringLiteral("\n%1/%2").arg(m_filled.at(index)).arg(m_totals.at(index));
-
-        QPushButton *button = m_buttons.at(index);
-        if (m_errors.value(index))
-            text += QStringLiteral(" · 待修正");
-
-        button->setText(text);
-        button->setProperty("hasError", m_errors.value(index));
-        button->style()->unpolish(button);
-        button->style()->polish(button);
-    }
-}
+int PageNavigator::currentPage() const { return m_current; }
+int PageNavigator::pageCount() const { return m_pages->count(); }
 
 ActionBar::ActionBar(QWidget *parent)
     : QWidget(parent)
@@ -367,7 +310,7 @@ ActionBar::ActionBar(QWidget *parent)
     setObjectName(QStringLiteral("actionBar"));
 
     auto *layout = new QHBoxLayout(this);
-    layout->setContentsMargins(12, 10, 12, 10);
+    layout->setContentsMargins(0, 10, 0, 4);
     layout->setSpacing(10);
 
     m_previous = new QPushButton(QStringLiteral("上一页"), this);

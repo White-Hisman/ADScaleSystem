@@ -1,3 +1,4 @@
+#include <QCloseEvent>
 #include "RoleWindow.h"
 
 #include "AdminShell.h"
@@ -98,6 +99,13 @@ RoleWindow::RoleWindow(RoleDb *db, ads::ModuleContext *context, ads::ModuleRegis
 
 void RoleWindow::showLogin()
 {
+    m_db->endSession();
+    m_loginPage->refreshHospitals();
+    if (m_context) {
+        m_context->setCurrentPatientUuid({});
+        m_context->setProperty("staffHospital", {});
+        m_context->setProperty("staffAccount", {});
+    }
     m_role.clear();
     m_currentUser = RoleDb::User();
     m_adminButton->setVisible(false);
@@ -108,6 +116,11 @@ void RoleWindow::showLogin()
 
 void RoleWindow::enterDoctor(const RoleDb::User &user)
 {
+    m_db->beginStaffSession(user);
+    if (m_context) {
+        m_context->setProperty("staffHospital", user.hospitalCode);
+        m_context->setProperty("staffAccount", user.account);
+    }
     m_currentUser = user;
     if (user.role == QStringLiteral("admin")) {
         enterAdminConsole();
@@ -118,6 +131,7 @@ void RoleWindow::enterDoctor(const RoleDb::User &user)
 
 void RoleWindow::enterAdminConsole()
 {
+    if (!m_db->isAdmin() || !confirmExitForms()) return;
     if (m_adminShell) {
         m_stack->removeWidget(m_adminShell);
         delete m_adminShell;
@@ -165,16 +179,9 @@ void RoleWindow::enterDoctorConsole(const RoleDb::User &user)
 
 void RoleWindow::enterPatient(const RoleDb::PatientInfo &info)
 {
+    m_db->beginPatientSession(info);
     if (!m_patientShell) {
         m_patientShell = new PatientShell(m_db, this);
-        connect(m_patientShell, &PatientShell::submitted, this,
-                [this](const QString &scaleTitle, const QString &respondent) {
-                    QMessageBox::information(
-                        this, QStringLiteral("已提交"),
-                        QStringLiteral("《%1》已写入统一结果表，答案提供者记录为：%2。\n"
-                                       "医生工作站的待办状态会变为“已提交”，审计日志同步留痕。")
-                            .arg(scaleTitle, respondent));
-                });
         m_stack->addWidget(m_patientShell);
     }
     m_patientShell->setPatient(info);
@@ -207,6 +214,18 @@ void RoleWindow::appendScaleModules(DoctorShell *shell)
     }
 }
 
+bool RoleWindow::confirmExitForms()
+{
+    if (!m_doctorShell || m_stack->currentWidget() != m_doctorShell) return true;
+    return m_doctorShell->confirmExitForms();
+}
+
+void RoleWindow::closeEvent(QCloseEvent *event)
+{
+    if (confirmExitForms()) event->accept();
+    else event->ignore();
+}
+
 void RoleWindow::confirmLogout()
 {
     const bool isPatient = m_stack->currentWidget() == m_patientShell && m_patientShell;
@@ -221,6 +240,7 @@ void RoleWindow::confirmLogout()
     if (answer != QMessageBox::Yes) {
         return;
     }
+    if (!confirmExitForms()) return;
     showLogin();
     emit loggedOut();
 }

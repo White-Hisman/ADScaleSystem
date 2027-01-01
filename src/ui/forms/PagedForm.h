@@ -24,7 +24,7 @@ class PagedFormView : public QFrame
 public:
     explicit PagedFormView(QWidget *parent = nullptr);
 
-    void setScale(const FieldDictionary &dict, const QString &scaleCode, int fieldsPerPage = 5);
+    void setScale(const FieldDictionary &dict, const QString &scaleCode, int fieldsPerPage = 5, bool responsesOnly = false);
     QString scaleCode() const;
     QString scaleTitle() const;
     ScaleAnswerSheet *sheet();
@@ -56,11 +56,12 @@ signals:
     void submitted(bool ok, int errors);
     void pageChanged(int index);
     void progressUpdated();
+    void answersEdited();
 
 private:
     void buildPages();
     void buildRail(QWidget *rail);
-    void rebuildLayout();
+    void applyConditions();
     void writeAnswer(FieldRow *row);
     void updatePageStates();
     void showBanner(const QString &text, bool ok = false);
@@ -70,6 +71,7 @@ private:
     QVector<FieldRow *> m_rows;
     QVector<int> m_pageOfField;
     QVector<QWidget *> m_pages;
+    QVector<QLabel *> m_emptyHints;
     QString m_scaleCode;
     QString m_scaleTitle;
     int m_fieldsPerPage = 5;
@@ -77,7 +79,6 @@ private:
     int m_errors = 0;
 
     QLabel *m_banner = nullptr;
-    QLabel *m_coreLabel = nullptr;
     QLabel *m_statusLabel = nullptr;
     QStackedWidget *m_stack = nullptr;
     PageNavigator *m_navigator = nullptr;

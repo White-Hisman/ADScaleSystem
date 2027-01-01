@@ -229,7 +229,7 @@ bool ScaleStore::installUnifiedSchema(QString *err)
 // -----------------------------------------------------------------------------
 bool ScaleStore::saveDraft(const ScaleSessionRecord &session,
                            const QVector<ScaleResultRecord> &results,
-                           QString *err)
+                           QString *err, const BeforeCommit &beforeCommit)
 {
     QSqlDatabase db = DbConnection::instance().database();
     if (!db.isOpen()) {
@@ -305,6 +305,10 @@ bool ScaleStore::saveDraft(const ScaleSessionRecord &session,
         }
     }
 
+    if (beforeCommit && !beforeCommit()) {
+        db.rollback();
+        return false;
+    }
     if (!db.commit()) {
         if (err) { *err = QStringLiteral("草稿提交失败：%1").arg(db.lastError().text()); }
         db.rollback();
@@ -407,7 +411,7 @@ bool ScaleStore::deleteDraft(const QString &hospitalId, const QString &responseI
 ScaleStore::SubmitStatus ScaleStore::submitResponse(const ScaleSessionRecord &session,
                                                      const QVector<ScaleResultRecord> &results,
                                                      int expectedRevision,
-                                                     QString *err)
+                                                     QString *err, const BeforeCommit &beforeCommit)
 {
     QSqlDatabase db = DbConnection::instance().database();
     if (!db.isOpen()) {
@@ -464,6 +468,10 @@ ScaleStore::SubmitStatus ScaleStore::submitResponse(const ScaleSessionRecord &se
         // 草稿已正式生效，清理本地草稿明细。
         clearDraft(db, session.hospitalId, session.responseId);
 
+        if (beforeCommit && !beforeCommit()) {
+            db.rollback();
+            return SubmitStatus::Failed;
+        }
         if (!db.commit()) {
             if (err) { *err = QStringLiteral("提交答卷失败：%1").arg(db.lastError().text()); }
             db.rollback();

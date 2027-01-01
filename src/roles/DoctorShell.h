@@ -17,8 +17,7 @@ class QPushButton;
 class QTableWidget;
 
 // 医生工作站（B 风格：深蓝侧栏 + 内容区），全部数据来自真实 SQLite。
-// 页面：工作台 / 患者管理 / 随访管理 / 待填任务 / 答卷查询 / 统计 / 医院管理 /
-//       账号与审计 / 数据合并 / 系统设置。
+// 医院和账号管理集中在管理端，数据合并和备份仅管理员可见。
 class DoctorShell : public QWidget
 {
     Q_OBJECT
@@ -29,9 +28,9 @@ public:
     void showPage(int index);
     int pageCount() const { return m_pages->count(); }
     void refresh();
+    bool confirmExitForms();
 
     // 追加一个外部模块页面（用于挂载 D / E 的量表模块）。
-    // 追加的页面排在 A 自己的 10 页之后，导航顺序稳定。
     void addModulePage(const QString &title, QWidget *page);
 
 private:
@@ -41,8 +40,6 @@ private:
     QWidget *buildTaskPage();
     QWidget *buildQueryPage();
     QWidget *buildStatPage();
-    QWidget *buildHospitalPage();
-    QWidget *buildAccountAuditPage();
     QWidget *buildMergePage();
     QWidget *buildSettingsPage();
 
@@ -50,16 +47,14 @@ private:
     void reloadPatients();
     void reloadVisits();
     void reloadTasks();
+    void updateTaskVisit();
     void reloadQuery();
     void reloadStats();
-    void reloadHospitals();
-    void reloadAccountsAndAudit();
     void reloadSettings();
 
     void createPatient();
     void createVisit();
     void createTask();
-    void createHospital();
     QWidget *makeTaskActions(QTableWidget *table, const RoleDb::FillCode &task, bool allowFill);
     void openResponse(const RoleDb::FillCode &task);
     void openScaleForm(const RoleDb::FillCode &task);
@@ -71,6 +66,8 @@ private:
     QListWidget *m_nav = nullptr;
     QStackedWidget *m_pages = nullptr;
     QVector<RoleDb::FillCode> m_tasks;
+    QVector<ads::PatientRecord> m_patients;
+    QVector<RoleDb::VisitRow> m_visits;
 
     // 工作台
     QLabel *m_statPatients = nullptr;
@@ -99,6 +96,8 @@ private:
     QComboBox *m_taskPatientBox = nullptr;
     QComboBox *m_taskScaleBox = nullptr;
     QComboBox *m_taskHintBox = nullptr;
+    QLabel *m_taskVisit = nullptr;
+    QString m_taskVisitUuid;
     QLabel *m_taskResult = nullptr;
     QTableWidget *m_taskTable = nullptr;
 
@@ -111,17 +110,6 @@ private:
     QTableWidget *m_statScaleTable = nullptr;
     QTableWidget *m_statRespondentTable = nullptr;
 
-    // 医院管理
-    QTableWidget *m_hospitalTable = nullptr;
-    QLineEdit *m_hospitalCodeEdit = nullptr;
-    QLineEdit *m_hospitalNameEdit = nullptr;
-    QLineEdit *m_hospitalAddressEdit = nullptr;
-    QLabel *m_hospitalResult = nullptr;
-
-    // 账号与审计
-    QTableWidget *m_userTable = nullptr;
-    QTableWidget *m_auditTable = nullptr;
-
     // 数据合并
     QPlainTextEdit *m_mergeReport = nullptr;
     QLabel *m_mergeStatus = nullptr;
@@ -130,7 +118,6 @@ private:
     // 系统设置
     QLabel *m_settingsInfo = nullptr;
     QLabel *m_backupResult = nullptr;
-    QTableWidget *m_settingsTable = nullptr;
 };
 
 #endif

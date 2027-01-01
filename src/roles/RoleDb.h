@@ -1,3 +1,5 @@
+#include <functional>
+#include "ui/forms/AnswerValue.h"
 #ifndef ROLEDB_H
 #define ROLEDB_H
 
@@ -20,21 +22,6 @@
 class RoleDb
 {
 public:
-    struct DictOption {
-        QString code;
-        QString label;
-        QString missing;   // 缺失语义（如 na），非空表示这是"未作答"类选项
-    };
-    struct DictField {
-        QString scaleCode;
-        QString fieldCode;
-        QString label;
-        QString purpose;
-        QString valueType;
-        int core = 0;
-        QVector<DictOption> options;
-    };
-
     struct User {
         QString hospitalCode;
         QString hospitalName;
@@ -127,6 +114,7 @@ public:
         QString state;          // draft / submitted
         QString assessmentDate;
         int revision = 1;
+        QString evaluatorId;
         QString respondentType; // patient / informant / clinician
         QString respondentText; // 患者本人 / 家属知情者 / 医生评定
         QString respondentRelation;
@@ -153,6 +141,9 @@ public:
     // ---- 医院 / 账号 / 审计 ----
     QVector<QPair<QString, QString>> hospitals() const;   // 编码, 名称
     QVector<HospitalRow> hospitalRows() const;
+    // 在界面线程读取账号，返回只做口令校验的工作函数，避免跨线程共享 SQLite 连接。
+    std::function<bool()> loginCheck(const QString &hospitalCode, const QString &account,
+                                    const QString &password, User *out, QString *err) const;
     bool authenticate(const QString &hospitalCode, const QString &account,
                       const QString &password, User *out, QString *err) const;
     QVector<User> users() const;
@@ -173,7 +164,7 @@ public:
     bool setUserActive(const QString &hospitalCode, const QString &account,
                        bool active, QString *err) const;
     bool deleteUser(const QString &hospitalCode, const QString &account, QString *err) const;
-    void writeAudit(const QString &actorType, const QString &actorId, const QString &hospitalCode,
+    bool writeAudit(const QString &actorType, const QString &actorId, const QString &hospitalCode,
                     const QString &action, const QString &targetType, const QString &targetId,
                     const QString &detail) const;
 
@@ -194,9 +185,6 @@ public:
 
     // ---- 量表字典 ----
     QString scaleTitle(const QString &scaleCode) const;
-    QStringList scaleCodes() const { return m_scaleOrder; }
-    QVector<DictField> scaleFields(const QString &scaleCode) const;
-
     // ---- 患者与随访（走 C 的真实服务）----
     QVector<ads::PatientRecord> patients() const;
     QVector<VisitRow> visits() const;
@@ -208,16 +196,19 @@ public:
                      QString *err) const;
 
     // ---- 答卷读写 ----
-    // 读取某份答卷已保存的答案：fieldCode → 选项编码。
-    QHash<QString, QString> draftAnswers(const FillCode &fc) const;
-    // 读取答卷明细（含答案提供者），医生"查看答卷"用。
+    const FieldDictionary &dictionary() const { return m_dictionary; }
     bool responseDetail(const FillCode &fc, ResponseDetail *out, QString *err) const;
+    bool saveTask(const FillCode &task, ScaleAnswerSheet sheet, const QString &respondent,
+                  const QString &relation, bool submit, QString *err) const;
 
-    // 保存草稿（只写本地扩展层）与正式提交（写统一结果表）。
-    bool saveDraft(const FillCode &fc, const QString &respondentType, const QString &operatorId,
-                   const QHash<QString, QString> &answers, QString *err) const;
-    bool submit(const FillCode &fc, const QString &respondentType, const QString &operatorId,
-                const QHash<QString, QString> &answers, QString *err) const;
+    // 登录会话只保存在内存。普通医生限定本院，管理员负责跨院管理。
+    void beginStaffSession(const User &user) { m_user = user; m_patient = {}; }
+    void beginPatientSession(const PatientInfo &info) { m_user = {}; m_patient = info; }
+    void endSession() { m_user = {}; m_patient = {}; }
+    bool isAdmin() const { return m_user.role == "admin"; }
+    bool canAccessPatient(const QString &uuid, const QString &hospital = {}) const;
+    bool canAccessTask(const FillCode &task, bool writing = false) const;
+    bool restoreDatabase(const QString &source, QString *safetyCopy, QString *err) const;
 
     // ---- 备份 ----
     bool backupDatabase(const QString &targetPath, QString *err) const;
@@ -235,30 +226,21 @@ public:
     static QString responseIdFor(const FillCode &fc);
 
 private:
+    PatientInfo lookupPatient(const QString &uuid) const;
     bool runMigrations(QString *err);
     bool applyMigration(int version, const QString &name, const QString &resourcePath, QString *err);
     bool ensureBootstrapAdmin(QString *err);
-    void loadDictionary();
     static QStringList splitStatements(const QString &script);
     static QByteArray pbkdf2(const QString &password, const QByteArray &salt, int iterations);
     static QString sha256Hex(const QByteArray &data);
-    ads::AssessmentSession makeSession(const FillCode &fc) const;
-    QVector<ads::AssessmentResultRow> buildRows(const FillCode &fc,
-                                                const QHash<QString, QString> &answers) const;
-    bool writeResponseParty(const FillCode &fc, const QString &respondentType,
-                            const QString &operatorType, const QString &operatorId,
-                            QString *err) const;
-    QString optionLabel(const QString &scaleCode, const QString &fieldCode,
-                        const QString &optionCode) const;
-
+    FieldDictionary m_dictionary;
+    User m_user;
+    PatientInfo m_patient;
     QString m_dbPath;
     QStringList m_appliedMigrations;
     QString m_bootstrapAccount;
     QString m_bootstrapPassword;
     QString m_bootstrapHospital;
-    QVector<DictField> m_fields;      // 全部字典字段（按 scale_code 分组查询）
-    QStringList m_scaleOrder;
-    QHash<QString, QString> m_scaleTitles;
 };
 
 #endif

@@ -11,7 +11,7 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTOUIC ON)
 
 # Sql：C 的数据层使用 QSqlDatabase / QSqlQuery（SQLite 驱动随 Qt 提供）。
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets Test Sql)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets Test Sql Concurrent)
 
 qt_standard_project_setup()
 
@@ -295,6 +295,7 @@ target_link_libraries(ADScaleSystem
         Qt::Core
         Qt::Widgets
         Qt::Sql
+        Qt::Concurrent
         e_neuropsych
 )
 
@@ -501,6 +502,8 @@ qt_add_executable(ScaleFormDemo
     ${SCALEFORM_SOURCES}
 )
 
+target_include_directories(ScaleFormDemo PRIVATE src)
+
 target_link_libraries(ScaleFormDemo
     PRIVATE
         Qt::Core
@@ -551,6 +554,8 @@ qt_add_executable(ScaleFormSelfTest
     src/scales/clinical/scaleform/ScaleFormSelfTest.cpp
     ${SCALEFORM_SOURCES}
 )
+
+target_include_directories(ScaleFormSelfTest PRIVATE src)
 
 target_link_libraries(ScaleFormSelfTest
     PRIVATE
@@ -802,6 +807,7 @@ target_compile_definitions(ENeuropsychAdapterSelfTest
 # 保存草稿、提交、载入、只读锁定以及 NA 选项 option_code 的落库。
 # ---------------------------------------------------------------------------
 qt_add_executable(ENeuropsychIntegrationSelfTest
+    src/services/servicecontracts.h
     tests/neuropsych/ENeuropsychIntegrationSelfTest.cpp
     tests/neuropsych/NeuropsychTestSupport.h
     src/app/modulecontext.h
@@ -879,3 +885,13 @@ qt_generate_deploy_app_script(
 )
 
 install(SCRIPT ${deploy_script})
+
+# 与正式角色入口共用源码及 Qt 资源，测试只打开临时数据库。
+get_target_property(PHASE1_SOURCES ADScaleSystem SOURCES)
+list(REMOVE_ITEM PHASE1_SOURCES src/main.cpp)
+qt_add_executable(RoleWorkflowTest EXCLUDE_FROM_ALL
+    tests/roles/RoleWorkflowTest.cpp
+    ${PHASE1_SOURCES}
+)
+target_include_directories(RoleWorkflowTest PRIVATE src src/app src/roles)
+target_link_libraries(RoleWorkflowTest PRIVATE Qt::Widgets Qt::Test Qt::Sql Qt::Concurrent e_neuropsych)

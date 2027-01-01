@@ -37,6 +37,7 @@ class NeuropsychScalePage : public QWidget
     Q_OBJECT
 
 public:
+    bool canChangeRecord();
     explicit NeuropsychScalePage(const QString &scaleCode,
                                  const FieldDictionary *dictionary,
                                  ModuleContext *context = nullptr,
@@ -103,11 +104,14 @@ private:
     QLineEdit *m_patientEdit = nullptr;
     QLineEdit *m_responseEdit = nullptr;
     QDateEdit *m_dateEdit = nullptr;
+    QString m_staffHospital;
+    QComboBox *m_patientBox = nullptr;
+    void refreshPatients();
+    bool m_dirty = false;
     QComboBox *m_savedCombo = nullptr;
     QPushButton *m_loadButton = nullptr;
     QPushButton *m_newButton = nullptr;
     QLabel *m_statusLabel = nullptr;
-    QLabel *m_fieldCountLabel = nullptr;
     QVector<ScaleSessionRecord> m_savedSessions;
     ScaleStore m_store;
 };

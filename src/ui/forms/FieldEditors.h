@@ -184,6 +184,8 @@ public:
 private:
     StopwatchControl *m_stopwatch = nullptr;
     QSpinBox *m_spin = nullptr;
+    QSpinBox *m_sleepHours = nullptr;
+    QSpinBox *m_sleepMinutes = nullptr;
     bool m_touched = false;
 };
 
@@ -220,7 +222,8 @@ class FieldRow : public QFrame
     Q_OBJECT
 
 public:
-    FieldRow(const FieldSpec &spec, IFieldEditor *editor, QWidget *parent = nullptr);
+    FieldRow(const FieldSpec &spec, IFieldEditor *editor, QWidget *parent = nullptr,
+             const QString &groupPrefix = {});
 
     const FieldSpec &spec() const;
     IFieldEditor *editor() const;

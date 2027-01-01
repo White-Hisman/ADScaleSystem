@@ -1,3 +1,5 @@
+#include "ui/forms/FormOption.h"
+#include "ui/forms/OptionGrid.h"
 #include "ScaleFormWidget.h"
 
 #include <QCheckBox>
@@ -8,7 +10,6 @@
 #include <QDoubleSpinBox>
 #include <QFont>
 #include <QFrame>
-#include <QGridLayout>
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -66,6 +67,7 @@ void ScaleFormWidget::buildUi()
     m_scroll->setWidget(content);
 
     auto *title = new QLabel(m_definition.name, content);
+    title->setObjectName("scaleTitle");
     QFont titleFont = title->font();
     titleFont.setPointSizeF(titleFont.pointSizeF() + 3.0);
     titleFont.setBold(true);
@@ -103,11 +105,14 @@ void ScaleFormWidget::buildUi()
 
     for (const ScaleSection &section : m_definition.sections) {
         auto *box = new QGroupBox(section.title, content);
+        box->setObjectName("questionGroup");
         auto *boxLayout = new QVBoxLayout(box);
-        boxLayout->setSpacing(10);
+        boxLayout->setContentsMargins(18, 14, 18, 16);
+        boxLayout->setSpacing(14);
 
         if (!section.description.isEmpty()) {
             auto *description = new QLabel(section.description, box);
+            description->setObjectName("groupHint");
             description->setWordWrap(true);
             description->setForegroundRole(QPalette::PlaceholderText);
             boxLayout->addWidget(description);
@@ -138,18 +143,36 @@ QWidget *ScaleFormWidget::buildItem(const ScaleItem &item, QWidget *parent)
 {
     auto *container = new QWidget(parent);
     auto *layout = new QVBoxLayout(container);
-    layout->setContentsMargins(0, 0, 0, 0);
-    layout->setSpacing(4);
+    const bool child = !item.visibleParent.isEmpty();
+    container->setObjectName(child ? "childQuestion" : "mainQuestion");
+    container->setAttribute(Qt::WA_StyledBackground);
+    layout->setContentsMargins(child ? 18 : 0, 0, 0, 0);
+    layout->setSpacing(7);
 
-    auto *label = new QLabel(item.itemNo.isEmpty() ? item.text
-                                : QStringLiteral("%1　%2").arg(item.itemNo, item.text), container);
-    if (item.required)
-        label->setText(label->text() + QStringLiteral(" *"));
+    auto *heading = new QHBoxLayout;
+    heading->setSpacing(10);
+    if (!item.itemNo.isEmpty()) {
+        auto *number = new QLabel(item.itemNo, container);
+        number->setObjectName("questionNumber");
+        number->setMinimumWidth(child ? 38 : 24);
+        heading->addWidget(number, 0, Qt::AlignVCenter);
+    }
+    auto *label = new QLabel(item.text, container);
+    label->setObjectName("fieldCaption");
     label->setWordWrap(true);
-    layout->addWidget(label);
+    heading->addWidget(label, 0, Qt::AlignVCenter);
+    if (item.required) {
+        auto *required = new QLabel("*", container);
+        required->setObjectName("requiredMark");
+        required->setAccessibleName("必填");
+        heading->addWidget(required, 0, Qt::AlignVCenter);
+    }
+    heading->addStretch(1);
+    layout->addLayout(heading);
 
     if (!item.hint.isEmpty()) {
         auto *hint = new QLabel(item.hint, container);
+        hint->setObjectName("groupHint");
         hint->setWordWrap(true);
         hint->setForegroundRole(QPalette::PlaceholderText);
         QFont hintFont = hint->font();
@@ -164,15 +187,12 @@ QWidget *ScaleFormWidget::buildItem(const ScaleItem &item, QWidget *parent)
     switch (item.type) {
     case ScaleItemType::SingleChoice: {
         auto *gridHost = new QWidget(container);
-        auto *grid = new QGridLayout(gridHost);
-        grid->setContentsMargins(0, 0, 0, 0);
-        grid->setHorizontalSpacing(18);
-        grid->setVerticalSpacing(4);
 
         auto addRadio = [&](const QString &code, const QString &text, bool checked) {
-            auto *button = new QRadioButton(text, gridHost);
+            auto *button = new FormOption<QRadioButton>(text, gridHost);
             button->setAccessibleName(item.text + " " + text);
             button->setProperty("code", code);
+            button->setProperty("unanswered", code.isEmpty());
             button->setChecked(checked);
             ui.buttons.append(button);
         };
@@ -181,19 +201,10 @@ QWidget *ScaleFormWidget::buildItem(const ScaleItem &item, QWidget *parent)
         for (const ScaleOption &option : item.options)
             addRadio(option.code, option.label, false);
 
-        int row = 0;
-        int column = 0;
-        // 选项按阅读顺序横向排列；超过 3 项时每行 2 列，避免长选项把窗口撑宽。
         const int columns = ui.buttons.size() <= 3 ? ui.buttons.size() : 2;
-        for (QAbstractButton *button : ui.buttons) {
-            grid->addWidget(qobject_cast<QWidget *>(button), row, column);
-            if (++column == columns) {
-                column = 0;
-                ++row;
-            }
-        }
-        for (int i = 0; i < columns; ++i)
-            grid->setColumnStretch(i, 1);
+        auto *grid = new OptionGrid(gridHost, columns);
+        for (auto *button : ui.buttons)
+            grid->addWidget(button);
 
         ui.control = gridHost;
         layout->addWidget(gridHost);
@@ -205,7 +216,7 @@ QWidget *ScaleFormWidget::buildItem(const ScaleItem &item, QWidget *parent)
         boxLayout->setContentsMargins(0, 0, 0, 0);
         boxLayout->setSpacing(4);
         for (const ScaleOption &option : item.options) {
-            auto *button = new QCheckBox(option.label, boxHost);
+            auto *button = new FormOption<QCheckBox>(option.label, boxHost);
             button->setProperty("code", option.code);
             ui.buttons.append(button);
             boxLayout->addWidget(button);

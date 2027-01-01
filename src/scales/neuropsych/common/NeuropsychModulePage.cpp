@@ -40,24 +40,8 @@ void NeuropsychModulePage::initUi()
     setObjectName(QStringLiteral("neuropsychModulePage"));
 
     auto *outer = new QVBoxLayout(this);
-    outer->setContentsMargins(20, 16, 20, 12);
+    outer->setContentsMargins(10, 8, 10, 8);
     outer->setSpacing(8);
-
-    auto *title = new QLabel(QStringLiteral("神经心理、功能与睡眠量表"), this);
-    title->setObjectName(QStringLiteral("pageHeader"));
-    QFont titleFont = title->font();
-    titleFont.setPointSize(18);
-    titleFont.setBold(true);
-    title->setFont(titleFont);
-    outer->addWidget(title);
-
-    auto *subtitle = new QLabel(
-        QStringLiteral("E 模块 · 17 个公共 scale_code · 683 个字段 · 字典驱动分页录入 · "
-                       "草稿写本地扩展表，提交写统一结果库 scale_response / scale_result"),
-        this);
-    subtitle->setObjectName(QStringLiteral("pageSubtitle"));
-    subtitle->setWordWrap(true);
-    outer->addWidget(subtitle);
 
     if (m_dictionaryOk) {
         QStringList missing;
@@ -87,12 +71,19 @@ void NeuropsychModulePage::initUi()
 
     m_list = new QListWidget(this);
     m_list->setObjectName(QStringLiteral("neuropsychScaleList"));
-    m_list->setFixedWidth(270);
+    m_list->setFixedWidth(160);
+    m_list->setWordWrap(false);
+    m_list->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    m_list->setTextElideMode(Qt::ElideRight);
     m_list->setAlternatingRowColors(true);
     for (const QString &code : scaleCodes()) {
-        auto *item = new QListWidgetItem(shortNameForScale(code), m_list);
+        const auto full = shortNameForScale(code);
+        const QStringList parts = full.split(" · ");
+        const auto name = parts.value(0).size() > 9 ? parts.value(1) : parts.value(0);
+        auto *item = new QListWidgetItem(name, m_list);
+        item->setData(Qt::AccessibleTextRole, full);
         item->setData(Qt::UserRole, code);
-        item->setToolTip(QStringLiteral("%1 · %2").arg(code, hintForScale(code)));
+        item->setToolTip(full);
     }
     body->addWidget(m_list);
 

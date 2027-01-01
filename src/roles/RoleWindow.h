@@ -25,7 +25,7 @@ class PatientShell;
 // 登录是强制的：启动后一律先显示登录页，没有跳过入口。
 //   - role = admin 登录成功后进入 AdminShell（医院与医生账号管理），
 //     可一键切换到医生工作站；
-//   - role = doctor 登录成功后进入 DoctorShell（A 的 10 个页面），
+//   - role = doctor 登录成功后进入 DoctorShell，
 //     并把注册表里量表分类的模块（D / E）追加到导航末尾；
 //   - 患者 / 家属凭身份证号进入 PatientShell。
 class RoleWindow : public QWidget
@@ -52,6 +52,8 @@ private slots:
     void toggleTheme();
 
 private:
+    bool confirmExitForms();
+    void closeEvent(QCloseEvent *event) override;
     void showLogin();
     void appendScaleModules(DoctorShell *shell);
 

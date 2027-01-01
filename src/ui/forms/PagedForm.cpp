@@ -1,3 +1,4 @@
+#include <QSignalBlocker>
 #include "PagedForm.h"
 
 #include "FieldEditors.h"
@@ -28,25 +29,12 @@ PagedFormView::PagedFormView(QWidget *parent)
     m_banner->setVisible(false);
     outer->addWidget(m_banner);
 
-    auto *body = new QHBoxLayout();
-    body->setContentsMargins(0, 0, 0, 0);
-    body->setSpacing(14);
-
     m_navigator = new PageNavigator(this);
-    m_navigator->setFixedWidth(196);
-
-    m_stack = new QStackedWidget(this);
-
     m_rail = new QWidget(this);
-    m_rail->setFixedWidth(288);
     buildRail(m_rail);
-
-    body->addWidget(m_navigator);
-    body->addWidget(m_stack, 1);
-    body->addWidget(m_rail);
-
-    outer->addLayout(body, 1);
-
+    outer->addWidget(m_rail);
+    m_stack = new QStackedWidget(this);
+    outer->addWidget(m_stack, 1);
     m_actions = new ActionBar(this);
     outer->addWidget(m_actions);
 
@@ -55,60 +43,42 @@ PagedFormView::PagedFormView(QWidget *parent)
     connect(m_actions, &ActionBar::nextRequested, this, &PagedFormView::nextPage);
     connect(m_actions, &ActionBar::submitRequested, this, [this]() { submit(); });
     connect(m_actions, &ActionBar::clearRequested, this, &PagedFormView::clearCurrentPage);
-    connect(m_actions, &ActionBar::saveRequested, this, [this]() {
-        m_statusLabel->setText(QStringLiteral("草稿已保存在本地扩展层，尚未写入统一结果表"));
-        m_statusLabel->setProperty("state", QStringLiteral("draft"));
-        m_statusLabel->style()->unpolish(m_statusLabel);
-        m_statusLabel->style()->polish(m_statusLabel);
-    });
 }
 
 void PagedFormView::buildRail(QWidget *rail)
 {
+    rail->setObjectName("assessmentRail");
     auto *layout = new QVBoxLayout(rail);
     layout->setContentsMargins(0, 0, 0, 0);
-    layout->setSpacing(12);
-
-    auto *progressCard = new SectionCard(QStringLiteral("填写进度"), rail);
-    m_progress = new ProgressControl(progressCard);
-    progressCard->body()->addWidget(m_progress);
-    layout->addWidget(progressCard);
-
-    auto *timerCard = new SectionCard(QStringLiteral("量表计时"), rail);
-    m_stopwatch = new StopwatchControl(timerCard);
-    timerCard->body()->addWidget(m_stopwatch);
-    auto *timerHint = new QLabel(QStringLiteral("计时写 duration 整数秒，起止时刻写 time 字段。"), timerCard);
-    timerHint->setObjectName(QStringLiteral("muted"));
-    timerHint->setWordWrap(true);
-    timerHint->setMinimumHeight(20);
-    timerCard->body()->addWidget(timerHint);
-    layout->addWidget(timerCard);
-
-    auto *coreCard = new SectionCard(QStringLiteral("核心字段覆盖"), rail);
-    m_coreLabel = new QLabel(coreCard);
-    m_coreLabel->setWordWrap(true);
-    m_coreLabel->setObjectName(QStringLiteral("muted"));
-    coreCard->body()->addWidget(m_coreLabel);
-    layout->addWidget(coreCard);
-
-    auto *statusCard = new SectionCard(QStringLiteral("提交状态"), rail);
-    m_statusLabel = new QLabel(QStringLiteral("尚未校验"), statusCard);
+    auto *header = new QHBoxLayout;
+    header->addWidget(m_navigator);
+    m_progress = new ProgressControl(rail);
+    header->addWidget(m_progress, 1);
+    auto *timerButton = new QPushButton("计时", rail);
+    timerButton->setCheckable(true);
+    header->addWidget(timerButton);
+    layout->addLayout(header);
+    m_stopwatch = new StopwatchControl(rail);
+    layout->addWidget(m_stopwatch);
+    m_stopwatch->hide();
+    connect(timerButton, &QPushButton::toggled, m_stopwatch, &QWidget::setVisible);
+    m_statusLabel = new QLabel(rail);
     m_statusLabel->setWordWrap(true);
-    statusCard->body()->addWidget(m_statusLabel);
-    layout->addWidget(statusCard);
-
-    layout->addStretch(1);
+    layout->addWidget(m_statusLabel);
 }
 
-void PagedFormView::setScale(const FieldDictionary &dict, const QString &scaleCode, int fieldsPerPage)
+void PagedFormView::setScale(const FieldDictionary &dict, const QString &scaleCode, int fieldsPerPage, bool responsesOnly)
 {
     m_scaleCode = scaleCode;
     m_scaleTitle = dict.scaleTitle(scaleCode);
     m_fields = dict.fieldsOf(scaleCode);
+    if (responsesOnly)
+        m_fields.removeIf([](const auto &f) { return f.purpose != "response"; });
     m_fieldsPerPage = fieldsPerPage > 0 ? fieldsPerPage : 5;
     m_sheet.setFields(m_fields);
 
     buildPages();
+    applyConditions();
     refreshProgress();
 }
 
@@ -140,6 +110,7 @@ void PagedFormView::buildPages()
     }
 
     m_pages.clear();
+    m_emptyHints.clear();
     m_rows.clear();
     m_pageOfField.clear();
     m_currentPage = 0;
@@ -155,7 +126,7 @@ void PagedFormView::buildPages()
         auto *area = new QScrollArea(this);
         area->setWidgetResizable(true);
         area->setFrameShape(QFrame::NoFrame);
-        area->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        area->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
 
         auto *content = new QWidget(area);
         content->setObjectName(QStringLiteral("pageBody"));
@@ -163,24 +134,33 @@ void PagedFormView::buildPages()
         contentLayout->setContentsMargins(0, 0, 6, 0);
         contentLayout->setSpacing(12);
 
-        const QString pageTitle = QStringLiteral("第 %1 页 · 字段 %2–%3 / 共 %4")
-                                      .arg(pageIndex + 1)
-                                      .arg(first + 1)
-                                      .arg(last + 1)
-                                      .arg(total);
-
+        const bool summary = m_scaleCode == "mmse" && m_fields[first].fieldCode == "total";
+        QString pageTitle = summary ? QStringLiteral("评分汇总")
+            : QString("第 %1–%2 项").arg(first + 1).arg(last + 1);
+        // 仅移动重复的视觉提示，原始字段标签仍用于校验、存储和无障碍朗读。
+        QString groupPrefix;
+        if (m_scaleCode == "ess" && m_fields[first].label.contains(" / ")) {
+            const auto prompt = m_fields[first].label.section(" / ", 0, 0);
+            groupPrefix = prompt + " / ";
+            pageTitle += "   ·   " + prompt;
+        }
         auto *card = new SectionCard(pageTitle, content);
         for (int fieldIndex = first; fieldIndex <= last; ++fieldIndex) {
             const FieldSpec &spec = m_fields.at(fieldIndex);
-            auto *row = new FieldRow(spec, createFieldEditor(spec, card), card);
+            auto *row = new FieldRow(spec, createFieldEditor(spec, card), card, groupPrefix);
             connect(row, &FieldRow::answerEdited, this, [this, row]() {
                 writeAnswer(row);
-                updatePageStates();
             });
+            if (spec.scaleCode == "mmse" && spec.fieldCode == "total") row->setDisabled(true);
             card->body()->addWidget(row);
             m_rows.append(row);
             m_pageOfField.append(pageIndex);
         }
+        auto *hint = new QLabel("根据前面的回答，本页无需填写。可继续翻页或核对后提交。", card);
+        hint->setWordWrap(true);
+        hint->hide();
+        m_emptyHints.append(hint);
+        card->body()->addWidget(hint);
         card->body()->addStretch(1);
 
         contentLayout->addWidget(card);
@@ -244,7 +224,38 @@ void PagedFormView::writeAnswer(FieldRow *row)
         return;
 
     m_sheet.setAnswerAt(index, row->snapshot());
+    emit answersEdited();
+    showBanner({});
+    m_statusLabel->clear();
+    applyConditions();
     refreshProgress();
+}
+
+void PagedFormView::applyConditions()
+{
+    if (m_scaleCode != "npi" && m_scaleCode != "faq" && m_scaleCode != "psqi") return;
+    auto value = [&](const QString &code) {
+        int i = m_sheet.indexOf(code);
+        return i < 0 ? QString() : m_sheet.answerAt(i).value.toString();
+    };
+    for (int i = 0; i < m_rows.size(); ++i) {
+        auto *row = m_rows[i];
+        const QString code = row->spec().fieldCode;
+        bool applicable = true;
+        if (code.startsWith("symptoms[") && !code.endsWith(".present"))
+            applicable = value(code.section('.', 0, 0) + ".present") != "0";
+        if (code == "informant_relation_other")
+            applicable = value("informant_relation") == "3" || value("informant_relation").isEmpty();
+        if (code == "q5j_description") applicable = value("q5j") != "1";
+        if (code.startsWith("partner_")) applicable = value("q10") != "1";
+        if (code == "partner_e_description") applicable &= value("partner_e") != "1";
+        if (!applicable && m_sheet.isCollected(i)) {
+            const QSignalBlocker blocker(row);
+            row->clearAnswer();
+            m_sheet.clearAnswerAt(i);
+        }
+        row->setVisible(applicable);
+    }
 }
 
 void PagedFormView::updatePageStates()
@@ -262,6 +273,7 @@ void PagedFormView::updatePageStates()
     for (int fieldIndex = 0; fieldIndex < m_rows.size(); ++fieldIndex) {
         const int page = m_pageOfField.value(fieldIndex);
         FieldRow *row = m_rows.at(fieldIndex);
+        if (row->isHidden()) continue;
         ++totals[page];
         if (m_sheet.isCollected(m_sheet.indexOf(row->spec().fieldCode)))
             ++filled[page];
@@ -269,26 +281,26 @@ void PagedFormView::updatePageStates()
             errors[page] = true;
     }
 
-    for (int page = 0; page < m_pages.size(); ++page)
+    for (int page = 0; page < m_pages.size(); ++page) {
+        m_emptyHints[page]->setVisible(totals.at(page) == 0);
         m_navigator->setPageState(page, filled.at(page), totals.at(page), errors.at(page));
+    }
 }
 
 void PagedFormView::refreshProgress()
 {
-    const int answered = m_sheet.answeredCount();
+    int answered = m_sheet.answeredCount();
     const int missing = m_sheet.explicitMissingCount();
-    const int untouched = m_sheet.untouchedCount();
-    m_progress->setCounts(answered, missing, untouched, m_sheet.count(), m_errors);
-
-    const QStringList uncovered = m_sheet.uncoveredCoreFields();
-    if (m_sheet.count() == 0) {
-        m_coreLabel->setText(QStringLiteral("尚未载入量表字段"));
-    } else if (m_sheet.hasCoreAnswer()) {
-        m_coreLabel->setText(QStringLiteral("已覆盖最低公共字段，可满足“每份答卷至少一项 core”的要求。"));
-    } else {
-        m_coreLabel->setText(QStringLiteral("尚未写入任何核心字段。候选：%1")
-                                 .arg(uncovered.join(QStringLiteral("、"))));
+    int total = 0;
+    for (const auto *row : m_rows)
+        if (!row->isHidden()) ++total;
+    // MMSE 汇总行不计为第 31 个问题。
+    const int summary = m_scaleCode == "mmse" ? m_sheet.indexOf("total") : -1;
+    if (summary >= 0) {
+        --total;
+        if (m_sheet.isCollected(summary)) --answered;
     }
+    m_progress->setCounts(answered, missing, total - answered - missing, total, m_errors);
 
     updatePageStates();
     emit progressUpdated();
@@ -331,12 +343,16 @@ bool PagedFormView::submit()
     const bool ok = m_errors == 0 && coreCovered && m_sheet.count() > 0;
 
     if (!coreCovered && m_sheet.count() > 0) {
-        showBanner(QStringLiteral("缺少核心字段：每份答卷至少写入 %1 中一项（真实作答或有依据的明确缺失）。")
-                       .arg(m_sheet.uncoveredCoreFields().join(QStringLiteral("、"))));
+        for (int i = 0; i < m_rows.size(); ++i) {
+            if (m_rows.at(i)->isHidden() || !m_rows.at(i)->spec().core) continue;
+            firstErrorPage = m_pageOfField.at(i);
+            break;
+        }
+        showBanner("请至少完成一项标有「核心」的题目。无法作答时，请如实标记缺失原因。");
     } else if (m_errors > 0) {
         showBanner(QStringLiteral("有 %1 处需要修正，已定位到第 %2 页。").arg(m_errors).arg(firstErrorPage + 1));
     } else if (ok) {
-        showBanner(QStringLiteral("校验通过：可生成 %1 条 scale_result 明细，进入正式生效流程。")
+        showBanner(QStringLiteral("校验通过，共 %1 项记录。")
                        .arg(m_sheet.resultRows(ScaleResponseRow()).size()),
                    true);
     } else {
@@ -346,7 +362,7 @@ bool PagedFormView::submit()
     if (firstErrorPage >= 0)
         goToPage(firstErrorPage);
 
-    m_statusLabel->setText(ok ? QStringLiteral("校验通过，等待写入统一结果表")
+    m_statusLabel->setText(!coreCovered ? QStringLiteral("待填写核心题目") : ok ? QStringLiteral("校验通过")
                               : QStringLiteral("存在 %1 处待修正，提交被拦截").arg(m_errors));
     m_statusLabel->setProperty("state", ok ? QStringLiteral("done") : QStringLiteral("draft"));
     m_statusLabel->style()->unpolish(m_statusLabel);
@@ -368,12 +384,16 @@ void PagedFormView::clearCurrentPage()
             continue;
 
         FieldRow *row = m_rows.at(fieldIndex);
+        const QSignalBlocker block(row);
         row->clearAnswer();
         const int index = m_sheet.indexOf(row->spec().fieldCode);
         if (index >= 0)
             m_sheet.clearAnswerAt(index);
     }
 
+    emit answersEdited();
+    applyConditions();
+    m_statusLabel->clear();
     m_errors = 0;
     showBanner(QString());
     refreshProgress();
@@ -381,12 +401,17 @@ void PagedFormView::clearCurrentPage()
 
 void PagedFormView::refreshFromSheet()
 {
+    showBanner({});
+    m_errors = 0;
     for (FieldRow *row : m_rows) {
         const int index = m_sheet.indexOf(row->spec().fieldCode);
-        if (index >= 0)
+        if (index >= 0) {
+            const QSignalBlocker block(row);
             row->setAnswer(m_sheet.answerAt(index));
+        }
     }
 
+    applyConditions();
     updatePageStates();
 }
 
@@ -395,7 +420,7 @@ void PagedFormView::syncFromRows()
     for (FieldRow *row : m_rows) {
         const int index = m_sheet.indexOf(row->spec().fieldCode);
         if (index >= 0)
-            m_sheet.setAnswerAt(index, row->snapshot());
+            m_sheet.setAnswerAt(index, row->answer());
     }
 
     refreshProgress();
