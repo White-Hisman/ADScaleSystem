@@ -1,3 +1,8 @@
+#include "scales/clinical/ClinicalModulePage.h"
+#include "scales/neuropsych/common/NeuropsychScalePage.h"
+#include <QUuid>
+#include <QApplication>
+#include <QTimer>
 #include "DoctorShell.h"
 
 #include "ResponseDialog.h"
@@ -159,20 +164,15 @@ DoctorShell::DoctorShell(RoleDb *db, const RoleDb::User &user, QWidget *parent)
     m_pages->addWidget(buildQueryPage());
     m_nav->addItem(QStringLiteral("统计"));
     m_pages->addWidget(buildStatPage());
-    m_nav->addItem(QStringLiteral("医院管理"));
-    m_pages->addWidget(buildHospitalPage());
-    m_nav->addItem(QStringLiteral("账号与审计"));
-    m_pages->addWidget(buildAccountAuditPage());
-    m_nav->addItem(QStringLiteral("数据合并"));
-    m_pages->addWidget(buildMergePage());
-    m_nav->addItem(QStringLiteral("系统设置"));
-    m_pages->addWidget(buildSettingsPage());
+    if (m_db->isAdmin()) {
+        m_nav->addItem("数据合并");
+        m_pages->addWidget(buildMergePage());
+        m_nav->addItem("备份与恢复");
+        m_pages->addWidget(buildSettingsPage());
+    }
 
     connect(m_nav, &QListWidget::currentRowChanged, m_pages, &QStackedWidget::setCurrentIndex);
 
-    if (m_db) {
-        m_externalDbPath = m_db->databasePath() + QStringLiteral(".external");
-    }
     refresh();
     showPage(0);
 }
@@ -192,8 +192,19 @@ void DoctorShell::addModulePage(const QString &title, QWidget *page)
     m_pages->addWidget(page);
 }
 
+bool DoctorShell::confirmExitForms()
+{
+    for (auto *page : findChildren<ads::ClinicalModulePage *>())
+        if (!page->confirmDiscard()) return false;
+    for (auto *page : findChildren<ads::neuropsych::NeuropsychScalePage *>())
+        if (!page->canChangeRecord()) return false;
+    return true;
+}
+
 void DoctorShell::refresh()
 {
+    m_patients = m_db->patients();
+    m_visits = m_db->visits();
     m_tasks = m_db ? m_db->fillCodes() : QVector<RoleDb::FillCode>();
     reloadWorkbench();
     reloadPatients();
@@ -201,8 +212,7 @@ void DoctorShell::refresh()
     reloadTasks();
     reloadQuery();
     reloadStats();
-    reloadHospitals();
-    reloadAccountsAndAudit();
+
     reloadSettings();
 }
 
@@ -257,7 +267,7 @@ QWidget *DoctorShell::buildWorkbenchPage()
     }
     layout->addLayout(stats);
 
-    auto *todoTitle = new QLabel(QStringLiteral("待办 · 按患者聚合的量表任务"), page);
+    auto *todoTitle = new QLabel(QStringLiteral("待办 · 未开始和草稿"), page);
     todoTitle->setObjectName(QStringLiteral("sectionTitle"));
     layout->addWidget(todoTitle);
 
@@ -291,14 +301,18 @@ void DoctorShell::reloadWorkbench()
             ++submitted;
         }
     }
-    m_statPatients->setText(QString::number(m_db->patients().size()));
-    m_statVisits->setText(QString::number(m_db->visits().size()));
+    m_statPatients->setText(QString::number(m_patients.size()));
+    m_statVisits->setText(QString::number(m_visits.size()));
     m_statDrafts->setText(QString::number(drafts));
     m_statSubmitted->setText(QString::number(submitted));
 
-    m_todoTable->setRowCount(m_tasks.size());
-    for (int i = 0; i < m_tasks.size(); ++i) {
-        const RoleDb::FillCode &fc = m_tasks.at(i);
+    auto pending = m_tasks;
+    pending.removeIf([](const auto &task) {
+        return task.status != "active" || task.sessionState == "submitted" || task.sessionState == "voided";
+    });
+    m_todoTable->setRowCount(pending.size());
+    for (int i = 0; i < pending.size(); ++i) {
+        const RoleDb::FillCode &fc = pending.at(i);
         m_todoTable->setItem(i, 0, new QTableWidgetItem(
             QStringLiteral("%1 · %2").arg(fc.patientName, fc.patientInfo)));
         m_todoTable->setItem(i, 1, new QTableWidgetItem(fc.visitLabel));
@@ -324,7 +338,7 @@ QWidget *DoctorShell::makeTaskActions(QTableWidget *table, const RoleDb::FillCod
     QVector<QPushButton *> buttons;
     const bool submitted = task.sessionState == QStringLiteral("submitted");
     const bool draft = task.sessionState == QStringLiteral("draft");
-    const bool unavailable = task.status == QStringLiteral("revoked")
+    const bool unavailable = task.status != QStringLiteral("active")
                              || task.sessionState == QStringLiteral("voided");
 
     if (submitted) {
@@ -364,7 +378,7 @@ void DoctorShell::openResponse(const RoleDb::FillCode &task)
 void DoctorShell::openScaleForm(const RoleDb::FillCode &task)
 {
     ScaleFormDialog dialog(m_db, task, m_user.account, this);
-    connect(&dialog, &ScaleFormDialog::saved, this, &DoctorShell::refresh);
+    dialog.resize(1080, 740);
     dialog.exec();
     refresh();
 }
@@ -386,9 +400,7 @@ QWidget *DoctorShell::buildPatientsPage()
     layout->addWidget(title);
 
     auto *subtitle = new QLabel(
-        QStringLiteral("数据来自 IPatientService（SqlPatientService → t_patient / t_patient_profile）。"
-                       "身份证号是患者自助填表的登录凭据。"),
-        page);
+        QStringLiteral("新增档案前，请核对姓名、出生日期和证件信息。双击列表行可查看基本资料。"), page);
     subtitle->setObjectName(QStringLiteral("muted"));
     layout->addWidget(subtitle);
 
@@ -398,7 +410,7 @@ QWidget *DoctorShell::buildPatientsPage()
     formLayout->setContentsMargins(16, 14, 16, 14);
     formLayout->setSpacing(10);
 
-    auto *formRow = new QHBoxLayout();
+    auto *formRow = new QGridLayout();
     formRow->setSpacing(10);
     m_patientNameEdit = new QLineEdit(formCard);
     m_patientNameEdit->setPlaceholderText(QStringLiteral("姓名"));
@@ -416,17 +428,17 @@ QWidget *DoctorShell::buildPatientsPage()
     addButton->setObjectName(QStringLiteral("primary"));
     connect(addButton, &QPushButton::clicked, this, &DoctorShell::createPatient);
 
-    formRow->addWidget(new QLabel(QStringLiteral("姓名"), formCard));
-    formRow->addWidget(m_patientNameEdit, 2);
-    formRow->addWidget(new QLabel(QStringLiteral("性别"), formCard));
-    formRow->addWidget(m_patientGenderBox);
-    formRow->addWidget(new QLabel(QStringLiteral("出生"), formCard));
-    formRow->addWidget(m_patientBirthEdit);
-    formRow->addWidget(new QLabel(QStringLiteral("身份证"), formCard));
-    formRow->addWidget(m_patientIdCardEdit, 2);
-    formRow->addWidget(new QLabel(QStringLiteral("电话"), formCard));
-    formRow->addWidget(m_patientPhoneEdit, 1);
-    formRow->addWidget(addButton);
+    formRow->addWidget(new QLabel("姓名"), 0, 0);
+    formRow->addWidget(m_patientNameEdit, 0, 1);
+    formRow->addWidget(new QLabel("性别"), 0, 2);
+    formRow->addWidget(m_patientGenderBox, 0, 3);
+    formRow->addWidget(new QLabel("出生日期"), 0, 4);
+    formRow->addWidget(m_patientBirthEdit, 0, 5);
+    formRow->addWidget(new QLabel("身份证"), 1, 0);
+    formRow->addWidget(m_patientIdCardEdit, 1, 1, 1, 2);
+    formRow->addWidget(new QLabel("电话"), 1, 3);
+    formRow->addWidget(m_patientPhoneEdit, 1, 4);
+    formRow->addWidget(addButton, 1, 5);
     formLayout->addLayout(formRow);
 
     m_patientResult = new QLabel(formCard);
@@ -436,6 +448,13 @@ QWidget *DoctorShell::buildPatientsPage()
     layout->addWidget(formCard);
 
     m_patientTable = new QTableWidget(page);
+    connect(m_patientTable, &QTableWidget::cellDoubleClicked, this, [this](int row, int) {
+        QStringList lines;
+        for (int col = 0; col < 7; ++col)
+            if (auto *item = m_patientTable->item(row, col))
+                lines << m_patientTable->horizontalHeaderItem(col)->text() + "  " + item->text();
+        QMessageBox::information(this, "患者基本资料", lines.join('\n'));
+    });
     setupTable(m_patientTable, {QStringLiteral("姓名"), QStringLiteral("性别"),
                                 QStringLiteral("出生日期"), QStringLiteral("身份证号"),
                                 QStringLiteral("院内编号"), QStringLiteral("联系电话"),
@@ -458,7 +477,7 @@ void DoctorShell::reloadPatients()
     if (!m_db || !m_patientTable) {
         return;
     }
-    const QVector<ads::PatientRecord> patients = m_db->patients();
+    const auto &patients = m_patients;
     m_patientTable->setRowCount(patients.size());
     for (int i = 0; i < patients.size(); ++i) {
         const ads::PatientRecord &patient = patients.at(i);
@@ -468,9 +487,9 @@ void DoctorShell::reloadPatients()
             patient.birth.isValid() ? patient.birth.toString(QStringLiteral("yyyy-MM-dd"))
                                     : QStringLiteral("—")));
         m_patientTable->setItem(i, 3, new QTableWidgetItem(
-            patient.idCard.isEmpty() ? QStringLiteral("—") : patient.idCard));
+            patient.idCard.isEmpty() ? QStringLiteral("—") : "**************" + patient.idCard.right(4)));
         m_patientTable->setItem(i, 4, new QTableWidgetItem(patient.localCode));
-        m_patientTable->setItem(i, 5, new QTableWidgetItem(patient.phone));
+        m_patientTable->setItem(i, 5, new QTableWidgetItem(patient.phone.isEmpty() ? "—" : "*******" + patient.phone.right(4)));
         m_patientTable->setItem(i, 6, new QTableWidgetItem(
             patient.lastVisit.isValid() ? patient.lastVisit.toString(QStringLiteral("yyyy-MM-dd"))
                                         : QStringLiteral("—")));
@@ -545,7 +564,7 @@ QWidget *DoctorShell::buildVisitsPage()
     layout->addWidget(title);
 
     auto *subtitle = new QLabel(
-        QStringLiteral("随访来自 VisitDao（t_visit）。待填任务必须挂在某一次随访上。"), page);
+        QStringLiteral("先选择患者，再登记本次随访的日期与类型。"), page);
     subtitle->setObjectName(QStringLiteral("muted"));
     layout->addWidget(subtitle);
 
@@ -603,7 +622,7 @@ void DoctorShell::reloadVisits()
     if (!m_db || !m_visitTable) {
         return;
     }
-    const QVector<ads::PatientRecord> patients = m_db->patients();
+    const auto &patients = m_patients;
     if (m_visitPatientBox->count() != patients.size()) {
         m_visitPatientBox->clear();
         for (const ads::PatientRecord &patient : patients) {
@@ -612,7 +631,7 @@ void DoctorShell::reloadVisits()
         }
     }
 
-    const QVector<RoleDb::VisitRow> visits = m_db->visits();
+    const auto &visits = m_visits;
     m_visitTable->setRowCount(visits.size());
     for (int i = 0; i < visits.size(); ++i) {
         const RoleDb::VisitRow &visit = visits.at(i);
@@ -674,7 +693,7 @@ QWidget *DoctorShell::buildTaskPage()
 
     auto *subtitle = new QLabel(
         QStringLiteral("为患者某次随访分配待填量表。患者凭身份证号进入后，在「待填写量表」里就能看到。"
-                       "任务编号只用于内部标识，不再作为登录凭据。"),
+                       "默认关联最近一次随访。医生评定任务仅在工作站显示。"),
         page);
     subtitle->setObjectName(QStringLiteral("muted"));
     subtitle->setWordWrap(true);
@@ -694,6 +713,13 @@ QWidget *DoctorShell::buildTaskPage()
     m_taskHintBox->addItem(QStringLiteral("患者本人（自评）"), QStringLiteral("self"));
     m_taskHintBox->addItem(QStringLiteral("家属 / 知情者"), QStringLiteral("family"));
     m_taskHintBox->addItem(QStringLiteral("医生评定"), QStringLiteral("clinician"));
+    connect(m_taskScaleBox, &QComboBox::currentIndexChanged, this, [this] {
+        const auto code = m_taskScaleBox->currentData().toString();
+        m_taskHintBox->setCurrentIndex(code == "mmse" ? 2 : (code == "faq" || code == "npi") ? 1 : 0);
+        m_taskHintBox->setEnabled(code != "mmse");
+    });
+    m_taskPatientBox->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    m_taskScaleBox->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
     auto *createButton = new QPushButton(QStringLiteral("分配任务"), formCard);
     createButton->setObjectName(QStringLiteral("primary"));
     connect(createButton, &QPushButton::clicked, this, &DoctorShell::createTask);
@@ -707,6 +733,9 @@ QWidget *DoctorShell::buildTaskPage()
     formRow->addWidget(createButton);
     formLayout->addLayout(formRow);
 
+    m_taskVisit = new QLabel(formCard);
+    formLayout->addWidget(m_taskVisit);
+    connect(m_taskPatientBox, &QComboBox::currentIndexChanged, this, &DoctorShell::updateTaskVisit);
     m_taskResult = new QLabel(formCard);
     m_taskResult->setObjectName(QStringLiteral("muted"));
     m_taskResult->setWordWrap(true);
@@ -729,13 +758,26 @@ QWidget *DoctorShell::buildTaskPage()
     return page;
 }
 
+void DoctorShell::updateTaskVisit()
+{
+    m_taskVisitUuid = m_db->latestVisitUuid(m_taskPatientBox->currentData().toString());
+    for (const auto &visit : m_visits) {
+        if (visit.uuid != m_taskVisitUuid) continue;
+        m_taskVisit->setText(QString("将关联  %1  ·  %2  ·  第 %3 次访视")
+                                 .arg(visit.date, visit.type).arg(visit.seq));
+        return;
+    }
+    m_taskVisitUuid.clear();
+    m_taskVisit->setText("暂无可关联随访，请先登记随访。");
+}
+
 void DoctorShell::reloadTasks()
 {
     if (!m_db || !m_taskTable) {
         return;
     }
 
-    const QVector<ads::PatientRecord> patients = m_db->patients();
+    const auto &patients = m_patients;
     if (m_taskPatientBox->count() != patients.size()) {
         m_taskPatientBox->clear();
         for (const ads::PatientRecord &patient : patients) {
@@ -743,6 +785,7 @@ void DoctorShell::reloadTasks()
                 QStringLiteral("%1（%2）").arg(patient.name, patient.localCode), patient.uuid);
         }
     }
+    updateTaskVisit();
     if (m_taskScaleBox->count() == 0) {
         const QStringList preferred = {QStringLiteral("faq"), QStringLiteral("psqi"),
                                        QStringLiteral("ess"), QStringLiteral("npi"),
@@ -779,6 +822,11 @@ void DoctorShell::createTask()
     const QString scaleCode = m_taskScaleBox->currentData().toString();
     const QString hint = m_taskHintBox->currentData().toString();
     const QString visitUuid = m_db->latestVisitUuid(patientUuid);
+    if (visitUuid != m_taskVisitUuid) {
+        refresh();
+        m_taskResult->setText("最近随访已变化，请核对后重新分配。");
+        return;
+    }
     if (patientUuid.isEmpty() || visitUuid.isEmpty()) {
         QMessageBox::warning(this, QStringLiteral("无法分配"),
                              QStringLiteral("该患者还没有随访记录，请先在随访管理中创建本次随访。"));
@@ -787,16 +835,27 @@ void DoctorShell::createTask()
 
     QString code;
     QString err;
-    if (!m_db->createFillCode(m_user.hospitalCode, patientUuid, visitUuid, scaleCode, hint,
+    const auto patient = m_db->patientInfo(patientUuid);
+    // 先给出可撤回的界面反馈，持久化失败不修改正式计数。
+    const int pending = m_taskTable->rowCount();
+    m_taskTable->insertRow(pending);
+    m_taskTable->setItem(pending, 0, new QTableWidgetItem(patient.name));
+    m_taskTable->setItem(pending, 2, new QTableWidgetItem(m_db->scaleTitle(scaleCode)));
+    m_taskTable->setItem(pending, 4, new QTableWidgetItem("正在分配…"));
+    m_taskTable->scrollToItem(m_taskTable->item(pending, 0));
+    m_taskTable->viewport()->repaint();
+    if (!m_db->createFillCode(patient.hospitalCode, patientUuid, visitUuid, scaleCode, hint,
                               m_user.account, &code, &err)) {
+        m_taskTable->removeRow(pending);
+        m_taskResult->setText("任务未分配，请检查后重试。");
         QMessageBox::warning(this, QStringLiteral("分配失败"), err);
         return;
     }
-    m_db->writeAudit(QStringLiteral("doctor"), m_user.account, m_user.hospitalCode,
+    m_db->writeAudit(QStringLiteral("doctor"), m_user.account, patient.hospitalCode,
                      QStringLiteral("create_task"), QStringLiteral("fill_code"), code,
                      QStringLiteral("患者 %1，量表 %2，建议填写人 %3")
                          .arg(m_taskPatientBox->currentText(), scaleCode, hintText(hint)));
-    m_taskResult->setText(QStringLiteral("已分配任务 %1：%2 的《%3》。患者凭身份证号进入即可看到。")
+    m_taskResult->setText(QStringLiteral("已分配任务 %1：%2 的《%3》。")
                               .arg(code, m_taskPatientBox->currentText(),
                                    m_db->scaleTitle(scaleCode)));
     refresh();
@@ -857,7 +916,7 @@ void DoctorShell::reloadQuery()
     if (!m_db || !m_queryTable) {
         return;
     }
-    const QVector<ads::PatientRecord> patients = m_db->patients();
+    const auto &patients = m_patients;
     if (m_queryPatientBox->count() != patients.size() + 1) {
         m_queryPatientBox->blockSignals(true);
         m_queryPatientBox->clear();
@@ -918,7 +977,7 @@ QWidget *DoctorShell::buildStatPage()
 
     auto *subtitle = new QLabel(
         QStringLiteral("按量表统计任务完成情况；按答案提供者统计已记录答案提供者的答卷数"
-                       "（数据来自 t_response_party，多院合并后仍可区分是谁填的）。"),
+                       "，含已保存草稿。"),
         page);
     subtitle->setObjectName(QStringLiteral("muted"));
     subtitle->setWordWrap(true);
@@ -1007,213 +1066,6 @@ void DoctorShell::reloadStats()
 // 医院管理
 // ---------------------------------------------------------------------------
 
-QWidget *DoctorShell::buildHospitalPage()
-{
-    auto *page = new QWidget;
-    page->setObjectName(QStringLiteral("contentArea"));
-    auto *layout = new QVBoxLayout(page);
-    layout->setContentsMargins(20, 18, 20, 18);
-    layout->setSpacing(14);
-
-    auto *title = new QLabel(QStringLiteral("医院管理"), page);
-    title->setObjectName(QStringLiteral("pageTitle"));
-    layout->addWidget(title);
-
-    auto *subtitle = new QLabel(
-        QStringLiteral("多医院共用一套系统：账号按医院编码隔离，数据合并按全局 UUID 对齐。"),
-        page);
-    subtitle->setObjectName(QStringLiteral("muted"));
-    layout->addWidget(subtitle);
-
-    auto *formCard = new QFrame(page);
-    formCard->setObjectName(QStringLiteral("card"));
-    auto *formLayout = new QVBoxLayout(formCard);
-    formLayout->setContentsMargins(16, 14, 16, 14);
-    formLayout->setSpacing(10);
-
-    auto *formRow = new QHBoxLayout();
-    formRow->setSpacing(10);
-    m_hospitalCodeEdit = new QLineEdit(formCard);
-    m_hospitalCodeEdit->setPlaceholderText(QStringLiteral("医院编码，如 HZ-GER"));
-    m_hospitalNameEdit = new QLineEdit(formCard);
-    m_hospitalNameEdit->setPlaceholderText(QStringLiteral("医院名称"));
-    m_hospitalAddressEdit = new QLineEdit(formCard);
-    m_hospitalAddressEdit->setPlaceholderText(QStringLiteral("所在地区"));
-    auto *addButton = new QPushButton(QStringLiteral("新增医院"), formCard);
-    addButton->setObjectName(QStringLiteral("primary"));
-    connect(addButton, &QPushButton::clicked, this, &DoctorShell::createHospital);
-
-    formRow->addWidget(new QLabel(QStringLiteral("编码"), formCard));
-    formRow->addWidget(m_hospitalCodeEdit, 1);
-    formRow->addWidget(new QLabel(QStringLiteral("名称"), formCard));
-    formRow->addWidget(m_hospitalNameEdit, 2);
-    formRow->addWidget(new QLabel(QStringLiteral("地区"), formCard));
-    formRow->addWidget(m_hospitalAddressEdit, 1);
-    formRow->addWidget(addButton);
-    formLayout->addLayout(formRow);
-
-    m_hospitalResult = new QLabel(formCard);
-    m_hospitalResult->setObjectName(QStringLiteral("muted"));
-    m_hospitalResult->setWordWrap(true);
-    formLayout->addWidget(m_hospitalResult);
-    layout->addWidget(formCard);
-
-    m_hospitalTable = new QTableWidget(page);
-    setupTable(m_hospitalTable, {QStringLiteral("医院编码"), QStringLiteral("医院名称"),
-                                 QStringLiteral("所在地区")});
-    m_hospitalTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
-    m_hospitalTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
-    m_hospitalTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
-    layout->addWidget(m_hospitalTable, 1);
-
-    return page;
-}
-
-void DoctorShell::reloadHospitals()
-{
-    if (!m_db || !m_hospitalTable) {
-        return;
-    }
-    QSqlQuery query(ads::DbConnection::instance().database());
-    QVector<QVector<QString>> rows;
-    if (query.exec(QStringLiteral(
-            "SELECT hospital_code, hospital_name, COALESCE(address,'') FROM t_hospital"
-            " ORDER BY hospital_id"))) {
-        while (query.next()) {
-            rows.append({query.value(0).toString(), query.value(1).toString(),
-                         query.value(2).toString()});
-        }
-    }
-    m_hospitalTable->setRowCount(rows.size());
-    for (int i = 0; i < rows.size(); ++i) {
-        m_hospitalTable->setItem(i, 0, new QTableWidgetItem(rows.at(i).at(0)));
-        m_hospitalTable->setItem(i, 1, new QTableWidgetItem(rows.at(i).at(1)));
-        m_hospitalTable->setItem(i, 2, new QTableWidgetItem(
-            rows.at(i).at(2).isEmpty() ? QStringLiteral("—") : rows.at(i).at(2)));
-        m_hospitalTable->setRowHeight(i, 40);
-    }
-}
-
-void DoctorShell::createHospital()
-{
-    if (!m_db) {
-        return;
-    }
-    QString err;
-    if (!m_db->addHospital(m_hospitalCodeEdit->text(), m_hospitalNameEdit->text(),
-                           m_hospitalAddressEdit->text(), &err)) {
-        QMessageBox::warning(this, QStringLiteral("新增失败"), err);
-        return;
-    }
-    m_db->writeAudit(QStringLiteral("doctor"), m_user.account, m_user.hospitalCode,
-                     QStringLiteral("create_hospital"), QStringLiteral("hospital"),
-                     m_hospitalCodeEdit->text().trimmed(),
-                     QStringLiteral("新增医院 %1").arg(m_hospitalNameEdit->text().trimmed()));
-    m_hospitalResult->setText(QStringLiteral("已新增医院 %1。")
-                                  .arg(m_hospitalNameEdit->text().trimmed()));
-    m_hospitalCodeEdit->clear();
-    m_hospitalNameEdit->clear();
-    m_hospitalAddressEdit->clear();
-    refresh();
-}
-
-// ---------------------------------------------------------------------------
-// 账号与审计
-// ---------------------------------------------------------------------------
-
-QWidget *DoctorShell::buildAccountAuditPage()
-{
-    auto *page = new QWidget;
-    page->setObjectName(QStringLiteral("contentArea"));
-    auto *layout = new QVBoxLayout(page);
-    layout->setContentsMargins(20, 18, 20, 18);
-    layout->setSpacing(14);
-
-    auto *title = new QLabel(QStringLiteral("账号与审计"), page);
-    title->setObjectName(QStringLiteral("pageTitle"));
-    layout->addWidget(title);
-
-    auto *subtitle = new QLabel(
-        QStringLiteral("账号表 t_user 只存 PBKDF2 派生值；审计表 t_audit_log 用 prev_hash → row_hash 串成哈希链，可发现篡改。"),
-        page);
-    subtitle->setObjectName(QStringLiteral("muted"));
-    subtitle->setWordWrap(true);
-    layout->addWidget(subtitle);
-
-    auto *userTitle = new QLabel(QStringLiteral("账号（按医院隔离）"), page);
-    userTitle->setObjectName(QStringLiteral("sectionTitle"));
-    layout->addWidget(userTitle);
-
-    m_userTable = new QTableWidget(page);
-    setupTable(m_userTable, {QStringLiteral("医院"), QStringLiteral("账号"), QStringLiteral("姓名"),
-                             QStringLiteral("角色"), QStringLiteral("状态")});
-    m_userTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
-    m_userTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
-    m_userTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
-    m_userTable->horizontalHeader()->setSectionResizeMode(3, QHeaderView::ResizeToContents);
-    fixWidth(m_userTable, 4, 84);
-    layout->addWidget(m_userTable);
-
-    auto *auditTitle = new QLabel(QStringLiteral("审计日志（最近 50 条）"), page);
-    auditTitle->setObjectName(QStringLiteral("sectionTitle"));
-    layout->addWidget(auditTitle);
-
-    m_auditTable = new QTableWidget(page);
-    setupTable(m_auditTable, {QStringLiteral("时间"), QStringLiteral("操作者"), QStringLiteral("动作"),
-                              QStringLiteral("对象"), QStringLiteral("详情"), QStringLiteral("行哈希")});
-    m_auditTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
-    m_auditTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
-    m_auditTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
-    m_auditTable->horizontalHeader()->setSectionResizeMode(3, QHeaderView::ResizeToContents);
-    m_auditTable->horizontalHeader()->setSectionResizeMode(4, QHeaderView::Stretch);
-    m_auditTable->horizontalHeader()->setSectionResizeMode(5, QHeaderView::ResizeToContents);
-    layout->addWidget(m_auditTable, 1);
-
-    return page;
-}
-
-void DoctorShell::reloadAccountsAndAudit()
-{
-    if (!m_db || !m_userTable) {
-        return;
-    }
-    const QVector<RoleDb::User> users = m_db->users();
-    m_userTable->setRowCount(users.size());
-    for (int i = 0; i < users.size(); ++i) {
-        const RoleDb::User &user = users.at(i);
-        m_userTable->setItem(i, 0, new QTableWidgetItem(
-            QStringLiteral("%1（%2）").arg(user.hospitalName, user.hospitalCode)));
-        m_userTable->setItem(i, 1, new QTableWidgetItem(user.account));
-        m_userTable->setItem(i, 2, new QTableWidgetItem(user.displayName));
-        m_userTable->setItem(i, 3, new QTableWidgetItem(
-            user.role == QStringLiteral("admin") ? QStringLiteral("管理员")
-                                                 : QStringLiteral("医生")));
-        m_userTable->setCellWidget(i, 4, makeBadge(user.active ? QStringLiteral("启用")
-                                                              : QStringLiteral("停用"),
-                                                   user.active ? QStringLiteral("done")
-                                                               : QStringLiteral("empty"),
-                                                   m_userTable));
-        m_userTable->setRowHeight(i, 38);
-    }
-
-    const QVector<RoleDb::AuditRow> rows = m_db->auditRows(50);
-    m_auditTable->setRowCount(rows.size());
-    for (int i = 0; i < rows.size(); ++i) {
-        const RoleDb::AuditRow &row = rows.at(i);
-        m_auditTable->setItem(i, 0, new QTableWidgetItem(row.at));
-        m_auditTable->setItem(i, 1, new QTableWidgetItem(row.actor));
-        m_auditTable->setItem(i, 2, new QTableWidgetItem(row.action));
-        m_auditTable->setItem(i, 3, new QTableWidgetItem(row.target));
-        m_auditTable->setItem(i, 4, new QTableWidgetItem(row.detail));
-        m_auditTable->setItem(i, 5, new QTableWidgetItem(row.rowHash));
-        m_auditTable->setRowHeight(i, 38);
-    }
-}
-
-// ---------------------------------------------------------------------------
-// 数据合并
-// ---------------------------------------------------------------------------
-
 QWidget *DoctorShell::buildMergePage()
 {
     auto *page = new QWidget;
@@ -1227,7 +1079,7 @@ QWidget *DoctorShell::buildMergePage()
     layout->addWidget(title);
 
     auto *subtitle = new QLabel(
-        QStringLiteral("按全局 UUID 合并外院库：本地没有的新增，本地已有的比对 row_version，"
+        QStringLiteral("合并外院记录时，新增本地没有的记录，已有记录先比对版本，"
                        "内容不同则列入冲突清单，不自动覆盖。"),
         page);
     subtitle->setObjectName(QStringLiteral("muted"));
@@ -1253,11 +1105,13 @@ QWidget *DoctorShell::buildMergePage()
             return;
         }
         QString err;
-        if (!m_db->createExternalSample(m_externalDbPath, &err)) {
+        const QString samplePath = m_db->databasePath() + ".demo-" + QUuid::createUuid().toString(QUuid::Id128) + ".sqlite";
+        if (!m_db->createExternalSample(samplePath, &err)) {
             QMessageBox::warning(this, QStringLiteral("生成失败"), err);
             return;
         }
-        m_mergeStatus->setText(QStringLiteral("已生成演练用外院库：%1（含 1 条新增患者、1 条与本地冲突的患者）")
+        m_externalDbPath = samplePath;
+        m_mergeStatus->setText(QStringLiteral("已生成演练用外院库 %1。若本地已载入示例患者甲，可演练冲突处理。")
                                    .arg(m_externalDbPath));
     });
     auto *mergeButton = new QPushButton(QStringLiteral("执行合并"), page);
@@ -1320,9 +1174,7 @@ QWidget *DoctorShell::buildSettingsPage()
     layout->addWidget(title);
 
     auto *subtitle = new QLabel(
-        QStringLiteral("本层直接建在 C 的数据层之上（DbConnection / SqlPatientService / "
-                       "SqlAssessmentService 未改一行），账号审计、待填任务、答案提供者通过自带迁移补丁叠加。"),
-        page);
+        QStringLiteral("备份包含所有医院的档案、账号和答卷。请将文件保存在受保护的位置。"), page);
     subtitle->setObjectName(QStringLiteral("muted"));
     subtitle->setWordWrap(true);
     layout->addWidget(subtitle);
@@ -1349,6 +1201,24 @@ QWidget *DoctorShell::buildSettingsPage()
     backupButton->setObjectName(QStringLiteral("primary"));
     connect(backupButton, &QPushButton::clicked, this, &DoctorShell::backupDatabase);
     buttonRow->addWidget(backupButton);
+    auto *restore = new QPushButton("从备份恢复…", card);
+    buttonRow->addWidget(restore);
+    connect(restore, &QPushButton::clicked, this, [this] {
+        const auto file = QFileDialog::getOpenFileName(this, "选择完整备份", {}, "数据库 (*.sqlite *.db);;所有文件 (*)");
+        if (file.isEmpty()) return;
+        if (QMessageBox::warning(this, "恢复全部医院数据",
+            "将用以下备份替换当前全部数据（包括账号）。恢复前会自动备份当前库。\n" + file +
+            "\n恢复成功后程序将退出。请先保存其他页面的工作。确定继续吗？",
+            QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) return;
+        if (!confirmExitForms()) return;
+        QString err, copy;
+        if (!m_db->restoreDatabase(file, &copy, &err)) {
+            QMessageBox::warning(this, "未恢复", err + (copy.isEmpty() ? "" : "\n已保留原库快照：" + copy));
+            return;
+        }
+        QMessageBox::information(this, "已恢复，请重新启动", "原库快照已保存至\n" + copy);
+        QApplication::exit(0);
+    });
     buttonRow->addStretch(1);
     cardLayout->addLayout(buttonRow);
 
@@ -1359,18 +1229,7 @@ QWidget *DoctorShell::buildSettingsPage()
 
     layout->addWidget(card);
 
-    auto *tableTitle = new QLabel(QStringLiteral("各表记录数"), page);
-    tableTitle->setObjectName(QStringLiteral("sectionTitle"));
-    layout->addWidget(tableTitle);
-
-    m_settingsTable = new QTableWidget(page);
-    setupTable(m_settingsTable, {QStringLiteral("表名"), QStringLiteral("说明"),
-                                 QStringLiteral("记录数")});
-    m_settingsTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
-    m_settingsTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
-    m_settingsTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
-    layout->addWidget(m_settingsTable, 1);
-
+    layout->addStretch();
     return page;
 }
 
@@ -1391,47 +1250,7 @@ void DoctorShell::reloadSettings()
     lines << QStringLiteral("库文件：%1（%2）").arg(path, sizeText);
     lines << QStringLiteral("当前登录：%1 · %2（%3）")
                  .arg(m_user.hospitalName, m_user.displayName, m_user.account);
-    lines << QStringLiteral("已应用迁移：%1")
-                 .arg(m_db->appliedMigrations().isEmpty()
-                          ? QStringLiteral("无")
-                          : m_db->appliedMigrations().join(QStringLiteral("；")));
-    m_settingsInfo->setText(lines.join(QStringLiteral("\n")));
-
-    if (!m_settingsTable) {
-        return;
-    }
-    struct TableDef {
-        QString name;
-        QString note;
-    };
-    const QVector<TableDef> defs = {
-        {QStringLiteral("t_hospital"), QStringLiteral("医院（主工程）")},
-        {QStringLiteral("t_patient"), QStringLiteral("患者档案（主工程）")},
-        {QStringLiteral("t_visit"), QStringLiteral("随访（主工程）")},
-        {QStringLiteral("scale_response"), QStringLiteral("统一结果表 · 答卷头（主工程）")},
-        {QStringLiteral("scale_result"), QStringLiteral("统一结果表 · 逐题结果（主工程）")},
-        {QStringLiteral("t_scale_session"), QStringLiteral("本地会话与草稿（主工程扩展层）")},
-        {QStringLiteral("t_scale_draft_result"), QStringLiteral("草稿逐题结果（主工程扩展层）")},
-        {QStringLiteral("t_user"), QStringLiteral("账号（迁移 001）")},
-        {QStringLiteral("t_audit_log"), QStringLiteral("审计哈希链（迁移 001）")},
-        {QStringLiteral("t_fill_code"), QStringLiteral("待填任务（迁移 002）")},
-        {QStringLiteral("t_response_party"), QStringLiteral("答案提供者（迁移 002）")},
-        {QStringLiteral("t_schema_version"), QStringLiteral("数据库版本（迁移器）")},
-    };
-
-    QSqlQuery query(ads::DbConnection::instance().database());
-    m_settingsTable->setRowCount(defs.size());
-    for (int i = 0; i < defs.size(); ++i) {
-        const TableDef &def = defs.at(i);
-        QString count = QStringLiteral("—");
-        if (query.exec(QStringLiteral("SELECT COUNT(*) FROM %1").arg(def.name)) && query.next()) {
-            count = query.value(0).toString();
-        }
-        m_settingsTable->setItem(i, 0, new QTableWidgetItem(def.name));
-        m_settingsTable->setItem(i, 1, new QTableWidgetItem(def.note));
-        m_settingsTable->setItem(i, 2, new QTableWidgetItem(count));
-        m_settingsTable->setRowHeight(i, 36);
-    }
+    m_settingsInfo->setText(lines.join('\n'));
 }
 
 void DoctorShell::backupDatabase()
@@ -1439,15 +1258,16 @@ void DoctorShell::backupDatabase()
     if (!m_db) {
         return;
     }
-    const QString target = m_db->databasePath()
-                           + QStringLiteral(".backup-")
-                           + QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmmss"));
+    const QString target = QFileDialog::getSaveFileName(this, "保存新备份",
+        "ADScale-" + QDateTime::currentDateTime().toString("yyyyMMdd-HHmmss") + ".sqlite",
+        "数据库 (*.sqlite)");
+    if (target.isEmpty()) return;
     QString err;
     if (!m_db->backupDatabase(target, &err)) {
         QMessageBox::warning(this, QStringLiteral("备份失败"), err);
         return;
     }
-    m_db->writeAudit(QStringLiteral("doctor"), m_user.account, m_user.hospitalCode,
+    m_db->writeAudit(QStringLiteral("admin"), m_user.account, m_user.hospitalCode,
                      QStringLiteral("backup"), QStringLiteral("database"), target,
                      QStringLiteral("手动备份数据库"));
     m_backupResult->setText(QStringLiteral("已备份到：%1").arg(target));

@@ -16,7 +16,7 @@ class QTableWidget;
 // 患者 / 家属填表端（B 风格，常规字号）：
 // 凭身份证号进入 → 左侧三栏（个人信息 / 待填写量表 / 填写说明）
 // → 选量表 → 选择实际填写人（患者本人 / 家属知情者）→ 字典驱动的表单 → 保存草稿 / 提交。
-// 表单题项直接读主工程 resources/dict/fields.csv，提交走 IAssessmentService。
+// 表单题项直接读主工程 resources/dict/fields.csv，医生与患者通过 ScaleFormDialog 保存和提交。
 class PatientShell : public QWidget
 {
     Q_OBJECT
@@ -26,13 +26,9 @@ public:
 
     void setPatient(const RoleDb::PatientInfo &info);
     void showPage(int index);   // 0 个人信息 1 待填写量表 2 填写说明
-    void showStep(int step);    // 0 列表 1 选择填写人 2 表单
     void openTask(const QString &taskCode);
     // 只读查看一份已提交的答卷。
     void viewTask(const QString &taskCode);
-
-signals:
-    void submitted(const QString &scaleTitle, const QString &respondent);
 
 private:
     QWidget *buildInfoPage();
@@ -40,26 +36,11 @@ private:
     QWidget *buildHelpPage();
     void rebuildInfo();
     void rebuildTaskTable();
-    void openWhoStep();
-    void openFormStep();
-    void rebuildForm();
-    void collectAnswers();
-    void saveDraft();
-    void submitForm();
-
     RoleDb *m_db = nullptr;
     RoleDb::PatientInfo m_info;
     QVector<RoleDb::FillCode> m_tasks;
-    RoleDb::FillCode m_fc;
-
     QListWidget *m_nav = nullptr;
     QStackedWidget *m_pages = nullptr;
-    QStackedWidget *m_steps = nullptr;
-
-    QVector<RoleDb::DictField> m_fields;
-    QHash<QString, QString> m_answers;   // fieldCode → 选项编码
-    QHash<QString, QPushButton *> m_optionButtons;
-
     // 个人信息页
     QLabel *m_infoName = nullptr;
     QLabel *m_infoMeta = nullptr;
@@ -71,16 +52,6 @@ private:
     QLabel *m_doneTitle = nullptr;
     QTableWidget *m_doneTable = nullptr;
 
-    // 步骤 1：选择填写人
-    QLabel *m_whoTitle = nullptr;
-    QLabel *m_whoHint = nullptr;
-    QPushButton *m_selfButton = nullptr;
-    QPushButton *m_familyButton = nullptr;
-
-    // 步骤 2：表单
-    QLabel *m_formTitle = nullptr;
-    QLabel *m_formRespondent = nullptr;
-    QWidget *m_formContent = nullptr;
 };
 
 #endif

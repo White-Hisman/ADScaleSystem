@@ -24,6 +24,7 @@ class ClinicalModulePage : public QWidget
     Q_OBJECT
 
 public:
+    bool confirmDiscard();
     explicit ClinicalModulePage(ModuleContext *context, QWidget *parent = nullptr);
 
 private:
@@ -37,7 +38,6 @@ private:
     void save(bool submit);
     void showRecordStatus();
     void markDirty();
-    bool confirmDiscard();
     void showMessage(const QString &text, bool error = false);
 
     ModuleContext *m_context;

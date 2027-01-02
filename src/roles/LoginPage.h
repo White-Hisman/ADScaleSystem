@@ -19,6 +19,7 @@ class LoginPage : public QWidget
 
 public:
     explicit LoginPage(RoleDb *db, QWidget *parent = nullptr);
+    void refreshHospitals();
 
 signals:
     void doctorLoginSucceeded(const RoleDb::User &user);

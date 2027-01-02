@@ -84,6 +84,10 @@ ResponseDialog::ResponseDialog(RoleDb *db, const RoleDb::FillCode &task, QWidget
                          ? QString()
                          : QStringLiteral("（%1）").arg(detail.respondentRelation))
          << QStringLiteral("已答 %1 / %2 题").arg(detail.answered).arg(detail.total);
+    meta << "实际录入：" + (detail.operatorType == "doctor" ? "医生 " + detail.operatorId
+                        : detail.operatorType == "family" || detail.operatorType == "informant"
+                            ? QString("家属／知情者") : detail.operatorType == "patient" ? QString("患者") : QString("医务人员"));
+    if (!detail.evaluatorId.isEmpty()) meta << "评定者：" + detail.evaluatorId;
     if (!detail.recordedAt.isEmpty()) {
         meta << QStringLiteral("记录时间：%1").arg(detail.recordedAt);
     }

@@ -531,6 +531,114 @@ QCalendarWidget QMenu::item:selected {
     background-color: %7;
     color: %8;
 }
+QListWidget#neuropsychScaleList {
+    background: %4; border: 1px solid %5; border-radius: 8px; padding: 3px;
+}
+QListWidget#neuropsychScaleList::item {
+    min-height: 32px; padding: 2px 8px; border-radius: 5px; color: %9;
+}
+QListWidget#neuropsychScaleList::item:hover { background: %7; }
+QListWidget#neuropsychScaleList::item:selected {
+    background: %7; color: %8; font-weight: 700; border-left: 3px solid %11;
+}
+QLabel#fieldSeq {
+    background: %7; color: %9; border-radius: 6px;
+    font-size: 15px; font-weight: 600; padding: 0 3px;
+}
+QLabel#fieldCaption {
+    color: %9; font-size: 17px; font-weight: 700; padding: 4px 0;
+}
+QRadioButton, QCheckBox {
+    color: %9; font-size: 15px; padding: 6px 9px; min-height: 26px;
+    border: 2px solid transparent; border-radius: 7px; spacing: 7px;
+}
+QRadioButton:hover, QCheckBox:hover { background-color: %7; }
+QRadioButton:checked, QCheckBox:checked {
+    color: %9; background-color: %7; border-color: %11; font-weight: 700;
+}
+QRadioButton::indicator, QCheckBox::indicator {
+    width: 14px; height: 14px; background: %4; border: 1px solid %1;
+}
+QRadioButton::indicator { border-radius: 8px; }
+QCheckBox::indicator { border-radius: 3px; }
+QRadioButton::indicator:checked, QCheckBox::indicator:checked {
+    background: %11; border: 2px solid %4; width: 12px; height: 12px;
+}
+QRadioButton[unanswered="true"]:checked { color: %10; background: %6; border-color: %5; font-weight: 400; }
+QRadioButton[unanswered="true"]::indicator:checked { background: %10; }
+QRadioButton:focus, QCheckBox:focus { border-color: %8; }
+QRadioButton:disabled:unchecked, QCheckBox:disabled:unchecked { color: %10; }
+QFrame#fieldRow { padding: 8px 0; border: none; border-bottom: 1px solid %5; }
+QFrame#fieldRow:hover { background: %6; border-radius: 6px; }
+#clinicalModulePage QLabel#scaleTitle { font-size: 17px; font-weight: 600; color: %9; }
+#clinicalModulePage QGroupBox#questionGroup {
+    background: %4; border: 1px solid %5; border-radius: 10px;
+    margin-top: 6px; padding-top: 26px;
+}
+#clinicalModulePage QGroupBox#questionGroup:hover { border-color: %1; }
+#clinicalModulePage QGroupBox#questionGroup::title {
+    subcontrol-origin: padding; subcontrol-position: top left;
+    left: 18px; top: 12px; padding: 0; color: %8; font-size: 14px; font-weight: 600;
+}
+#clinicalModulePage QLabel#groupHint { color: %10; font-size: 12px; padding: 2px 0 3px; }
+#clinicalModulePage QWidget#childQuestion { border-left: 2px solid %5; }
+#clinicalModulePage #childQuestion QLabel#fieldCaption { font-size: 15px; font-weight: 600; }
+#clinicalModulePage QLabel#questionNumber, #pagedForm QLabel#fieldSeq {
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 15px; font-weight: 600; color: %8;
+}
+#clinicalModulePage QLabel#fieldCaption, #pagedForm QLabel#fieldCaption {
+    color: %9; font-size: 16px; font-weight: 700; padding: 2px 0;
+}
+#clinicalModulePage QRadioButton, #pagedForm QRadioButton {
+    padding: 5px 8px; min-height: 24px; spacing: 8px; font-size: 14px;
+    border: 1px solid transparent; border-radius: 6px; color: %9; background: transparent;
+}
+#clinicalModulePage QRadioButton:hover, #pagedForm QRadioButton:hover { background: %6; }
+#clinicalModulePage QRadioButton:checked, #pagedForm QRadioButton:checked {
+    background: %7; color: %8; font-weight: 600; border-color: transparent;
+}
+#clinicalModulePage QRadioButton[unanswered="true"] {
+    background: transparent; color: %10; font-weight: 400; border-color: transparent;
+}
+#clinicalModulePage QRadioButton[unanswered="true"]::indicator {
+    background: transparent; border: 1px dashed %1; width: 14px; height: 14px;
+}
+#clinicalModulePage QRadioButton[unanswered="true"]::indicator:checked {
+    background: %5; border: 2px solid %4; width: 12px; height: 12px;
+}
+#clinicalModulePage QRadioButton:focus, #pagedForm QRadioButton:focus {
+    border: 1px dotted %8;
+}
+#pagedForm QLabel#typeBadge, #pagedForm QLabel#coreBadge, #pagedForm QComboBox#stateCombo {
+    min-height: 22px; max-height: 22px; padding: 0 5px;
+    background: %6; color: %10; font-size: 12px; border: none; border-radius: 4px;
+}
+#pagedForm QLabel#coreBadge { color: %8; background: %7; }
+#pagedForm QComboBox#stateCombo:hover, #pagedForm QComboBox#stateCombo:focus {
+    color: %8; background: %7;
+}
+#assessmentMeta QComboBox, #assessmentMeta QDateEdit, #assessmentRail QComboBox {
+    background: %4; border: none; border-bottom: 1px solid %5;
+    border-radius: 3px; padding: 1px 7px; min-height: 26px;
+}
+#assessmentMeta QComboBox:focus, #assessmentMeta QDateEdit:focus, #assessmentRail QComboBox:focus {
+    border-bottom-color: %11;
+}
+#assessmentMeta QPushButton, #assessmentRail QPushButton {
+    background: transparent; border: none; color: %8; padding: 2px 9px; min-height: 25px;
+}
+#assessmentMeta QPushButton:disabled { color: %10; }
+#assessmentMeta QPushButton:hover, #assessmentRail QPushButton:hover,
+#assessmentMeta QPushButton:focus, #assessmentRail QPushButton:focus,
+#assessmentRail QPushButton:checked { background: %7; }
+#assessmentRail QLabel#statValue { font-size: 15px; color: %8; }
+#assessmentRail QLabel#muted { background: transparent; color: %10; font-size: 12px; padding: 0; }
+#assessmentRail QProgressBar { border: none; background: %5; border-radius: 2px; min-height: 4px; max-height: 4px; }
+#assessmentRail QProgressBar::chunk { background: %11; border-radius: 2px; }
+#pagedForm QWidget#actionBar, QFrame#clinicalActions {
+    background: transparent; border: none; border-top: 1px solid %5; border-radius: 0;
+}
 )").arg(tokenValue(QStringLiteral("borderStrong"), mode),
         tokenValue(QStringLiteral("textSubtle"), mode),
         tokenValue(QStringLiteral("sideBarTitle"), mode),
@@ -543,6 +651,8 @@ QCalendarWidget QMenu::item:selected {
         tokenValue(QStringLiteral("textMuted"), mode),
         tokenValue(QStringLiteral("accent"), mode));
 
+    out += QStringLiteral("#clinicalModulePage QLabel#requiredMark { color: %1; font-size: 13px; }")
+               .arg(tokenValue(QStringLiteral("dangerText"), mode));
     return out;
 }
 

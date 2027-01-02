@@ -62,17 +62,18 @@ QString visitUuidBySeq(const QString &patientUuid, int seq)
 QHash<QString, QString> makeAnswers(const RoleDb &db, const QString &scaleCode)
 {
     QHash<QString, QString> answers;
-    const QVector<RoleDb::DictField> fields = db.scaleFields(scaleCode);
+    const auto fields = db.dictionary().fieldsOf(scaleCode);
     for (int i = 0; i < fields.size(); ++i) {
-        const RoleDb::DictField &field = fields.at(i);
+        const auto &field = fields.at(i);
+        if (field.purpose != "response" || field.valueType != "choice") continue;
         QStringList valid;
-        for (const RoleDb::DictOption &option : field.options) {
-            if (option.missing.isEmpty() && !option.code.isEmpty()) {
+        for (const auto &option : field.options) {
+            if (!option.isMissing() && !option.code.isEmpty()) {
                 valid.append(option.code);
             }
         }
         if (valid.isEmpty()) {
-            for (const RoleDb::DictOption &option : field.options) {
+            for (const auto &option : field.options) {
                 if (!option.code.isEmpty()) {
                     valid.append(option.code);
                 }
@@ -293,10 +294,17 @@ bool DemoSeedData::load(const RoleDb &db, Result *out, QString *err)
                 continue;
             }
             const QHash<QString, QString> answers = makeAnswers(db, taskSpec.scaleCode);
-            const QString operatorId = taskSpec.respondentDisplay == QStringLiteral("医生")
-                                           ? spec.doctorAccount
-                                           : spec.idCard;
-            if (!db.submit(task, taskSpec.respondentDisplay, operatorId, answers, &ignored)) {
+            ScaleAnswerSheet sheet(db.dictionary().fieldsOf(task.scaleCode));
+            for (auto it = answers.cbegin(); it != answers.cend(); ++it) {
+                FieldAnswer value;
+                value.collected = true;
+                value.fieldCode = it.key();
+                value.value = it.value();
+                sheet.setAnswerAt(sheet.indexOf(it.key()), value);
+            }
+            const QString party = taskSpec.respondentHint == "family" ? "informant"
+                                : taskSpec.respondentHint == "clinician" ? "clinician" : "patient";
+            if (!db.saveTask(task, sheet, party, party == "informant" ? "子女" : "", true, &ignored)) {
                 return fail(QStringLiteral("提交示例答卷 %1 失败：%2").arg(responseId, ignored));
             }
             ++result.responses;

@@ -532,13 +532,19 @@ QFrame#fieldRow {
 }
 
 QLabel#fieldSeq {
-    color: #98A3B3;
-    font-size: 12px;
+    background-color: #EAF2FB;
+    color: #1F2937;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 0 3px;
 }
 
 QLabel#fieldCaption {
     color: #1F2937;
-    font-size: 13px;
+    font-size: 17px;
+    font-weight: 700;
+    padding: 4px 0;
 }
 
 QLabel#fieldCode {

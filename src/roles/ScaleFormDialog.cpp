@@ -1,202 +1,151 @@
+#include "scales/neuropsych/common/NeuropsychFormBinding.h"
 #include "ScaleFormDialog.h"
-#include "ShellUtil.h"
+#include "data/ScaleStore.h"
+#include "scales/neuropsych/common/NeuropsychAnswerAdapter.h"
+#include "ui/forms/FieldEditors.h"
+#include "ui/forms/FormWidgets.h"
+#include "ui/forms/PagedForm.h"
 
-#include <QButtonGroup>
-#include <QDialogButtonBox>
-#include <QFrame>
-#include <QHBoxLayout>
+#include <QComboBox>
 #include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
-#include <QScrollArea>
+#include <QTimer>
 #include <QVBoxLayout>
 
 ScaleFormDialog::ScaleFormDialog(RoleDb *db, const RoleDb::FillCode &task,
                                  const QString &operatorId, QWidget *parent)
-    : QDialog(parent)
-    , m_db(db)
-    , m_task(task)
-    , m_operatorId(operatorId)
+    : QDialog(parent), m_db(db), m_task(task)
 {
-    setWindowTitle(QStringLiteral("量表录入 · %1").arg(task.scaleTitle));
-    resize(860, 680);
-
-    m_fields = m_db ? m_db->scaleFields(task.scaleCode) : QVector<RoleDb::DictField>();
-    m_answers = m_db ? m_db->draftAnswers(task) : QHash<QString, QString>();
-
+    setWindowTitle(task.scaleTitle + " · " + task.patientName);
+    resize(1060, 740);
     auto *layout = new QVBoxLayout(this);
-    layout->setContentsMargins(20, 18, 20, 18);
-    layout->setSpacing(12);
-
-    auto *headRow = new QHBoxLayout();
-    headRow->setSpacing(10);
-    m_headLabel = new QLabel(QStringLiteral("%1 · %2").arg(task.patientName, task.scaleTitle), this);
-    m_headLabel->setObjectName(QStringLiteral("pageTitle"));
-    headRow->addWidget(m_headLabel);
-    auto *badge = makeBadge(QStringLiteral("医生评定"), QStringLiteral("done"), this);
-    headRow->addWidget(badge);
-    headRow->addStretch(1);
-    layout->addLayout(headRow);
-
-    auto *meta = new QLabel(
-        QStringLiteral("%1 · %2 · 共 %3 道选择题")
-            .arg(task.patientInfo, task.visitLabel)
-            .arg(m_fields.size()),
-        this);
-    meta->setObjectName(QStringLiteral("muted"));
-    layout->addWidget(meta);
-
-    auto *scroll = new QScrollArea(this);
-    scroll->setWidgetResizable(true);
-    scroll->setFrameShape(QFrame::NoFrame);
-    scroll->setObjectName(QStringLiteral("formScroll"));
-    m_formContent = new QWidget(scroll);
-    m_formContent->setObjectName(QStringLiteral("formScrollContent"));
-    auto *scrollLayout = new QVBoxLayout(m_formContent);
-    scrollLayout->setContentsMargins(0, 0, 12, 4);
-    scrollLayout->setSpacing(12);
-    scroll->setWidget(m_formContent);
-    layout->addWidget(scroll, 1);
-
-    auto *bottom = new QHBoxLayout();
-    bottom->setSpacing(10);
-    auto *hint = new QLabel(
-        QStringLiteral("草稿只写本地扩展层；提交后写入 scale_response / scale_result，"
-                       "答案提供者记为「医生评定」。"),
-        this);
-    hint->setObjectName(QStringLiteral("muted"));
-    hint->setWordWrap(true);
-    bottom->addWidget(hint, 1);
-    auto *cancelButton = new QPushButton(QStringLiteral("取消"), this);
-    connect(cancelButton, &QPushButton::clicked, this, &QDialog::reject);
-    bottom->addWidget(cancelButton);
-    auto *draftButton = new QPushButton(QStringLiteral("保存草稿"), this);
-    connect(draftButton, &QPushButton::clicked, this, &ScaleFormDialog::saveDraft);
-    bottom->addWidget(draftButton);
-    auto *submitButton = new QPushButton(QStringLiteral("提交本量表"), this);
-    submitButton->setObjectName(QStringLiteral("primary"));
-    connect(submitButton, &QPushButton::clicked, this, &ScaleFormDialog::submitForm);
-    bottom->addWidget(submitButton);
-    layout->addLayout(bottom);
-
-    rebuildForm();
-}
-
-void ScaleFormDialog::rebuildForm()
-{
-    auto *layout = qobject_cast<QVBoxLayout *>(m_formContent->layout());
-    while (layout->count() > 0) {
-        QLayoutItem *item = layout->takeAt(0);
-        delete item->widget();
-        delete item;
+    if (!db->canAccessTask(task, true)) {
+        layout->addWidget(new QLabel("此任务不可填写，请返回列表刷新。"));
+        return;
     }
-    m_optionButtons.clear();
-
-    int index = 0;
-    for (const RoleDb::DictField &field : m_fields) {
-        ++index;
-        auto *card = new QFrame(m_formContent);
-        card->setObjectName(QStringLiteral("questionCard"));
-        auto *cardLayout = new QVBoxLayout(card);
-        cardLayout->setContentsMargins(18, 16, 18, 18);
-        cardLayout->setSpacing(12);
-
-        auto *headRow = new QHBoxLayout();
-        headRow->setSpacing(10);
-        auto *seq = new QLabel(QString::number(index), card);
-        seq->setObjectName(QStringLiteral("questionSeq"));
-        seq->setAlignment(Qt::AlignCenter);
-        seq->setFixedSize(24, 24);
-        headRow->addWidget(seq, 0, Qt::AlignTop);
-
-        auto *label = new QLabel(field.label, card);
-        label->setObjectName(QStringLiteral("questionText"));
-        label->setWordWrap(true);
-        headRow->addWidget(label, 1, Qt::AlignVCenter);
-
-        if (m_answers.contains(field.fieldCode)) {
-            headRow->addWidget(makeBadge(QStringLiteral("已填"), QStringLiteral("draft"), card),
-                               0, Qt::AlignTop);
+    const bool staff = !operatorId.isEmpty();
+    auto *header = new QLabel(task.patientName + "  ·  " + task.visitLabel + "  ·  " + task.scaleTitle);
+    header->setObjectName("sectionTitle");
+    header->setWordWrap(true);
+    layout->addWidget(header);
+    if (task.scaleCode == "mmse") {
+        auto *note = new QLabel("前 10 项询问施测当时的时间和地点。听取回答后，正确记 1 分，错误记 0 分。");
+        note->setWordWrap(true);
+        layout->addWidget(note);
+    }
+    auto *identity = new QHBoxLayout;
+    identity->addWidget(new QLabel("答案提供者"));
+    m_source = new QComboBox;
+    if (task.scaleCode != "mmse") {
+        m_source->addItem("患者本人", "patient");
+        m_source->addItem("家属／知情者", "informant");
+    }
+    if (staff) m_source->addItem("医生评定", "clinician");
+    m_source->setCurrentIndex(qMax(0, m_source->findData(task.respondentHint == "family" ? "informant"
+                                        : task.respondentHint == "clinician" ? "clinician" : "patient")));
+    identity->addWidget(m_source);
+    m_relation = new QComboBox;
+    m_relation->setEditable(true);
+    m_relation->addItems({"", "配偶", "子女", "父母", "兄弟姐妹", "其他亲属", "照护者"});
+    m_relation->setPlaceholderText("请选择或输入关系");
+    m_relation->setAccessibleName("与患者的关系");
+    auto *relationLabel = new QLabel("与患者的关系");
+    identity->addWidget(relationLabel);
+    identity->addWidget(m_relation);
+    identity->addStretch();
+    auto *operatorLabel = new QLabel;
+    identity->addWidget(operatorLabel);
+    layout->addLayout(identity);
+    m_form = new PagedFormView;
+    m_form->setScale(db->dictionary(), task.scaleCode, 5, !staff);
+    ads::neuropsych::bindMmseTotal(m_form);
+    layout->addWidget(m_form, 1);
+    m_feedback = new QLabel;
+    m_feedback->setWordWrap(true);
+    layout->addWidget(m_feedback);
+    if (task.sessionState == "draft") {
+        RoleDb::ResponseDetail detail;
+        QString reason;
+        QStringList errors;
+        const auto rows = ads::ScaleStore().loadDraftResults(task.hospitalCode, RoleDb::responseIdFor(task));
+        ScaleAnswerSheet restored;
+        if (!db->responseDetail(task, &detail, &reason)
+            || !ads::neuropsych::fromResultRecords(db->dictionary(), task.scaleCode, rows, &restored, &errors)) {
+            m_feedback->setText("草稿无法载入，请联系医生。" + reason + errors.join("；"));
+            m_form->setDisabled(true);
+            return;
         }
-        cardLayout->addLayout(headRow);
-
-        auto *optionsBox = new QVBoxLayout();
-        optionsBox->setSpacing(8);
-        auto *group = new QButtonGroup(card);
-        group->setExclusive(true);
-
-        const int kPerRow = field.options.size() > 3 ? 3 : qMax(field.options.size(), 1);
-        QHBoxLayout *row = nullptr;
-        int inRow = 0;
-        for (const RoleDb::DictOption &option : field.options) {
-            if (inRow == 0) {
-                row = new QHBoxLayout();
-                row->setSpacing(8);
-                optionsBox->addLayout(row);
-            }
-            auto *button = new QPushButton(option.label, card);
-            button->setObjectName(QStringLiteral("optionButton"));
-            button->setCheckable(true);
-            button->setMinimumHeight(52);
-            if (m_answers.value(field.fieldCode) == option.code) {
-                button->setChecked(true);
-            }
-            group->addButton(button);
-            m_optionButtons.insert(field.fieldCode + QLatin1Char('|') + option.code, button);
-            row->addWidget(button, 1);
-            inRow = (inRow + 1) % kPerRow;
-        }
-        if (row && inRow != 0) {
-            for (int i = inRow; i < kPerRow; ++i) {
-                row->addStretch(1);
+        for (int i = 0; i < restored.count(); ++i) {
+            const int dest = m_form->sheet()->indexOf(restored.specAt(i).fieldCode);
+            if (dest >= 0) m_form->sheet()->setAnswerAt(dest, restored.answerAt(i));
+            else if (restored.isCollected(i)) {
+                m_feedback->setText("草稿包含医务人员评定结果，请由医生继续录入。");
+                m_form->setDisabled(true);
+                return;
             }
         }
-        cardLayout->addLayout(optionsBox);
-        layout->addWidget(card);
+        m_form->refreshFromSheet();
+        m_form->refreshProgress();
+        m_source->setCurrentIndex(qMax(0, m_source->findData(detail.respondentType)));
+        m_relation->setCurrentText(detail.respondentRelation);
     }
-    layout->addStretch(1);
+    auto updateSource = [=, this] {
+        const bool family = m_source->currentData() == "informant";
+        m_relation->setVisible(family);
+        relationLabel->setVisible(family);
+        operatorLabel->setText(staff ? "录入医生  " + operatorId
+                                     : family ? "由家属／知情者录入" : "由患者本人录入");
+    };
+    updateSource();
+    auto edited = [this] {
+        m_dirty = true;
+        m_feedback->setText("有未保存的修改");
+    };
+    connect(m_source, &QComboBox::currentIndexChanged, this, updateSource);
+    connect(m_source, &QComboBox::currentIndexChanged, this, edited);
+    connect(m_relation, &QComboBox::currentTextChanged, this, edited);
+    for (auto *row : m_form->findChildren<FieldRow *>())
+        connect(row, &FieldRow::answerEdited, this, edited);
+    connect(m_form->actionBar(), &ActionBar::clearRequested, this, edited);
+    connect(m_form->actionBar(), &ActionBar::saveRequested, this, [this] {
+        m_feedback->setText("正在保存…");
+        m_feedback->repaint();
+        persist(false);
+    });
+    connect(m_form, &PagedFormView::submitted, this, [this](bool ok) {
+        if (ok && QMessageBox::question(this, "确认提交", "提交后仅可查看。确认这份答卷已完成？",
+                         QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes)
+            persist(true);
+    });
+    for (auto *button : findChildren<QPushButton *>()) button->setAutoDefault(false);
 }
 
-void ScaleFormDialog::collectAnswers()
+bool ScaleFormDialog::persist(bool submit)
 {
-    m_answers.clear();
-    for (auto it = m_optionButtons.constBegin(); it != m_optionButtons.constEnd(); ++it) {
-        if (!it.value()->isChecked()) {
-            continue;
-        }
-        const int split = it.key().indexOf(QLatin1Char('|'));
-        m_answers.insert(it.key().left(split), it.key().mid(split + 1));
+    m_form->syncFromRows();
+    QString error;
+    if (!m_db->saveTask(m_task, *m_form->sheet(), m_source->currentData().toString(),
+                        m_relation->currentText(), submit, &error)) {
+        m_feedback->setText(error);
+        QMessageBox::warning(this, "未保存", error);
+        return false;
     }
+    m_dirty = false;
+    m_feedback->setText(submit ? "已提交" : "草稿已保存，可稍后继续填写。");
+    if (submit) {
+        QMessageBox::information(this, "提交成功", "答卷已提交，可在列表中查看。");
+        accept();
+    }
+    return true;
 }
 
-void ScaleFormDialog::saveDraft()
+void ScaleFormDialog::reject()
 {
-    if (!m_db) {
-        return;
+    if (m_dirty) {
+        auto result = QMessageBox::question(this, "离开量表", "是否保存当前修改？",
+            QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel, QMessageBox::Cancel);
+        if (result == QMessageBox::Cancel || (result == QMessageBox::Save && !persist(false))) return;
     }
-    collectAnswers();
-    QString err;
-    if (!m_db->saveDraft(m_task, QStringLiteral("医生"), m_operatorId, m_answers, &err)) {
-        QMessageBox::warning(this, QStringLiteral("保存草稿失败"), err);
-        return;
-    }
-    QMessageBox::information(this, QStringLiteral("草稿已保存"),
-                             QStringLiteral("已保存 %1 题。").arg(m_answers.size()));
-    emit saved();
-    rebuildForm();
-}
-
-void ScaleFormDialog::submitForm()
-{
-    if (!m_db) {
-        return;
-    }
-    collectAnswers();
-    QString err;
-    if (!m_db->submit(m_task, QStringLiteral("医生"), m_operatorId, m_answers, &err)) {
-        QMessageBox::warning(this, QStringLiteral("提交失败"), err);
-        return;
-    }
-    emit saved();
-    accept();
+    QDialog::reject();
 }

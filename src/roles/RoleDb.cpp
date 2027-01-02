@@ -1,3 +1,6 @@
+#include <QRegularExpression>
+#include "scales/neuropsych/common/NeuropsychScoring.h"
+#include <QJsonObject>
 #include "RoleDb.h"
 
 #include "data/Dao.h"
@@ -12,6 +15,10 @@
 #include <QDateTime>
 #include <QDebug>
 #include <QFile>
+#include <QFileInfo>
+#include <QTemporaryFile>
+#include <QUuid>
+#include <QScopeGuard>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QRandomGenerator>
@@ -29,38 +36,6 @@ const int kPbkdf2KeyLength = 32;
 QString nowTs()
 {
     return QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd HH:mm:ss"));
-}
-
-// 极简 CSV 行解析：支持双引号包裹与 "" 转义（fields.csv 的 options 列含 JSON）。
-QStringList parseCsvLine(const QString &line)
-{
-    QStringList cells;
-    QString cell;
-    bool inQuotes = false;
-    for (int i = 0; i < line.size(); ++i) {
-        const QChar ch = line.at(i);
-        if (inQuotes) {
-            if (ch == QLatin1Char('"')) {
-                if (i + 1 < line.size() && line.at(i + 1) == QLatin1Char('"')) {
-                    cell.append(QLatin1Char('"'));
-                    ++i;
-                } else {
-                    inQuotes = false;
-                }
-            } else {
-                cell.append(ch);
-            }
-        } else if (ch == QLatin1Char('"')) {
-            inQuotes = true;
-        } else if (ch == QLatin1Char(',')) {
-            cells.append(cell);
-            cell.clear();
-        } else {
-            cell.append(ch);
-        }
-    }
-    cells.append(cell);
-    return cells;
 }
 
 QString genderText(int code)
@@ -81,17 +56,6 @@ int ageFrom(const QString &birthDate)
         --age;
     }
     return age;
-}
-
-QString respondentCode(const QString &display)
-{
-    if (display.contains(QStringLiteral("家属"))) {
-        return QStringLiteral("informant");
-    }
-    if (display.contains(QStringLiteral("医生"))) {
-        return QStringLiteral("clinician");
-    }
-    return QStringLiteral("patient");
 }
 
 QString respondentText(const QString &code)
@@ -165,7 +129,7 @@ bool RoleDb::initialize(const QString &dbPath, QString *err)
     if (!runMigrations(err)) {
         return false;
     }
-    loadDictionary();
+    if (!m_dictionary.loadFromFile(":/dict/fields.csv", err)) return false;
     return ensureBootstrapAdmin(err);
 }
 
@@ -395,95 +359,55 @@ bool RoleDb::applyMigration(int version, const QString &name, const QString &res
 // 字典
 // ---------------------------------------------------------------------------
 
-void RoleDb::loadDictionary()
-{
-    m_fields.clear();
-    m_scaleTitles.clear();
-    m_scaleOrder.clear();
-
-    QFile file(QStringLiteral(":/dict/fields.csv"));
-    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        qWarning() << "[dict] 无法读取 :/dict/fields.csv";
-        return;
-    }
-    const QStringList lines = QString::fromUtf8(file.readAll()).split(QLatin1Char('\n'));
-    file.close();
-    if (lines.isEmpty()) {
-        return;
-    }
-
-    const QStringList header = parseCsvLine(lines.first().trimmed());
-    const int idxScale = header.indexOf(QStringLiteral("scale_code"));
-    const int idxTitle = header.indexOf(QStringLiteral("title"));
-    const int idxField = header.indexOf(QStringLiteral("field_code"));
-    const int idxLabel = header.indexOf(QStringLiteral("label"));
-    const int idxCore = header.indexOf(QStringLiteral("core"));
-    const int idxPurpose = header.indexOf(QStringLiteral("purpose"));
-    const int idxType = header.indexOf(QStringLiteral("value_type"));
-    const int idxOptions = header.indexOf(QStringLiteral("options"));
-
-    for (int i = 1; i < lines.size(); ++i) {
-        const QString line = lines.at(i).trimmed();
-        if (line.isEmpty()) {
-            continue;
-        }
-        const QStringList cells = parseCsvLine(line);
-        if (cells.size() <= idxOptions) {
-            continue;
-        }
-        const QString scaleCode = cells.at(idxScale);
-        if (!m_scaleTitles.contains(scaleCode)) {
-            m_scaleTitles.insert(scaleCode, cells.at(idxTitle));
-            m_scaleOrder.append(scaleCode);
-        }
-        // 表单只渲染有选项的作答题（choice），其余类型（text/number/计时）本表单不展示。
-        if (cells.at(idxType) != QStringLiteral("choice")
-            || cells.at(idxPurpose) != QStringLiteral("response")) {
-            continue;
-        }
-        const QJsonArray options = QJsonDocument::fromJson(cells.at(idxOptions).toUtf8()).array();
-        if (options.isEmpty()) {
-            continue;
-        }
-
-        DictField field;
-        field.scaleCode = scaleCode;
-        field.fieldCode = cells.at(idxField);
-        field.label = cells.at(idxLabel);
-        field.purpose = cells.at(idxPurpose);
-        field.valueType = cells.at(idxType);
-        field.core = cells.at(idxCore).toInt();
-        for (const QJsonValue &option : options) {
-            const QJsonArray triple = option.toArray();
-            if (triple.size() < 2) {
-                continue;
-            }
-            DictOption dictOption;
-            dictOption.code = triple.at(0).toString();
-            dictOption.label = triple.at(1).toString();
-            if (triple.size() >= 3 && !triple.at(2).isNull()) {
-                dictOption.missing = triple.at(2).toString();
-            }
-            field.options.append(dictOption);
-        }
-        m_fields.append(field);
-    }
-    qInfo() << "[dict] 量表" << m_scaleOrder.size() << "个，可渲染选择题字段" << m_fields.size();
-}
-
 QString RoleDb::scaleTitle(const QString &scaleCode) const
 {
-    return m_scaleTitles.value(scaleCode, scaleCode);
+    const auto title = m_dictionary.scaleTitle(scaleCode);
+    return title.isEmpty() ? scaleCode : title;
 }
 
 QVector<ads::PatientRecord> RoleDb::patients() const
 {
     ads::SqlPatientService service;
-    return service.listPatients();
+    auto list = service.listPatients();
+    list.removeIf([this](const auto &p) {
+        return !isAdmin() && (m_user.role != "doctor" || p.hospitalId != m_user.hospitalCode);
+    });
+    return list;
+}
+
+bool RoleDb::canAccessPatient(const QString &uuid, const QString &hospital) const
+{
+    QSqlQuery q(ads::DbConnection::instance().database());
+    q.prepare("SELECT h.hospital_code FROM t_patient p JOIN t_hospital h USING(hospital_id) "
+              "WHERE p.patient_uuid=? AND p.is_deleted=0");
+    q.addBindValue(uuid);
+    if (!q.exec() || !q.next()) return false;
+    const QString actual = q.value(0).toString();
+    if (actual.isEmpty() || (!hospital.isEmpty() && actual != hospital)) return false;
+    return isAdmin() || (m_user.role == "doctor" && m_user.hospitalCode == actual)
+        || (m_patient.uuid == uuid && m_patient.hospitalCode == actual);
+}
+
+bool RoleDb::canAccessTask(const FillCode &fc, bool writing) const
+{
+    if (fc.hospitalCode.isEmpty() || !canAccessPatient(fc.patientUuid, fc.hospitalCode)) return false;
+    QSqlQuery q(ads::DbConnection::instance().database());
+    q.prepare("SELECT f.respondent_hint,f.status,f.expires_at,s.state FROM t_fill_code f "
+              "JOIN t_patient p USING(patient_uuid) JOIN t_visit v ON v.visit_uuid=f.visit_uuid "
+              "AND v.patient_id=p.patient_id AND v.hospital_id=p.hospital_id "
+              "LEFT JOIN t_scale_session s ON s.hospital_id=f.hospital_code AND s.response_id=? "
+              "WHERE f.code=? AND f.hospital_code=? AND f.patient_uuid=? AND f.visit_uuid=? AND f.scale_code=?");
+    for (auto value : {responseIdFor(fc), fc.code, fc.hospitalCode, fc.patientUuid, fc.visitUuid, fc.scaleCode})
+        q.addBindValue(value);
+    if (!q.exec() || !q.next() || q.value(1) != "active" || q.value(3) == "voided") return false;
+    if (!m_patient.uuid.isEmpty() && (q.value(0) == "clinician" || fc.scaleCode == "mmse")) return false;
+    const auto expiry = QDate::fromString(q.value(2).toString(), Qt::ISODate);
+    return q.value(3) == "submitted" ? !writing : !expiry.isValid() || expiry >= QDate::currentDate();
 }
 
 QString RoleDb::latestVisitUuid(const QString &patientUuid) const
 {
+    if (!canAccessPatient(patientUuid)) { return {}; }
     const int patientId = ads::SqlPatientService::patientIdForUuid(patientUuid);
     if (patientId <= 0) {
         return QString();
@@ -493,21 +417,6 @@ QString RoleDb::latestVisitUuid(const QString &patientUuid) const
     const QVariantMap latest = visitDao.latestByPatient(patientId, &err);
     return latest.value(QStringLiteral("visit_uuid")).toString();
 }
-
-QVector<RoleDb::DictField> RoleDb::scaleFields(const QString &scaleCode) const
-{
-    QVector<DictField> fields;
-    for (const DictField &field : m_fields) {
-        if (field.scaleCode == scaleCode) {
-            fields.append(field);
-        }
-    }
-    return fields;
-}
-
-// ---------------------------------------------------------------------------
-// 医院 / 账号 / 审计
-// ---------------------------------------------------------------------------
 
 QVector<QPair<QString, QString>> RoleDb::hospitals() const
 {
@@ -525,6 +434,17 @@ QVector<QPair<QString, QString>> RoleDb::hospitals() const
 bool RoleDb::authenticate(const QString &hospitalCode, const QString &account,
                           const QString &password, User *out, QString *err) const
 {
+    auto check = loginCheck(hospitalCode, account, password, out, err);
+    if (!check) return false;
+    if (check()) return true;
+    if (out) *out = {};
+    if (err) *err = "密码不正确。";
+    return false;
+}
+
+std::function<bool()> RoleDb::loginCheck(const QString &hospitalCode, const QString &account,
+                          const QString &password, User *out, QString *err) const
+{
     QSqlQuery query(ads::DbConnection::instance().database());
     query.prepare(QStringLiteral(
         "SELECT u.display_name, u.role, u.password_salt, u.password_hash, u.password_iterations,"
@@ -535,20 +455,15 @@ bool RoleDb::authenticate(const QString &hospitalCode, const QString &account,
     query.addBindValue(account);
     if (!query.exec() || !query.next()) {
         if (err) *err = QStringLiteral("账号不存在或不属于所选医院。");
-        return false;
+        return {};
     }
     if (query.value(5).toInt() != 1) {
         if (err) *err = QStringLiteral("该账号已停用，请联系医院管理员。");
-        return false;
+        return {};
     }
     const QByteArray salt = QByteArray::fromHex(query.value(2).toString().toLatin1());
     const QString expected = query.value(3).toString();
-    const QString actual = QString::fromLatin1(
-        pbkdf2(password, salt, query.value(4).toInt()).toHex());
-    if (actual != expected) {
-        if (err) *err = QStringLiteral("密码不正确。");
-        return false;
-    }
+    const int iterations = query.value(4).toInt();
     if (out) {
         out->hospitalCode = hospitalCode;
         out->hospitalName = query.value(6).toString();
@@ -556,11 +471,14 @@ bool RoleDb::authenticate(const QString &hospitalCode, const QString &account,
         out->displayName = query.value(0).toString();
         out->role = query.value(1).toString();
     }
-    return true;
+    return [password, salt, iterations, expected] {
+        return QString::fromLatin1(pbkdf2(password, salt, iterations).toHex()) == expected;
+    };
 }
 
 QVector<RoleDb::HospitalRow> RoleDb::hospitalRows() const
 {
+    if (!isAdmin()) { return {}; }
     QVector<HospitalRow> result;
     QSqlQuery query(ads::DbConnection::instance().database());
     if (query.exec(QStringLiteral(
@@ -587,6 +505,7 @@ QVector<RoleDb::HospitalRow> RoleDb::hospitalRows() const
 
 QVector<RoleDb::User> RoleDb::users() const
 {
+    if (!isAdmin()) { return {}; }
     QVector<User> result;
     QSqlQuery query(ads::DbConnection::instance().database());
     if (query.exec(QStringLiteral(
@@ -654,6 +573,7 @@ bool RoleDb::updateHospital(const QString &code, const QString &name, const QStr
                             const QString &contactPerson, const QString &contactPhone,
                             QString *err) const
 {
+    if (!isAdmin()) { if (err) *err = "当前身份无权执行此操作。"; return false; }
     if (code.trimmed().isEmpty() || name.trimmed().isEmpty()) {
         if (err) *err = QStringLiteral("医院编码与名称不能为空。");
         return false;
@@ -682,6 +602,7 @@ bool RoleDb::updateHospital(const QString &code, const QString &name, const QStr
 
 bool RoleDb::deleteHospital(const QString &code, QString *err) const
 {
+    if (!isAdmin()) { if (err) *err = "当前身份无权执行此操作。"; return false; }
     if (code.trimmed().isEmpty()) {
         if (err) *err = QStringLiteral("医院编码不能为空。");
         return false;
@@ -715,6 +636,7 @@ bool RoleDb::createUser(const QString &hospitalCode, const QString &account,
                         const QString &displayName, const QString &password,
                         const QString &role, QString *err) const
 {
+    if (!isAdmin()) { if (err) *err = "当前身份无权执行此操作。"; return false; }
     const QString hc = hospitalCode.trimmed();
     const QString acc = account.trimmed();
     const QString name = displayName.trimmed();
@@ -763,6 +685,7 @@ bool RoleDb::createUser(const QString &hospitalCode, const QString &account,
 bool RoleDb::updateUser(const QString &hospitalCode, const QString &account,
                         const QString &displayName, const QString &role, QString *err) const
 {
+    if (!isAdmin()) { if (err) *err = "当前身份无权执行此操作。"; return false; }
     const QString hc = hospitalCode.trimmed();
     const QString acc = account.trimmed();
     const QString name = displayName.trimmed();
@@ -805,6 +728,7 @@ bool RoleDb::updateUser(const QString &hospitalCode, const QString &account,
 bool RoleDb::setUserPassword(const QString &hospitalCode, const QString &account,
                              const QString &password, QString *err) const
 {
+    if (!isAdmin()) { if (err) *err = "当前身份无权执行此操作。"; return false; }
     if (password.size() < 6) {
         if (err) *err = QStringLiteral("密码至少 6 位。");
         return false;
@@ -835,6 +759,7 @@ bool RoleDb::setUserPassword(const QString &hospitalCode, const QString &account
 bool RoleDb::setUserActive(const QString &hospitalCode, const QString &account,
                            bool active, QString *err) const
 {
+    if (!isAdmin()) { if (err) *err = "当前身份无权执行此操作。"; return false; }
     if (!active && activeAdminCount() <= 1) {
         QSqlQuery cur(ads::DbConnection::instance().database());
         cur.prepare(QStringLiteral(
@@ -866,6 +791,7 @@ bool RoleDb::setUserActive(const QString &hospitalCode, const QString &account,
 
 bool RoleDb::deleteUser(const QString &hospitalCode, const QString &account, QString *err) const
 {
+    if (!isAdmin()) { if (err) *err = "当前身份无权执行此操作。"; return false; }
     QSqlQuery cur(ads::DbConnection::instance().database());
     cur.prepare(QStringLiteral(
         "SELECT role, active FROM t_user WHERE hospital_code = ? AND account = ?"));
@@ -891,7 +817,7 @@ bool RoleDb::deleteUser(const QString &hospitalCode, const QString &account, QSt
     return true;
 }
 
-void RoleDb::writeAudit(const QString &actorType, const QString &actorId,
+bool RoleDb::writeAudit(const QString &actorType, const QString &actorId,
                         const QString &hospitalCode, const QString &action,
                         const QString &targetType, const QString &targetId,
                         const QString &detail) const
@@ -926,11 +852,14 @@ void RoleDb::writeAudit(const QString &actorType, const QString &actorId,
     insert.addBindValue(rowHash);
     if (!insert.exec()) {
         qWarning() << "[audit] 写入失败：" << insert.lastError().text();
+        return false;
     }
+    return true;
 }
 
 QVector<RoleDb::AuditRow> RoleDb::auditRows(int limit) const
 {
+    if (!isAdmin()) { return {}; }
     QVector<AuditRow> rows;
     QSqlQuery query(ads::DbConnection::instance().database());
     query.prepare(QStringLiteral(
@@ -944,9 +873,13 @@ QVector<RoleDb::AuditRow> RoleDb::auditRows(int limit) const
             AuditRow row;
             row.at = query.value(0).toString();
             row.actor = query.value(1).toString();
+            // 早期失败日志可能直接使用了证件号。
+            static const QRegularExpression idNumber("(?<![0-9])[0-9]{17}[0-9Xx](?![0-9])");
+            row.actor.replace(idNumber, "已隐藏证件号");
             row.action = query.value(2).toString();
             row.target = query.value(3).toString();
             row.detail = query.value(4).toString();
+            row.detail.replace(idNumber, "已隐藏证件号");
             row.rowHash = query.value(5).toString().left(12) + QStringLiteral("…");
             rows.append(row);
         }
@@ -967,20 +900,27 @@ QVector<RoleDb::FillCode> RoleDb::fillCodes() const
 {
     QVector<FillCode> result;
     QSqlQuery query(ads::DbConnection::instance().database());
-    if (!query.exec(QStringLiteral(
+    query.prepare(QStringLiteral(
             "SELECT f.code, f.hospital_code, f.patient_uuid, COALESCE(p.name,''),"
             "       COALESCE(p.gender,0), COALESCE(p.birth_date,''), f.visit_uuid,"
             "       COALESCE(v.visit_seq,1), COALESCE(v.visit_date,''), f.scale_code,"
             "       f.respondent_hint, f.status,"
-            "       COALESCE(f.created_by,''), COALESCE(f.created_at,''), COALESCE(f.expires_at,'') "
+            "       COALESCE(f.created_by,''), COALESCE(f.created_at,''), COALESCE(f.expires_at,''), s.state "
             "FROM t_fill_code f "
             "LEFT JOIN t_patient p ON p.patient_uuid = f.patient_uuid "
             "LEFT JOIN t_visit v   ON v.visit_uuid   = f.visit_uuid "
-            "ORDER BY f.patient_uuid, f.code"))) {
-        return result;
-    }
-
-    ads::SqlAssessmentService service;
+            "LEFT JOIN t_hospital h ON p.hospital_id=h.hospital_id "
+            "LEFT JOIN t_scale_session s ON s.hospital_id=f.hospital_code AND s.response_id='RC-'||f.code||'-'||f.scale_code "
+            "WHERE h.hospital_code=f.hospital_code AND p.is_deleted=0 AND v.patient_id=p.patient_id AND v.hospital_id=p.hospital_id "
+            "AND (? OR (h.hospital_code=? AND ?='doctor') OR "
+            "(f.patient_uuid=? AND f.hospital_code=? AND f.respondent_hint!='clinician' AND f.scale_code!='mmse')) "
+            "ORDER BY f.patient_uuid, f.code"));
+    query.addBindValue(isAdmin());
+    query.addBindValue(m_user.hospitalCode);
+    query.addBindValue(m_user.role);
+    query.addBindValue(m_patient.uuid);
+    query.addBindValue(m_patient.hospitalCode);
+    if (!query.exec()) return result;
     while (query.next()) {
         FillCode fc;
         fc.code = query.value(0).toString();
@@ -1003,8 +943,10 @@ QVector<RoleDb::FillCode> RoleDb::fillCodes() const
         fc.createdAt = query.value(13).toString();
         fc.expiresAt = query.value(14).toString();
 
-        const ads::AssessmentSession session = service.loadSession(fc.hospitalCode, responseIdFor(fc));
-        fc.sessionState = session.responseId.isEmpty() ? QString() : session.state;
+        fc.sessionState = query.value(15).toString();
+        const auto expiry = QDate::fromString(fc.expiresAt, Qt::ISODate);
+        if (expiry.isValid() && expiry < QDate::currentDate() && fc.sessionState != "submitted")
+            fc.status = "expired";
         result.append(fc);
     }
     return result;
@@ -1014,7 +956,7 @@ QVector<RoleDb::FillCode> RoleDb::tasksForPatient(const QString &patientUuid) co
 {
     QVector<FillCode> result;
     for (const FillCode &fc : fillCodes()) {
-        if (fc.patientUuid == patientUuid && fc.status == QStringLiteral("active")) {
+        if (fc.patientUuid == patientUuid && fc.status == "active" && fc.respondentHint != "clinician" && fc.scaleCode != "mmse" && fc.sessionState != "voided") {
             result.append(fc);
         }
     }
@@ -1023,6 +965,7 @@ QVector<RoleDb::FillCode> RoleDb::tasksForPatient(const QString &patientUuid) co
 
 bool RoleDb::revokeFillCode(const QString &code, QString *err) const
 {
+    if (!isAdmin()) { if (err) *err = "当前身份无权执行此操作。"; return false; }
     QSqlQuery query(ads::DbConnection::instance().database());
     query.prepare(QStringLiteral("UPDATE t_fill_code SET status = 'revoked' WHERE code = ?"));
     query.addBindValue(code);
@@ -1064,13 +1007,19 @@ bool RoleDb::isValidIdCard(const QString &idCard, QString *err)
 
 RoleDb::PatientInfo RoleDb::patientInfo(const QString &patientUuid) const
 {
+    return canAccessPatient(patientUuid) ? lookupPatient(patientUuid) : PatientInfo{};
+}
+
+RoleDb::PatientInfo RoleDb::lookupPatient(const QString &patientUuid) const
+{
     PatientInfo info;
     QSqlQuery query(ads::DbConnection::instance().database());
     query.prepare(QStringLiteral(
         "SELECT p.patient_uuid, p.name, COALESCE(p.id_card,''), COALESCE(p.gender,0),"
         "       COALESCE(p.birth_date,''), COALESCE(p.patient_no,''), COALESCE(p.phone1,''),"
         "       COALESCE(p.address,''), COALESCE(h.hospital_code,''), COALESCE(h.hospital_name,''),"
-        "       (SELECT MAX(v.visit_date) FROM t_visit v WHERE v.patient_id = p.patient_id)"
+        "       (SELECT MAX(v.visit_date) FROM t_visit v WHERE v.patient_id = p.patient_id),"
+        " COALESCE((SELECT status FROM t_patient_profile WHERE patient_uuid=p.patient_uuid),'在访')"
         " FROM t_patient p LEFT JOIN t_hospital h ON h.hospital_id = p.hospital_id"
         " WHERE p.patient_uuid = ? AND p.is_deleted = 0"));
     query.addBindValue(patientUuid);
@@ -1089,7 +1038,7 @@ RoleDb::PatientInfo RoleDb::patientInfo(const QString &patientUuid) const
     info.hospitalCode = query.value(8).toString();
     info.hospitalName = query.value(9).toString();
     info.lastVisit = query.value(10).toString();
-    info.status = QStringLiteral("在访");
+    info.status = query.value(11).toString();
     return info;
 }
 
@@ -1107,8 +1056,14 @@ bool RoleDb::verifyIdCard(const QString &idCard, PatientInfo *out, QString *err)
         if (err) *err = QStringLiteral("本院没有该身份证号的档案，请联系医生确认是否已建档。");
         return false;
     }
+    const auto uuid = query.value(0).toString();
+    if (query.next()) {
+        if (err) *err = "该证件对应多份档案，请联系医院核对后再登录。";
+        return false;
+    }
     if (out) {
-        *out = patientInfo(query.value(0).toString());
+        *out = lookupPatient(uuid);
+        if (out->uuid.isEmpty()) return false;
     }
     return true;
 }
@@ -1121,12 +1076,16 @@ QVector<RoleDb::VisitRow> RoleDb::visits() const
 {
     QVector<VisitRow> rows;
     QSqlQuery query(ads::DbConnection::instance().database());
-    if (!query.exec(QStringLiteral(
+    query.prepare(QStringLiteral(
             "SELECT v.visit_uuid, p.patient_uuid, COALESCE(p.name,''), COALESCE(v.visit_seq,1),"
             "       COALESCE(v.visit_type,1), COALESCE(v.visit_date,''),"
             "       COALESCE(v.researcher_name,''), COALESCE(v.status,1) "
             "FROM t_visit v JOIN t_patient p ON p.patient_id = v.patient_id "
-            "WHERE p.is_deleted = 0 ORDER BY p.patient_id, v.visit_date DESC"))) {
+            "JOIN t_hospital h ON h.hospital_id=p.hospital_id AND h.hospital_id=v.hospital_id "
+            "WHERE p.is_deleted=0 AND (? OR h.hospital_code=?) ORDER BY p.patient_id, v.visit_date DESC"));
+    query.addBindValue(isAdmin());
+    query.addBindValue(m_user.hospitalCode);
+    if (!query.exec()) {
         return rows;
     }
     while (query.next()) {
@@ -1146,6 +1105,7 @@ QVector<RoleDb::VisitRow> RoleDb::visits() const
 
 bool RoleDb::addPatient(const ads::PatientRecord &record, QString *err) const
 {
+    if (!isAdmin() && (m_user.role != "doctor" || record.hospitalId != m_user.hospitalCode)) { if (err) *err = "当前身份无权执行此操作。"; return false; }
     ads::SqlPatientService service;
     const ads::ServiceResult result = service.addPatient(record);
     if (!result.ok) {
@@ -1158,6 +1118,7 @@ bool RoleDb::addPatient(const ads::PatientRecord &record, QString *err) const
 bool RoleDb::addVisit(const QString &patientUuid, const QDate &date, int visitType,
                       const QString &researcher, QString *err) const
 {
+    if ((!isAdmin() && m_user.role != "doctor") || !canAccessPatient(patientUuid)) { if (err) *err = "当前身份无权执行此操作。"; return false; }
     const int patientId = ads::SqlPatientService::patientIdForUuid(patientUuid);
     if (patientId <= 0) {
         if (err) *err = QStringLiteral("找不到该患者，无法新增随访。");
@@ -1181,6 +1142,7 @@ bool RoleDb::addVisit(const QString &patientUuid, const QDate &date, int visitTy
 bool RoleDb::addHospital(const QString &code, const QString &name, const QString &address,
                          QString *err) const
 {
+    if (!isAdmin()) { if (err) *err = "当前身份无权执行此操作。"; return false; }
     if (code.trimmed().isEmpty() || name.trimmed().isEmpty()) {
         if (err) *err = QStringLiteral("医院编码与名称不能为空。");
         return false;
@@ -1198,13 +1160,130 @@ bool RoleDb::addHospital(const QString &code, const QString &name, const QString
     return true;
 }
 
-bool RoleDb::backupDatabase(const QString &targetPath, QString *err) const
+namespace {
+bool checkSnapshot(QSqlDatabase db, const QString &schema, QString *err)
 {
-    QFile::remove(targetPath);
-    if (!QFile::copy(m_dbPath, targetPath)) {
-        if (err) *err = QStringLiteral("备份失败：无法写入 %1").arg(targetPath);
+    QSqlQuery q(db);
+    if (!q.exec("PRAGMA " + schema + ".integrity_check") || !q.next() || q.value(0) != "ok"
+        || !q.exec("PRAGMA " + schema + ".foreign_key_check") || q.next()
+        || !q.exec("SELECT 1 FROM " + schema + ".t_user WHERE role='admin' AND active=1 LIMIT 1")
+        || !q.next()) {
+        if (err) *err = "数据库损坏、关联不完整或缺少启用的管理员。";
         return false;
     }
+    return true;
+}
+
+bool attachSnapshot(QSqlDatabase db, const QString &file, QString *err)
+{
+    QSqlQuery q(db);
+    q.prepare("ATTACH DATABASE ? AS snapshot");
+    q.addBindValue(file);
+    if (q.exec()) return true;
+    if (err) *err = "无法打开备份文件：" + q.lastError().text();
+    return false;
+}
+}
+
+bool RoleDb::backupDatabase(const QString &target, QString *err) const
+{
+    if (!isAdmin() || target.isEmpty() || QFileInfo::exists(target)) {
+        if (err) *err = "仅管理员可备份，请选择一个尚不存在的文件。";
+        return false;
+    }
+    // VACUUM INTO 读取包含已提交 WAL 内容的一致快照。校验后才发布文件。
+    QTemporaryFile temp(target + ".XXXXXX");
+    if (!temp.open()) {
+        if (err) *err = temp.errorString();
+        return false;
+    }
+    temp.close();
+    auto db = ads::DbConnection::instance().database();
+    QSqlQuery q(db);
+    q.prepare("VACUUM main INTO ?");
+    q.addBindValue(temp.fileName());
+    if (!q.exec()) {
+        if (err) *err = q.lastError().text();
+        return false;
+    }
+    q.finish();
+    if (!attachSnapshot(db, temp.fileName(), err)) return false;
+    const bool valid = checkSnapshot(db, "snapshot", err);
+    if (!q.exec("DETACH DATABASE snapshot") || !valid || !temp.rename(target)) {
+        if (err && valid) *err = "无法保存备份，请检查目标路径。";
+        return false;
+    }
+    temp.setAutoRemove(false);
+    return true;
+}
+
+bool RoleDb::restoreDatabase(const QString &source, QString *safetyCopy, QString *err) const
+{
+    if (!isAdmin() || !QFileInfo(source).isFile() || QFileInfo(source) == QFileInfo(m_dbPath)) {
+        if (err) *err = "仅管理员可恢复，请选择独立备份文件。";
+        return false;
+    }
+    // 在独立副本上检查备份，原文件始终保持不变。
+    QTemporaryFile temp(m_dbPath + ".restore-XXXXXX");
+    QFile input(source);
+    if (QFileInfo::exists(source + "-wal") || !input.open(QIODevice::ReadOnly) || !temp.open()) {
+        if (err) *err = "请选择已关闭的独立数据库快照。";
+        return false;
+    }
+    while (!input.atEnd()) {
+        const auto bytes = input.read(1024 * 1024);
+        if (bytes.isEmpty() || temp.write(bytes) != bytes.size()) {
+            if (err) *err = "无法读取备份或磁盘空间不足。";
+            return false;
+        }
+    }
+    temp.close();
+    const QString backup = m_dbPath + ".before-restore-" + QUuid::createUuid().toString(QUuid::Id128) + ".sqlite";
+    if (!backupDatabase(backup, err)) return false;
+    if (safetyCopy) *safetyCopy = backup;
+    auto db = ads::DbConnection::instance().database();
+    if (!attachSnapshot(db, temp.fileName(), err)) return false;
+    auto detach = qScopeGuard([db] { QSqlQuery(db).exec("DETACH DATABASE snapshot"); });
+    QSqlQuery q(db);
+    if (!checkSnapshot(db, "snapshot", err)) return false;
+    // 保留当前库的表、约束、索引和连接。只接受同版本完整快照。
+    const QString schema = "SELECT type,name,sql FROM %1.sqlite_schema WHERE name NOT GLOB 'sqlite_*'";
+    for (const auto &pair : {QStringList{"main","snapshot"}, QStringList{"snapshot","main"}}) {
+        if (!q.exec(schema.arg(pair[0]) + " EXCEPT " + schema.arg(pair[1])) || q.next()
+            || !q.exec("SELECT version,checksum FROM " + pair[0] + ".t_schema_version EXCEPT "
+                       "SELECT version,checksum FROM " + pair[1] + ".t_schema_version") || q.next()) {
+            if (err) *err = "备份结构或迁移版本不匹配，已取消恢复。";
+            return false;
+        }
+    }
+    QStringList tables;
+    if (!q.exec("SELECT name FROM main.sqlite_schema WHERE type='table' AND name NOT GLOB 'sqlite_*' ORDER BY rowid")) {
+        if (err) *err = q.lastError().text();
+        return false;
+    }
+    while (q.next()) tables << '"' + q.value(0).toString().replace("\"", "\"\"") + '"';
+    q.finish();
+    if (!db.transaction()) {
+        if (err) *err = db.lastError().text();
+        return false;
+    }
+    auto rollback = qScopeGuard([&] { db.rollback(); });
+    auto execute = [&](const QString &sql) {
+        if (q.exec(sql)) return true;
+        if (err) *err = "恢复失败，已取消更改：" + q.lastError().text();
+        return false;
+    };
+    if (!execute("PRAGMA defer_foreign_keys=ON")) return false;
+    for (auto it = tables.crbegin(); it != tables.crend(); ++it)
+        if (!execute("DELETE FROM main." + *it)) return false;
+    for (const auto &table : tables)
+        if (!execute("INSERT INTO main." + table + " SELECT * FROM snapshot." + table)) return false;
+    if (!checkSnapshot(db, "main", err)) return false;
+    if (!db.commit()) {
+        if (err) *err = db.lastError().text();
+        return false;
+    }
+    rollback.dismiss();
     return true;
 }
 
@@ -1212,9 +1291,11 @@ QVector<QPair<QString, int>> RoleDb::respondentStats() const
 {
     QVector<QPair<QString, int>> rows;
     QSqlQuery query(ads::DbConnection::instance().database());
-    if (query.exec(QStringLiteral(
-            "SELECT respondent_type, COUNT(*) FROM t_response_party GROUP BY respondent_type"
-            " ORDER BY COUNT(*) DESC"))) {
+    query.prepare("SELECT respondent_type, COUNT(*) FROM t_response_party WHERE (? OR hospital_id=?) "
+                  "GROUP BY respondent_type ORDER BY COUNT(*) DESC");
+    query.addBindValue(isAdmin());
+    query.addBindValue(m_user.hospitalCode);
+    if (query.exec()) {
         while (query.next()) {
             rows.append({query.value(0).toString(), query.value(1).toInt()});
         }
@@ -1227,6 +1308,16 @@ bool RoleDb::createFillCode(const QString &hospitalCode, const QString &patientU
                             const QString &respondentHint, const QString &createdBy,
                             QString *codeOut, QString *err) const
 {
+    if ((!isAdmin() && m_user.role != "doctor") || !canAccessPatient(patientUuid, hospitalCode)) { if (err) *err = "当前身份无权执行此操作。"; return false; }
+    QSqlQuery visit(ads::DbConnection::instance().database());
+    visit.prepare("SELECT 1 FROM t_visit v JOIN t_patient p USING(patient_id) "
+                  "WHERE v.visit_uuid=? AND p.patient_uuid=? AND v.hospital_id=p.hospital_id");
+    visit.addBindValue(visitUuid);
+    visit.addBindValue(patientUuid);
+    if (!visit.exec() || !visit.next() || (scaleCode == "mmse" && respondentHint != "clinician")) {
+        if (err) *err = "随访不属于该患者或量表填写身份不匹配。";
+        return false;
+    }
     QString code;
     for (int attempt = 0; attempt < 20; ++attempt) {
         code = QString::number(QRandomGenerator::global()->bounded(100000, 999999));
@@ -1269,202 +1360,89 @@ bool RoleDb::createFillCode(const QString &hospitalCode, const QString &patientU
 // 答卷读写
 // ---------------------------------------------------------------------------
 
-ads::AssessmentSession RoleDb::makeSession(const FillCode &fc) const
+bool RoleDb::saveTask(const FillCode &fc, ScaleAnswerSheet sheet, const QString &respondent,
+                      const QString &relation, bool submit, QString *err) const
 {
-    ads::AssessmentSession session;
-    session.hospitalId = fc.hospitalCode;
-    session.responseId = responseIdFor(fc);
-    session.patientId = fc.patientUuid;
-    session.scaleCode = fc.scaleCode;
-    session.assessmentDate = QDate::currentDate().toString(QStringLiteral("yyyy-MM-dd"));
-    session.scaleVersion = QStringLiteral("fields.csv");
-    session.submitterId = fc.code;   // 患者/家属以填写码作为操作者标识
-    session.createdAtMs = QDateTime::currentMSecsSinceEpoch();
-    session.updatedAtMs = session.createdAtMs;
-    return session;
-}
-
-QVector<ads::AssessmentResultRow> RoleDb::buildRows(const FillCode &fc,
-                                                    const QHash<QString, QString> &answers) const
-{
-    QVector<ads::AssessmentResultRow> rows;
-    const QVector<DictField> fields = scaleFields(fc.scaleCode);
-    for (const DictField &field : fields) {
-        const QString code = answers.value(field.fieldCode);
-        if (code.isEmpty()) {
-            continue;   // 未采集不生成明细行
-        }
-        ads::AssessmentResultRow row;
-        row.hospitalId = fc.hospitalCode;
-        row.responseId = responseIdFor(fc);
-        row.fieldCode = field.fieldCode;
-        row.occurrenceKey = QStringLiteral("default");
-        row.purpose = field.purpose;
-        row.valueType = field.valueType;
-
-        QString missing;
-        for (const DictOption &option : field.options) {
-            if (option.code == code) {
-                missing = option.missing;
-                break;
-            }
-        }
-        if (missing.isEmpty()) {
-            row.answerState = QStringLiteral("answered");
-            row.valueJson = QStringLiteral("\"%1\"").arg(code);   // choice 的值是 JSON 字符串
-        } else {
-            row.answerState = missing;      // 如 na：非 answered，值留空，用 option_code 表达
-            row.valueJson.clear();
-            row.optionCode = code;
-        }
-        rows.append(row);
-    }
-    return rows;
-}
-
-QHash<QString, QString> RoleDb::draftAnswers(const FillCode &fc) const
-{
-    QHash<QString, QString> answers;
-    ads::SqlAssessmentService service;
-    const QVector<ads::AssessmentResultRow> rows =
-        service.loadDraftResults(fc.hospitalCode, responseIdFor(fc));
-    for (const ads::AssessmentResultRow &row : rows) {
-        if (!row.optionCode.isEmpty()) {
-            answers.insert(row.fieldCode, row.optionCode);
-            continue;
-        }
-        if (row.answerState != QStringLiteral("answered") || row.valueJson.isEmpty()) {
-            continue;
-        }
-        // choice 的值落库为 JSON 字符串（如 "1"），QJsonDocument 只接受对象/数组，
-        // 因此包一层数组再取第一个元素。
-        const QJsonArray wrapped =
-            QJsonDocument::fromJson((QStringLiteral("[") + row.valueJson + QStringLiteral("]")).toUtf8()).array();
-        const QString code = wrapped.isEmpty() ? QString() : wrapped.first().toString();
-        if (!code.isEmpty()) {
-            answers.insert(row.fieldCode, code);
-        }
-    }
-    return answers;
-}
-
-bool RoleDb::writeResponseParty(const FillCode &fc, const QString &respondentType,
-                                const QString &operatorType, const QString &operatorId,
-                                QString *err) const
-{
-    QSqlQuery query(ads::DbConnection::instance().database());
-    query.prepare(QStringLiteral(
-        "INSERT OR REPLACE INTO t_response_party"
-        " (hospital_id, response_id, respondent_type, respondent_relation, operator_type,"
-        "  operator_id, fill_code, recorded_at) VALUES (?,?,?,?,?,?,?,?)"));
-    query.addBindValue(fc.hospitalCode);
-    query.addBindValue(responseIdFor(fc));
-    query.addBindValue(respondentCode(respondentType));
-    query.addBindValue(respondentType.contains(QStringLiteral("家属"))
-                           ? QStringLiteral("子女")
-                           : QString());
-    query.addBindValue(operatorType);
-    query.addBindValue(operatorId.isEmpty() ? fc.code : operatorId);
-    query.addBindValue(fc.code);
-    query.addBindValue(nowTs());
-    if (!query.exec()) {
-        if (err) *err = QStringLiteral("记录答案提供者失败：%1").arg(query.lastError().text());
+    auto fail = [err](const QString &message) {
+        if (err) *err = message;
         return false;
+    };
+    if (!canAccessTask(fc, true)) return fail("任务已失效、已提交或无权填写。");
+    const bool staff = m_patient.uuid.isEmpty();
+    const bool family = respondent == "informant";
+    if (respondent != "patient" && !family && !(staff && respondent == "clinician"))
+        return fail("请选择实际答案提供者。");
+    if (family && relation.trimmed().isEmpty()) return fail("请注明知情者与患者的关系。");
+    if (fc.scaleCode == "mmse" && (!staff || respondent != "clinician"))
+        return fail("MMSE 须由医务人员评定。");
+
+    const QString id = responseIdFor(fc);
+    ads::ScaleStore store;
+    auto session = store.loadSession(fc.hospitalCode, id);
+    if (!session.responseId.isEmpty() && (session.state != "draft" || session.patientId != fc.patientUuid
+                                         || session.scaleCode != fc.scaleCode))
+        return fail("答卷已锁定或患者不匹配。");
+    if (session.responseId.isEmpty()) {
+        session.hospitalId = fc.hospitalCode;
+        session.responseId = id;
+        session.patientId = fc.patientUuid;
+        session.scaleCode = fc.scaleCode;
+        session.assessmentDate = QDate::currentDate().toString(Qt::ISODate);
+        session.scaleVersion = "v1.0.0";
+        session.createdAtMs = QDateTime::currentMSecsSinceEpoch();
     }
-    return true;
-}
-
-bool RoleDb::saveDraft(const FillCode &fc, const QString &respondentType,
-                       const QString &operatorId, const QHash<QString, QString> &answers,
-                       QString *err) const
-{
-    ads::SqlAssessmentService service;
-    ads::AssessmentSession session = makeSession(fc);
-    session.state = QStringLiteral("draft");
-    session.submitterId = operatorId.isEmpty() ? fc.code : operatorId;
-    const QVector<ads::AssessmentResultRow> rows = buildRows(fc, answers);
-
-    QString reason;
-    if (!service.saveDraft(session, rows, &reason)) {
-        if (err) *err = reason;
-        return false;
+    session.state = submit ? "submitted" : "draft";
+    session.updatedAtMs = QDateTime::currentMSecsSinceEpoch();
+    const QString actor = staff ? "doctor" : family ? "family" : "patient";
+    session.submitterId = staff ? m_user.account : fc.patientUuid;
+    session.evaluatorId = respondent == "clinician" ? m_user.account : QString();
+    session.notes = QJsonDocument(QJsonObject{{"visit", fc.visitUuid}}).toJson(QJsonDocument::Compact);
+    if (fc.scaleCode == "mmse") {
+        sheet.clearAnswerAt(sheet.indexOf("total"));
+        ads::neuropsych::recalculateDerived(fc.scaleCode, &sheet, nullptr);
     }
-    writeResponseParty(fc, respondentType, respondentCode(respondentType), operatorId, err);
-    writeAudit(respondentCode(respondentType), operatorId.isEmpty() ? fc.code : operatorId,
-               fc.hospitalCode, QStringLiteral("save_draft"), QStringLiteral("response"),
-               responseIdFor(fc),
-               QStringLiteral("草稿 %1 项，量表 %2").arg(rows.size()).arg(fc.scaleCode));
-    return true;
-}
-
-bool RoleDb::submit(const FillCode &fc, const QString &respondentType,
-                    const QString &operatorId, const QHash<QString, QString> &answers,
-                    QString *err) const
-{
-    ads::SqlAssessmentService service;
-    ads::AssessmentSession session = makeSession(fc);
-    session.state = QStringLiteral("submitted");
-    session.submitterId = operatorId.isEmpty() ? fc.code : operatorId;
-    const QVector<ads::AssessmentResultRow> rows = buildRows(fc, answers);
-    if (rows.isEmpty()) {
-        if (err) *err = QStringLiteral("还没有选择任何题目，无法提交。");
-        return false;
+    bool core = false;
+    for (int i = 0; i < sheet.count(); ++i) {
+        const auto &spec = sheet.specAt(i);
+        const auto *field = m_dictionary.field(fc.scaleCode, spec.fieldCode);
+        if (!field || spec.scaleCode != fc.scaleCode || spec.purpose != field->purpose
+            || spec.valueType != field->valueType) return fail("量表字段不匹配。");
+        if (!sheet.isCollected(i)) continue;
+        if (!staff && field->purpose != "response") return fail("评定字段仅由医务人员填写。");
+        const auto check = validateAnswer(*field, sheet.answerAt(i));
+        if (!check.ok) return fail(field->label + "：" + check.message);
+        core |= field->core;
     }
-
-    QString reason;
-    const ads::AssessmentResponse existing =
-        service.getResponse(fc.hospitalCode, responseIdFor(fc));
-    ads::AssessmentStatus status;
-    if (existing.responseId.isEmpty()) {
-        status = service.submitResponse(session, rows, 1, &reason);
-    } else {
-        session.revision = existing.revision;
-        status = service.correctResponse(session, rows, existing.revision, &reason);
-    }
-    if (status != ads::AssessmentStatus::Ok) {
-        if (err) *err = QStringLiteral("提交失败（状态 %1）：%2")
-                            .arg(static_cast<int>(status)).arg(reason);
-        return false;
-    }
-
-    writeResponseParty(fc, respondentType, respondentCode(respondentType), operatorId, err);
-
-    QSqlQuery mark(ads::DbConnection::instance().database());
-    mark.prepare(QStringLiteral("UPDATE t_fill_code SET used_count = used_count + 1 WHERE code = ?"));
-    mark.addBindValue(fc.code);
-    mark.exec();
-
-    writeAudit(respondentCode(respondentType), operatorId.isEmpty() ? fc.code : operatorId,
-               fc.hospitalCode, QStringLiteral("submit"), QStringLiteral("response"),
-               responseIdFor(fc),
-               QStringLiteral("答案提供者 %1，%2 项，量表 %3")
-                   .arg(respondentType).arg(rows.size()).arg(fc.scaleCode));
-    return true;
-}
-
-// ---------------------------------------------------------------------------
-// 答卷明细（医生查看）
-// ---------------------------------------------------------------------------
-
-QString RoleDb::optionLabel(const QString &scaleCode, const QString &fieldCode,
-                            const QString &optionCode) const
-{
-    for (const DictField &field : m_fields) {
-        if (field.scaleCode != scaleCode || field.fieldCode != fieldCode) {
-            continue;
+    if (submit && !core) return fail("请至少完成一项标有「核心」的题目。");
+    QVector<ads::ScaleResultRecord> rows;
+    for (const auto &r : sheet.resultRows({fc.hospitalCode, id, fc.patientUuid, fc.scaleCode,
+                                           session.assessmentDate, 1}))
+        rows.append(ads::ScaleResultRecord{r.hospitalId,r.responseId,r.fieldCode,r.occurrenceKey,
+                                            r.purpose,r.valueType,r.valueJson,r.answerState,r.optionCode});
+    auto metadata = [&] {
+        QSqlQuery q(ads::DbConnection::instance().database());
+        q.prepare("INSERT OR REPLACE INTO t_response_party "
+                  "(hospital_id,response_id,respondent_type,respondent_relation,operator_type,operator_id,fill_code,recorded_at) "
+                  "VALUES (?,?,?,?,?,?,?,?)");
+        for (const auto &v : {fc.hospitalCode, id, respondent, family ? relation.trimmed() : QString(),
+                              actor, session.submitterId, fc.code, nowTs()}) q.addBindValue(v);
+        if (!q.exec()) return fail("记录答案来源失败：" + q.lastError().text());
+        if (submit) {
+            q.prepare("UPDATE t_fill_code SET used_count=used_count+1 WHERE code=? AND status='active'");
+            q.addBindValue(fc.code);
+            if (!q.exec() || q.numRowsAffected() != 1) return fail("更新任务失败。");
         }
-        for (const DictOption &option : field.options) {
-            if (option.code == optionCode) {
-                return option.label;
-            }
-        }
-        break;
-    }
-    return optionCode;
+        return writeAudit(actor, session.submitterId, fc.hospitalCode, submit ? "submit" : "save_draft",
+                          "response", id, respondentText(respondent) + " · " + fc.scaleTitle)
+               || fail("写入操作记录失败。");
+    };
+    if (!submit) return store.saveDraft(session, rows, err, metadata);
+    return store.submitResponse(session, rows, 1, err, metadata) == ads::ScaleStore::SubmitStatus::Ok;
 }
 
 bool RoleDb::responseDetail(const FillCode &fc, ResponseDetail *out, QString *err) const
 {
+    if (!canAccessTask(fc)) { if (err) *err = "当前身份无权执行此操作。"; return false; }
     if (!out) {
         return false;
     }
@@ -1489,40 +1467,34 @@ bool RoleDb::responseDetail(const FillCode &fc, ResponseDetail *out, QString *er
             ? service.listResults(fc.hospitalCode, responseId)
             : service.loadDraftResults(fc.hospitalCode, responseId);
 
-    QHash<QString, QString> answerCodes;
-    QHash<QString, QString> answerStates;
-    for (const ads::AssessmentResultRow &row : rows) {
-        QString code = row.optionCode;
-        if (code.isEmpty() && row.answerState == QStringLiteral("answered")
-            && !row.valueJson.isEmpty()) {
-            const QJsonArray wrapped = QJsonDocument::fromJson(
-                (QStringLiteral("[") + row.valueJson + QStringLiteral("]")).toUtf8()).array();
-            code = wrapped.isEmpty() ? QString() : wrapped.first().toString();
-        }
-        if (!code.isEmpty()) {
-            answerCodes.insert(row.fieldCode, code);
-        }
-        answerStates.insert(row.fieldCode, row.answerState);
-    }
-
-    // 按字典顺序逐题展示，未作答的也列出来（标注"未作答"）。
-    const QVector<DictField> fields = scaleFields(fc.scaleCode);
-    detail.total = fields.size();
-    for (const DictField &field : fields) {
-        AnswerItem item;
-        item.fieldCode = field.fieldCode;
-        item.label = field.label;
-        const QString code = answerCodes.value(field.fieldCode);
-        if (code.isEmpty()) {
-            item.answerText = QStringLiteral("未作答");
-            item.answerState = QStringLiteral("blank");
-        } else {
-            item.answerText = optionLabel(fc.scaleCode, field.fieldCode, code);
-            item.answerState = answerStates.value(field.fieldCode, QStringLiteral("answered"));
+    detail.evaluatorId = session.evaluatorId;
+    const auto fields = m_dictionary.fieldsOf(fc.scaleCode);
+    for (const auto &field : fields) {
+        AnswerItem item{field.fieldCode, field.label, "未作答", "blank"};
+        for (const auto &r : rows) {
+            if (r.fieldCode != field.fieldCode) continue;
             ++detail.answered;
+            item.answerState = r.answerState;
+            if (r.answerState != "answered") {
+                AnswerState state;
+                item.answerText = !r.optionCode.isEmpty() ? field.meaningOfOption(r.optionCode)
+                    : parseAnswerState(r.answerState, &state) ? answerStateLabel(state) : r.answerState;
+            } else {
+                auto array = QJsonDocument::fromJson(("[" + r.valueJson + "]").toUtf8()).array();
+                if (!array.isEmpty() && array.first().isArray()) array = array.first().toArray();
+                QStringList values;
+                for (auto v : array) {
+                    const QString value = v.toVariant().toString();
+                    values << (field.option(value) ? field.meaningOfOption(value) : value);
+                }
+                item.answerText = values.join("、");
+                if (!field.unit.isEmpty()) item.answerText += " " + field.unit;
+            }
+            break;
         }
-        detail.items.append(item);
+        if (field.purpose == "response" || item.answerState != "blank") detail.items.append(item);
     }
+    detail.total = detail.items.size();
 
     QSqlQuery party(ads::DbConnection::instance().database());
     party.prepare(QStringLiteral(
@@ -1553,21 +1525,28 @@ bool RoleDb::responseDetail(const FillCode &fc, ResponseDetail *out, QString *er
 
 bool RoleDb::createExternalSample(const QString &path, QString *err) const
 {
-    QFile::remove(path);
+    if (!isAdmin() || path.isEmpty() || QFileInfo::exists(path)) {
+        if (err) *err = "无法创建独立演练库，已有文件不会被覆盖。";
+        return false;
+    }
+    QTemporaryFile sample(path + ".XXXXXX");
+    if (!sample.open()) {
+        if (err) *err = sample.errorString();
+        return false;
+    }
+    sample.close();
     const QString connectionName = QStringLiteral("ext_sample");
+    auto cleanup = qScopeGuard([&] { QSqlDatabase::removeDatabase(connectionName); });
     QSqlDatabase ext = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), connectionName);
-    ext.setDatabaseName(path);
+    ext.setDatabaseName(sample.fileName());
     if (!ext.open()) {
         if (err) *err = QStringLiteral("创建外院样例库失败：%1").arg(ext.lastError().text());
-        QSqlDatabase::removeDatabase(connectionName);
         return false;
     }
 
     QFile schemaFile(QStringLiteral(":/db/schema.sql"));
     if (!schemaFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
         if (err) *err = QStringLiteral("读取建库脚本失败。");
-        ext.close();
-        QSqlDatabase::removeDatabase(connectionName);
         return false;
     }
     const QString script = QString::fromUtf8(schemaFile.readAll());
@@ -1576,8 +1555,6 @@ bool RoleDb::createExternalSample(const QString &path, QString *err) const
         QSqlQuery query(ext);
         if (!query.exec(statement)) {
             if (err) *err = QStringLiteral("外院库建表失败：%1").arg(query.lastError().text());
-            ext.close();
-            QSqlDatabase::removeDatabase(connectionName);
             return false;
         }
     }
@@ -1601,8 +1578,6 @@ bool RoleDb::createExternalSample(const QString &path, QString *err) const
     hospital.addBindValue(ts);
     if (!hospital.exec()) {
         if (err) *err = QStringLiteral("外院医院写入失败：%1").arg(hospital.lastError().text());
-        ext.close();
-        QSqlDatabase::removeDatabase(connectionName);
         return false;
     }
     const int extHospitalId = hospital.lastInsertId().toInt();
@@ -1620,7 +1595,10 @@ bool RoleDb::createExternalSample(const QString &path, QString *err) const
     newPatient.addBindValue(QStringLiteral("1953-05-20"));
     newPatient.addBindValue(ts);
     newPatient.addBindValue(ts);
-    newPatient.exec();
+    if (!newPatient.exec()) {
+        if (err) *err = "演练库患者写入失败：" + newPatient.lastError().text();
+        return false;
+    }
     const int extPatientId = newPatient.lastInsertId().toInt();
 
     QSqlQuery newVisit(ext);
@@ -1634,12 +1612,15 @@ bool RoleDb::createExternalSample(const QString &path, QString *err) const
     newVisit.addBindValue(QStringLiteral("2026-12-20"));
     newVisit.addBindValue(ts);
     newVisit.addBindValue(ts);
-    newVisit.exec();
+    if (!newVisit.exec()) {
+        if (err) *err = "演练库随访写入失败：" + newVisit.lastError().text();
+        return false;
+    }
 
     // 冲突患者：与本地同 UUID，但外院改过（row_version=2，姓名不同）
     QSqlQuery localPatient(ads::DbConnection::instance().database());
     localPatient.exec(QStringLiteral(
-        "SELECT patient_uuid FROM t_patient WHERE name = '张建国' LIMIT 1"));
+        "SELECT patient_uuid FROM t_patient WHERE patient_no='DEMO-P-001' AND name='示例患者甲' AND is_deleted=0 LIMIT 1"));
     if (localPatient.next()) {
         QSqlQuery conflict(ext);
         conflict.prepare(QStringLiteral(
@@ -1649,21 +1630,29 @@ bool RoleDb::createExternalSample(const QString &path, QString *err) const
         conflict.addBindValue(localPatient.value(0).toString());
         conflict.addBindValue(extHospitalId);
         conflict.addBindValue(QStringLiteral("WX-9001"));
-        conflict.addBindValue(QStringLiteral("张建国（外院修改）"));
+        conflict.addBindValue(QStringLiteral("示例患者甲（外院修改）"));
         conflict.addBindValue(1);
         conflict.addBindValue(QStringLiteral("1954-03-12"));
         conflict.addBindValue(ts);
         conflict.addBindValue(ts);
-        conflict.exec();
+        if (!conflict.exec()) {
+            if (err) *err = "演练库冲突记录写入失败：" + conflict.lastError().text();
+            return false;
+        }
     }
 
     ext.close();
-    QSqlDatabase::removeDatabase(connectionName);
+    if (!sample.rename(path)) {
+        if (err) *err = "演练库未保存，请选择一个新文件。";
+        return false;
+    }
+    sample.setAutoRemove(false);
     return true;
 }
 
 bool RoleDb::mergeFrom(const QString &externalPath, QString *report, QString *err) const
 {
+    if (!isAdmin()) { if (err) *err = "当前身份无权执行此操作。"; return false; }
     QSqlDatabase db = ads::DbConnection::instance().database();
     QSqlQuery attach(db);
     attach.prepare(QStringLiteral("ATTACH DATABASE ? AS ext"));
@@ -1827,7 +1816,7 @@ bool RoleDb::mergeFrom(const QString &externalPath, QString *report, QString *er
     }
     if (report) *report = lines.join(QLatin1Char('\n'));
 
-    writeAudit(QStringLiteral("doctor"), QStringLiteral("merge"), QString(),
+    writeAudit("admin", m_user.account, m_user.hospitalCode,
                QStringLiteral("merge"), QStringLiteral("database"), externalPath,
                QStringLiteral("新增 %1，跳过 %2，冲突 %3").arg(inserted).arg(skipped).arg(conflicts.size()));
     return true;

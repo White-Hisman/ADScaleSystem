@@ -92,13 +92,7 @@ signals:
     void pageRequested(int index);
 
 private:
-    void updateTitles();
-    QVBoxLayout *m_list = nullptr;
-    QVector<QPushButton *> m_buttons;
-    QStringList m_titles;
-    QVector<int> m_filled;
-    QVector<int> m_totals;
-    QVector<bool> m_errors;
+    QComboBox *m_pages = nullptr;
     int m_current = 0;
 };
 

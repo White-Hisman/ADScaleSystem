@@ -1,3 +1,4 @@
+#include <functional>
 #ifndef ADS_SCALESTORE_H
 #define ADS_SCALESTORE_H
 
@@ -44,9 +45,11 @@ public:
     // ---- 草稿（本地扩展层，不写统一表）--------------------------------------
 
     // 保存草稿：upsert 会话记录，并用本次答案整体替换旧草稿明细。
+    // 可选的同事务写入，用于任务身份、计数和审计。失败时整笔回滚。
+    using BeforeCommit = std::function<bool()>;
     bool saveDraft(const ScaleSessionRecord &session,
                    const QVector<ScaleResultRecord> &results,
-                   QString *err = nullptr);
+                   QString *err = nullptr, const BeforeCommit &beforeCommit = {});
 
     // 读取本地会话记录；不存在返回空结构。
     ScaleSessionRecord loadSession(const QString &hospitalId,
@@ -78,7 +81,7 @@ public:
     SubmitStatus submitResponse(const ScaleSessionRecord &session,
                                 const QVector<ScaleResultRecord> &results,
                                 int expectedRevision,
-                                QString *err = nullptr);
+                                QString *err = nullptr, const BeforeCommit &beforeCommit = {});
 
     /**
      * @brief 更正一份已生效答卷（revision 递增、删旧明细重写）

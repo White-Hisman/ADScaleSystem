@@ -1,3 +1,5 @@
+#include "ui/forms/FormOption.h"
+#include "OptionGrid.h"
 #include "FieldEditors.h"
 
 #include "FormWidgets.h"
@@ -62,10 +64,8 @@ QString optionText(const FieldOption &option)
 {
     if (option.meaning.isEmpty())
         return option.code;
-    if (option.isMissing())
-        return QStringLiteral("%1 · %2（%3）").arg(option.code, option.meaning, option.missingState);
 
-    return QStringLiteral("%1 · %2").arg(option.code, option.meaning);
+    return option.meaning;
 }
 
 }
@@ -128,13 +128,10 @@ ChoiceEditor::ChoiceEditor(const FieldSpec &spec, QWidget *parent)
         return;
     }
 
-    auto *layout = new QHBoxLayout(this);
-    layout->setContentsMargins(0, 0, 0, 0);
-    layout->setSpacing(18);
-
+    auto *layout = new OptionGrid(this, spec.options.size());
     auto *group = new QButtonGroup(this);
     for (const FieldOption &option : spec.options) {
-        auto *radio = new QRadioButton(optionText(option), this);
+        auto *radio = new FormOption<QRadioButton>(optionText(option), this);
         radio->setCursor(Qt::PointingHandCursor);
         group->addButton(radio);
         connect(radio, &QRadioButton::toggled, this, [this](bool checked) {
@@ -145,8 +142,6 @@ ChoiceEditor::ChoiceEditor(const FieldSpec &spec, QWidget *parent)
         m_radios.append(radio);
         m_radioCodes.append(option.code);
     }
-
-    layout->addStretch(1);
 }
 
 QString ChoiceEditor::codeAt(int index) const
@@ -246,7 +241,7 @@ ChoicesEditor::ChoicesEditor(const FieldSpec &spec, QWidget *parent)
     int row = 0;
     int column = 0;
     for (const FieldOption &option : spec.options) {
-        auto *box = new QCheckBox(optionText(option), this);
+        auto *box = new FormOption<QCheckBox>(optionText(option), this);
         box->setCursor(Qt::PointingHandCursor);
         connect(box, &QCheckBox::toggled, this, [this, code = option.code](bool checked) {
             if (checked)
@@ -267,7 +262,7 @@ ChoicesEditor::ChoicesEditor(const FieldSpec &spec, QWidget *parent)
     layout->addLayout(grid);
 
     if (spec.allowEmpty) {
-        m_emptyMark = new QCheckBox(QStringLiteral("明确为空（写入空数组 []）"), this);
+        m_emptyMark = new FormOption<QCheckBox>(QStringLiteral("明确为空"), this);
         m_emptyMark->setCursor(Qt::PointingHandCursor);
         connect(m_emptyMark, &QCheckBox::toggled, this, [this](bool checked) {
             if (!checked)
@@ -427,6 +422,23 @@ NumberEditor::NumberEditor(const FieldSpec &spec, QWidget *parent)
     m_spin->setKeyboardTracking(false);
     connect(m_spin, &QDoubleSpinBox::valueChanged, this, [this](double) { notifyEdited(); });
 
+    if (spec.scaleCode == "mmse" && spec.fieldCode.startsWith("score_")) {
+        m_spin->hide();
+        auto *group = new QButtonGroup(this);
+        for (int score : {1, 0}) {
+            auto *button = new FormOption<QRadioButton>(score ? "正确  ·  1 分" : "错误  ·  0 分", this);
+            group->addButton(button, score);
+            layout->addWidget(button);
+            connect(button, &QRadioButton::clicked, this, [this, score] { setNumericValue(score); });
+        }
+        connect(m_spin, &QDoubleSpinBox::valueChanged, this, [group](double value) {
+            group->setExclusive(false);
+            for (auto *button : group->buttons()) button->setChecked(group->id(button) == value);
+            group->setExclusive(true);
+        });
+        layout->addStretch();
+        return;
+    }
     layout->addWidget(m_spin);
 
     if (spec.hasMinimum || spec.hasMaximum) {
@@ -632,7 +644,7 @@ TimeEditor::TimeEditor(const FieldSpec &spec, QWidget *parent)
     m_line->setPlaceholderText(QStringLiteral("HH:mm:ss，如 09:30:00"));
     m_line->setValidator(new QRegularExpressionValidator(
         QRegularExpression(QStringLiteral("^([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d$")), this));
-    m_line->setMaximumWidth(180);
+    m_line->setFixedWidth(212);
     connect(m_line, &QLineEdit::textChanged, this, [this](const QString &) { notifyEdited(); });
 
     layout->addWidget(m_line);
@@ -689,11 +701,13 @@ DurationEditor::DurationEditor(const FieldSpec &spec, QWidget *parent)
 
     m_spin = new QSpinBox(this);
     m_spin->setObjectName(QStringLiteral("durationSpin"));
-    m_spin->setRange(0, 2147483647);
+    m_spin->setRange(-1, 2147483647);
+    m_spin->setSpecialValueText("未填");
+    m_spin->setValue(-1);
     m_spin->setSuffix(QStringLiteral(" 秒"));
     m_spin->setMinimumWidth(120);
     connect(m_spin, &QSpinBox::valueChanged, this, [this](int value) {
-        m_touched = true;
+        m_touched = value >= 0;
         if (m_stopwatch)
             m_stopwatch->setElapsedSeconds(value);
         notifyEdited();
@@ -713,15 +727,45 @@ DurationEditor::DurationEditor(const FieldSpec &spec, QWidget *parent)
         notifyEdited();
     });
 
-    layout->addWidget(m_stopwatch, 1);
-    layout->addWidget(m_spin);
+    if (spec.scaleCode == "psqi" && spec.fieldCode == "q4") {
+        // 睡眠时长按小时、分钟录入；公共字典的 duration 仍以整数秒存储。
+        m_stopwatch->hide();
+        m_spin->hide();
+        auto *hours = m_sleepHours = new QSpinBox(this);
+        auto *minutes = m_sleepMinutes = new QSpinBox(this);
+        hours->setRange(-1, 24);
+        hours->setSpecialValueText("未填");
+        hours->setValue(-1);
+        hours->setSuffix(" 小时");
+        minutes->setRange(0, 59);
+        minutes->setSuffix(" 分钟");
+        layout->addWidget(hours);
+        layout->addWidget(minutes);
+        layout->addStretch();
+        auto update = [=, this] {
+            if (hours->value() == -1 && minutes->value()) hours->setValue(0);
+            minutes->setMaximum(hours->value() == 24 ? 0 : 59);
+            m_spin->setValue(hours->value() < 0 ? -1 : hours->value()*3600 + minutes->value()*60);
+        };
+        connect(hours, &QSpinBox::valueChanged, this, update);
+        connect(minutes, &QSpinBox::valueChanged, this, update);
+    } else {
+        layout->addWidget(m_stopwatch, 1);
+        layout->addWidget(m_spin);
+    }
 }
 
 void DurationEditor::setSeconds(int seconds)
 {
-    m_touched = seconds > 0;
+    m_touched = seconds >= 0;
     const QSignalBlocker blocker(m_spin);
-    m_spin->setValue(qMax(0, seconds));
+    m_spin->setValue(qMax(-1, seconds));
+    if (m_sleepHours) {
+        const QSignalBlocker h(m_sleepHours), m(m_sleepMinutes);
+        m_sleepHours->setValue(seconds < 0 ? -1 : seconds / 3600);
+        m_sleepMinutes->setMaximum(m_sleepHours->value() == 24 ? 0 : 59);
+        m_sleepMinutes->setValue(qMax(0, seconds) / 60 % 60);
+    }
     if (m_stopwatch)
         m_stopwatch->setElapsedSeconds(qMax(0, seconds));
 }
@@ -763,11 +807,11 @@ void DurationEditor::setAnswer(const FieldAnswer &answer)
 
 void DurationEditor::clearAnswer()
 {
-    m_touched = false;
-    const QSignalBlocker blocker(m_spin);
-    m_spin->setValue(0);
-    if (m_stopwatch)
+    setSeconds(-1);
+    if (m_stopwatch) {
+        const QSignalBlocker silent(m_stopwatch);
         m_stopwatch->reset();
+    }
 }
 
 void DurationEditor::setLocked(bool locked)
@@ -821,7 +865,7 @@ TextsEditor::TextsEditor(const FieldSpec &spec, QWidget *parent)
     layout->addWidget(m_list);
 
     if (spec.allowEmpty) {
-        m_emptyMark = new QCheckBox(QStringLiteral("已施测但未说出任何词（写入空数组 []）"), this);
+        m_emptyMark = new FormOption<QCheckBox>(QStringLiteral("已施测但未说出任何词"), this);
         m_emptyMark->setCursor(Qt::PointingHandCursor);
         connect(m_emptyMark, &QCheckBox::toggled, this, [this](bool checked) {
             if (checked) {
@@ -978,7 +1022,8 @@ IFieldEditor *createFieldEditor(const FieldSpec &spec, QWidget *parent)
     return new TextEditor(spec, parent);
 }
 
-FieldRow::FieldRow(const FieldSpec &spec, IFieldEditor *editor, QWidget *parent)
+FieldRow::FieldRow(const FieldSpec &spec, IFieldEditor *editor, QWidget *parent,
+                   const QString &groupPrefix)
     : QFrame(parent)
     , m_spec(spec)
     , m_editor(editor)
@@ -995,20 +1040,57 @@ FieldRow::FieldRow(const FieldSpec &spec, IFieldEditor *editor, QWidget *parent)
 
     m_sequence = new QLabel(this);
     m_sequence->setObjectName(QStringLiteral("fieldSeq"));
-    m_sequence->setAlignment(Qt::AlignRight | Qt::AlignTop);
-    m_sequence->setFixedWidth(38);
+    m_sequence->setAlignment(Qt::AlignCenter);
     m_sequence->setText(spec.sourceNo.isEmpty() ? QStringLiteral("—") : spec.sourceNo);
 
-    auto *caption = new QLabel(spec.label, this);
+    QString question = spec.label;
+    if (!groupPrefix.isEmpty() && question.startsWith(groupPrefix))
+        question.remove(0, groupPrefix.size());
+    // 基线表 H2（第 14–15 页）。说明只供评定者参考，不改变字典或计分。
+    if (spec.scaleCode == "mmse") {
+        const int n = spec.fieldCode.mid(6).toInt();
+        m_sequence->setText(n > 0 ? QString::number(n) : QString());
+        const QStringList prompts = {"现在是哪一年？", "现在是什么季节？", "现在是几月份？", "今天是几号？",
+            "今天是星期几？", "我们现在在哪个城市？", "我们现在在哪个城区？",
+            "我们现在在哪条街道？（单位附近的街道也算正确）", "我们现在在第几层楼？", "我们现在在什么地方？"};
+        if (n >= 1 && n <= 10) question = prompts[n - 1];
+        if (n >= 11 && n <= 13) question += "\n请受试者复述并记住三个词，按第一遍复述评分。";
+        if (n >= 14 && n <= 18) question += "\n从 100 开始每次减 7。按上次回答继续计算，每一步单独评分。";
+        if (n >= 19 && n <= 21) question += "\n请受试者回忆刚才的三个词，不提示词名。";
+        if (n == 25) question += "「请闭上您的眼睛」\n念对并完成闭眼动作才给分。";
+        if (n >= 26 && n <= 28) question = "执行指令 · 第 " + QString::number(n - 25) + " 步  " + question
+            + "\n一次说完指令：用右手拿纸，双手对折，放在左腿上。";
+        if (n == 29) question += "\n须独立写出有意义的完整句子，语法和标点不作要求。";
+        if (n == 30) question += "\n核对十个角、两个五边形交叉及四边形交叠区，忽略线条不平滑。";
+        if (spec.fieldCode == "total") question = "总分 · 完成全部 30 项有效评分后自动汇总";
+    }
+    auto *caption = new QLabel(question, this);
+    if (!groupPrefix.isEmpty())
+        caption->setAccessibleName(spec.label);
     caption->setObjectName(QStringLiteral("fieldCaption"));
     caption->setWordWrap(true);
 
-    auto *typeBadge = new QLabel(spec.typeBadge(), this);
+    auto *typeBadge = new QLabel(spec.scaleCode == "mmse" ? QString("评分") : spec.typeBadge(), this);
     typeBadge->setObjectName(QStringLiteral("typeBadge"));
     typeBadge->setAlignment(Qt::AlignCenter);
 
-    top->addWidget(m_sequence);
-    top->addWidget(caption, 1);
+    auto *heading = new QHBoxLayout;
+    heading->setContentsMargins(0, 0, 0, 0);
+    heading->setSpacing(10);
+    // 一、两位题号共用固定列宽，较长的原表编号按内容撑开。
+    if (m_sequence->text().isEmpty()) {
+        m_sequence->hide();
+    } else {
+        m_sequence->setFixedHeight(26);
+        if (m_sequence->text().size() <= 2)
+            m_sequence->setFixedWidth(26);
+        else
+            m_sequence->setMinimumWidth(26);
+        m_sequence->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
+        heading->addWidget(m_sequence, 0, Qt::AlignVCenter);
+    }
+    heading->addWidget(caption, 1);
+    top->addLayout(heading, 1);
     top->addWidget(typeBadge, 0, Qt::AlignTop);
 
     if (spec.core) {
@@ -1019,20 +1101,13 @@ FieldRow::FieldRow(const FieldSpec &spec, IFieldEditor *editor, QWidget *parent)
         top->addWidget(coreBadge, 0, Qt::AlignTop);
     }
 
-    auto *codeLabel = new QLabel(spec.fieldCode, this);
-    codeLabel->setObjectName(QStringLiteral("fieldCode"));
-    codeLabel->setToolTip(QStringLiteral("公共字段编码 %1 · purpose=%2 · value_type=%3")
-                              .arg(spec.fieldCode, spec.purpose, spec.valueType));
-    top->addWidget(codeLabel, 0, Qt::AlignTop);
-
     m_state = new QComboBox(this);
     m_state->setObjectName(QStringLiteral("stateCombo"));
     m_state->addItem(QStringLiteral("状态：作答"), QStringLiteral("answered"));
     for (AnswerState state : explicitMissingStates())
         m_state->addItem(QStringLiteral("状态：%1").arg(answerStateLabel(state)), answerStateCode(state));
-    m_state->setFixedWidth(148);
-    m_state->setToolTip(QStringLiteral("默认按控件内容判断：有值即 answered，空即未采集。"
-                                      "选缺失原因后控件锁定，写 value=NULL 与对应 answer_state。"));
+    m_state->setSizeAdjustPolicy(QComboBox::AdjustToContents);
+    m_state->setToolTip("如无法作答，请选择具体原因。");
     connect(m_state, &QComboBox::currentIndexChanged, this, [this](int) { onStateChanged(); });
 
     top->addWidget(m_state, 0, Qt::AlignTop);
@@ -1081,6 +1156,9 @@ FieldAnswer FieldRow::answer()
 FieldAnswer FieldRow::snapshot()
 {
     if (m_state->currentIndex() > 0) {
+        const auto choice = m_editor->answer();
+        if (!choice.optionCode.isEmpty() && choice.state == explicitMissingStates().at(m_state->currentIndex()-1))
+            return choice;
         FieldAnswer missing;
         missing.fieldCode = m_spec.fieldCode;
         missing.collected = true;
@@ -1129,6 +1207,11 @@ void FieldRow::clearAnswer()
 void FieldRow::onStateChanged()
 {
     const bool missing = m_state->currentIndex() > 0;
+    if (m_stateFromOption) {
+        m_stateFromOption = false;
+        const QSignalBlocker blocker(m_editor);
+        m_editor->clearAnswer();
+    }
     m_editor->setLocked(missing);
     clearError();
     emit answerEdited();

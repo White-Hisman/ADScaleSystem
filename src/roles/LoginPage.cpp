@@ -1,3 +1,9 @@
+#include <QFutureWatcher>
+#include <QtConcurrent/QtConcurrentRun>
+#include <QStylePainter>
+#include <QStyleOptionButton>
+#include <QVariantAnimation>
+#include <QTimer>
 #include "LoginPage.h"
 #include "ShellUtil.h"
 
@@ -10,6 +16,54 @@
 #include <QPushButton>
 #include <QTabWidget>
 #include <QVBoxLayout>
+
+namespace {
+// 仅缩放绘制内容，不挤动周围布局。验证与回弹同时进行。
+class LoginButton final : public QPushButton
+{
+public:
+    LoginButton(const QString &text, QWidget *parent) : QPushButton(text, parent)
+    {
+        setMinimumHeight(44);
+        motion.setDuration(220);
+        motion.setKeyValueAt(0, 1.0);
+        motion.setKeyValueAt(0.23, 0.972);
+        motion.setKeyValueAt(0.48, 0.972);
+        motion.setKeyValueAt(1, 1.0);
+        connect(&motion, &QVariantAnimation::valueChanged, this, [this] { update(); });
+        connect(this, &QPushButton::clicked, this, [this] {
+            motion.stop();
+            motion.start();
+        });
+    }
+protected:
+    void paintEvent(QPaintEvent *) override
+    {
+        QStylePainter painter(this);
+        QStyleOptionButton opt;
+        initStyleOption(&opt);
+        if (motion.state() == QAbstractAnimation::Running) {
+            const auto factor = motion.currentValue().toDouble();
+            painter.translate(rect().center());
+            painter.scale(factor, factor);
+            painter.translate(-rect().center());
+            if (motion.currentTime() < 106) opt.state |= QStyle::State_Sunken;
+        }
+        painter.drawControl(QStyle::CE_PushButton, opt);
+    }
+private:
+    QVariantAnimation motion;
+};
+}
+
+void LoginPage::refreshHospitals()
+{
+    const auto selected = m_hospitalBox->currentData();
+    m_hospitalBox->clear();
+    for (const auto &h : m_db->hospitals()) m_hospitalBox->addItem(h.second, h.first);
+    m_hospitalBox->setCurrentIndex(qMax(0, m_hospitalBox->findData(selected)));
+    m_idCardEdit->clear();
+}
 
 LoginPage::LoginPage(RoleDb *db, QWidget *parent)
     : QWidget(parent)
@@ -102,15 +156,15 @@ QWidget *LoginPage::buildDoctorTab()
     m_doctorError->setVisible(false);
     layout->addWidget(m_doctorError);
 
-    auto *loginButton = new QPushButton(QStringLiteral("登录医生工作站"), tab);
+    auto *loginButton = new LoginButton(QStringLiteral("登录医生工作站"), tab);
     loginButton->setObjectName(QStringLiteral("primary"));
     loginButton->setAutoDefault(false);
     connect(loginButton, &QPushButton::clicked, this, &LoginPage::tryDoctorLogin);
-    connect(m_passwordEdit, &QLineEdit::returnPressed, this, &LoginPage::tryDoctorLogin);
+    connect(m_passwordEdit, &QLineEdit::returnPressed, loginButton, &QPushButton::click);
     layout->addWidget(loginButton);
 
     auto *hint = new QLabel(
-        QStringLiteral("密码只存 PBKDF2-HMAC-SHA256 派生值（12 万次迭代 + 随机盐），登录成功后写入审计日志。"),
+        QStringLiteral("请选择所属医院。管理员登录后可进入系统管理端。"),
         tab);
     hint->setObjectName(QStringLiteral("muted"));
     hint->setWordWrap(true);
@@ -148,16 +202,16 @@ QWidget *LoginPage::buildPatientTab()
     m_patientError->setVisible(false);
     layout->addWidget(m_patientError);
 
-    auto *enterButton = new QPushButton(QStringLiteral("进入填表"), tab);
+    auto *enterButton = new LoginButton(QStringLiteral("进入填表"), tab);
     enterButton->setObjectName(QStringLiteral("primary"));
     enterButton->setAutoDefault(false);
     connect(enterButton, &QPushButton::clicked, this, &LoginPage::tryPatientLogin);
-    connect(m_idCardEdit, &QLineEdit::returnPressed, this, &LoginPage::tryPatientLogin);
+    connect(m_idCardEdit, &QLineEdit::returnPressed, enterButton, &QPushButton::click);
     layout->addWidget(enterButton);
 
     auto *note = new QLabel(
         QStringLiteral("进入后先看到本次随访需要填写的量表；每份量表开始前会询问由谁填写"
-                       "（患者本人 / 家属知情者），答案提供者会记入 t_response_party。"),
+                       "（患者本人 / 家属知情者），请按实际情况选择。"),
         tab);
     note->setObjectName(QStringLiteral("muted"));
     note->setWordWrap(true);
@@ -172,11 +226,6 @@ void LoginPage::tryDoctorLogin()
     if (m_loggingIn || !m_db) {
         return;
     }
-    m_loggingIn = true;
-    struct Guard {
-        bool &flag;
-        ~Guard() { flag = false; }
-    } guard{m_loggingIn};
     const QString hospitalCode = m_hospitalBox->currentData().toString();
     const QString account = m_accountEdit->text().trimmed();
     const QString password = m_passwordEdit->text();
@@ -188,22 +237,32 @@ void LoginPage::tryDoctorLogin()
 
     RoleDb::User user;
     QString err;
-    if (!m_db->authenticate(hospitalCode, account, password, &user, &err)) {
-        m_doctorError->setText(err);
-        m_doctorError->setVisible(true);
-        m_db->writeAudit(QStringLiteral("doctor"), account, hospitalCode,
-                         QStringLiteral("login_failed"), QStringLiteral("session"),
-                         QString(), err);
-        return;
-    }
-    m_doctorError->setVisible(false);
-    m_db->writeAudit(QStringLiteral("doctor"), account, hospitalCode, QStringLiteral("login"),
-                     QStringLiteral("session"), QString(),
-                     QStringLiteral("%1 登录成功").arg(user.displayName));
-    // 清空密码并释放焦点，避免同一次回车/点击的后续按键事件落到切换后的界面。
-    m_passwordEdit->clear();
-    m_passwordEdit->clearFocus();
-    emit doctorLoginSucceeded(user);
+    auto verify = m_db->loginCheck(hospitalCode, account, password, &user, &err);
+    m_loggingIn = true;
+    auto *button = m_passwordEdit->parentWidget()->findChild<QPushButton *>("primary");
+    const auto original = button->text();
+    button->setText("正在验证…");
+    m_tabs->setEnabled(false);
+    m_doctorError->hide();
+    auto *watcher = new QFutureWatcher<bool>(this);
+    connect(watcher, &QFutureWatcher<bool>::finished, this, [=, this] {
+        watcher->deleteLater();
+        m_loggingIn = false;
+        m_tabs->setEnabled(true);
+        button->setText(original);
+        if (!watcher->result()) {
+            const QString reason = err.isEmpty() ? "密码不正确。" : err;
+            m_doctorError->setText(reason);
+            m_doctorError->show();
+            m_db->writeAudit("doctor", account, hospitalCode, "login_failed", "session", {}, reason);
+            return;
+        }
+        m_db->writeAudit("doctor", account, hospitalCode, "login", "session", {}, user.displayName + " 登录成功");
+        m_passwordEdit->clear();
+        m_passwordEdit->clearFocus();
+        emit doctorLoginSucceeded(user);
+    });
+    watcher->setFuture(QtConcurrent::run([verify] { return verify && verify(); }));
 }
 
 void LoginPage::tryPatientLogin()
@@ -211,11 +270,6 @@ void LoginPage::tryPatientLogin()
     if (m_loggingIn || !m_db) {
         return;
     }
-    m_loggingIn = true;
-    struct Guard {
-        bool &flag;
-        ~Guard() { flag = false; }
-    } guard{m_loggingIn};
     const QString idCard = m_idCardEdit->text().trimmed().toUpper();
     if (idCard.isEmpty()) {
         m_patientError->setText(QStringLiteral("请输入患者本人的身份证号。"));
@@ -228,7 +282,7 @@ void LoginPage::tryPatientLogin()
     if (!m_db->verifyIdCard(idCard, &info, &err)) {
         m_patientError->setText(err);
         m_patientError->setVisible(true);
-        m_db->writeAudit(QStringLiteral("patient"), idCard, QString(),
+        m_db->writeAudit(QStringLiteral("patient"), QStringLiteral("未认证"), QString(),
                          QStringLiteral("login_failed"), QStringLiteral("patient"),
                          QString(), err);
         return;
@@ -237,5 +291,13 @@ void LoginPage::tryPatientLogin()
     m_db->writeAudit(QStringLiteral("patient"), info.uuid, info.hospitalCode,
                      QStringLiteral("login"), QStringLiteral("patient"), info.uuid,
                      QStringLiteral("凭身份证号进入：%1").arg(info.name));
-    emit patientLoginSucceeded(info);
+    m_idCardEdit->clear();
+    // 成功后保留短暂的按压和回弹反馈，不阻塞事件循环。
+    m_loggingIn = true;
+    m_tabs->setEnabled(false);
+    QTimer::singleShot(220, this, [this, info] {
+        m_loggingIn = false;
+        m_tabs->setEnabled(true);
+        emit patientLoginSucceeded(info);
+    });
 }

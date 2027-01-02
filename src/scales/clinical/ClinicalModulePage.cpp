@@ -8,6 +8,7 @@
 #include "services/servicecontracts.h"
 
 #include <QComboBox>
+#include <QFrame>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
@@ -44,7 +45,7 @@ ClinicalModulePage::ClinicalModulePage(ModuleContext *context, QWidget *parent)
     auto *refresh = new QPushButton(tr("刷新随访"));
     header->addWidget(refresh);
     layout->addLayout(header);
-    auto *notice = new QLabel(tr("仅使用虚构资料。草稿保存在本地，提交后写入统一结果库。基线请先保存既往史和个人史，再回一般资料提交。"));
+    auto *notice = new QLabel(tr("提交后仅可查看。基线请先保存既往史和个人史，再回一般资料提交。"));
     notice->setWordWrap(true);
     notice->setObjectName("hint");
     notice->setWordWrap(true);
@@ -105,7 +106,10 @@ ClinicalModulePage::ClinicalModulePage(ModuleContext *context, QWidget *parent)
     layout->addLayout(people);
     layout->addWidget(m_pages, 1);
 
-    auto *actions = new QHBoxLayout;
+    auto *toolbar = new QFrame(this);
+    toolbar->setObjectName("clinicalActions");
+    auto *actions = new QHBoxLayout(toolbar);
+    actions->setContentsMargins(0, 10, 0, 4);
     m_status = new QLabel;
     m_status->setTextFormat(Qt::PlainText);
     m_status->setWordWrap(true);
@@ -119,7 +123,7 @@ ClinicalModulePage::ClinicalModulePage(ModuleContext *context, QWidget *parent)
     actions->addWidget(reload);
     actions->addWidget(m_save);
     actions->addWidget(m_submit);
-    layout->addLayout(actions);
+    layout->addWidget(toolbar);
 
     connect(m_general, &clinical::GeneralInfoPage::dirtyChanged, this,
             [this](bool dirty) { if (dirty) markDirty(); });
@@ -162,7 +166,8 @@ void ClinicalModulePage::refreshVisits()
     if (patients && visits) {
         const auto list = patients->listPatients();
         for (const auto &p : list) {
-            if (p.uuid.isEmpty())
+            const auto hospital = m_context->property("staffHospital").toString();
+            if (p.uuid.isEmpty() || (!hospital.isEmpty() && hospital != p.hospitalId))
                 continue;
             const auto records = visits->listVisits(p.uuid);
             for (const auto &v : records) {
@@ -231,7 +236,9 @@ void ClinicalModulePage::openRecord()
                                   : fresh ? int(RespondentType::Patient) : m_record.respondent.toInt();
     m_respondent->setCurrentIndex(m_respondent->findData(role));
     m_respondent->setEnabled(editable && !professional && code != "SCD_Q9" && code != "GDS" && code != "SCENARIO");
-    m_operator->setEnabled(editable);
+    const auto staff = m_context->property("staffAccount").toString();
+    if (editable && !staff.isEmpty()) m_operator->setText(staff);
+    m_operator->setEnabled(editable && staff.isEmpty());
     m_assessor->setEnabled(editable);
 
     if (m_form) {
